@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="医学影像AI学习词汇表：成像、数据、研究设计、模型与评价术语的白话解释。"><title>术语词典 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a aria-current="page" href="glossary.html">术语词典</a></div></nav></header>
+<main class="shell"><section class="hero glossary-hero"><div><span class="eyebrow">Glossary / 可随时返回原文</span><h1>遇到生词，<br>就在这里弄懂</h1><p>定义按“它是什么 → 为什么重要 → 一个例子”来写。正文中带点线的词可直接跳到对应条目；浏览器的返回按钮能回到刚才的阅读位置。</p><div class="actions"><a class="button primary" href="#imaging">开始查词 ↓</a><a class="button" href="index.html">回到学习地图</a></div></div><div class="hero-art"><svg viewBox="0 0 580 330" role="img" aria-label="术语从影像、数据、模型到评估互相连接的示意图"><g fill="#193e51" stroke="#83e4c7" stroke-width="2"><rect x="25" y="115" width="115" height="90" rx="16"/><rect x="165" y="48" width="115" height="90" rx="16"/><rect x="165" y="192" width="115" height="90" rx="16"/><rect x="305" y="115" width="115" height="90" rx="16"/><rect x="445" y="115" width="115" height="90" rx="16"/></g><path d="M140 150l25-38m-25 58 25 57m115-115 25 38m-25 77 25-57m115-10h25" stroke="#7bc8f7" stroke-width="3"/><g fill="#eef8f6" text-anchor="middle" font-size="19"><text x="82" y="167">影像</text><text x="222" y="101">数据</text><text x="222" y="245">任务</text><text x="362" y="167">模型</text><text x="502" y="167">评估</text></g></svg></div></section>
+<section id="imaging"><div class="section-head"><span class="kicker">A / IMAGING</span><h2>成像与空间</h2><p>先区分“机器怎样形成图像”和“图像在计算机里怎样表示”。</p></div><div class="glossary-grid">
+<article class="term-card" id="xray"><h3>X 射线</h3><p>一种电磁辐射。不同组织对射线的吸收不同，探测器记录透过身体后的信号。普通 X 线片是二维投影，因此前后结构会重叠。</p></article>
+<article class="term-card" id="ct"><h3>CT</h3><p>计算机断层成像。X 射线从多个方向穿过人体，计算机根据测得的衰减重建横断面。例：头颅 CT 常用于快速观察出血。</p></article>
+<article class="term-card" id="mri"><h3>MRI</h3><p>磁共振成像。利用强磁场、射频脉冲和组织信号形成图像；可设计不同序列突出不同组织性质。与 CT 的成像物理不同，不使用电离辐射。</p></article>
+<article class="term-card" id="ultrasound"><h3>超声</h3><p>用高频声波的回声形成图像。它可实时显示运动，成像质量也会受操作者、声窗与组织深度影响。</p></article>
+<article class="term-card" id="nuclear"><h3>核医学 / PET</h3><p>让示踪剂参与体内过程，再探测其分布，重点反映功能或代谢。PET 常与 CT 或 MRI 结合提供解剖定位。</p></article>
+<article class="term-card" id="sequence"><h3>MRI 序列</h3><p>一套特定的采集参数与脉冲安排，会产生不同组织对比。T1、T2、FLAIR 等不是“同一张图换滤镜”，而是采集方式不同的图像。</p></article>
+<article class="term-card" id="attenuation"><h3>衰减值 / CT 值</h3><p>X 射线经过物质时信号变弱，称衰减。CT 将相对衰减表达为 Hounsfield 单位（HU）；不同组织常有不同的范围，但扫描条件会影响读数。</p></article>
+<article class="term-card" id="pixel"><h3>像素</h3><p>二维图像的一个小格。像素值表示某个位置的图像强度；它不自动等于真实空间长度。</p></article>
+<article class="term-card" id="voxel"><h3>体素</h3><p>三维影像的一个小体积单元。体素间距决定每格对应多少毫米；“同样 256×256×100”并不保证两份图像的实际大小相同。</p></article>
+<article class="term-card" id="spacing"><h3>体素间距</h3><p>相邻体素中心在真实空间的距离，常写作 x、y、z 三个方向的毫米数。它影响测量、重采样和模型输入。</p></article>
+<article class="term-card" id="window"><h3>窗宽 / 窗位</h3><p>把一定范围的 CT 值映射到屏幕灰度。窗位是范围中心，窗宽是显示范围；改变它们便于观察不同组织，不等于改变原始数据。</p></article>
+<article class="term-card" id="multimodal"><h3>多模态</h3><p>把不同成像来源或序列的信息一起使用，如 T1、T2、FLAIR MRI；“多模态”也可指影像与文本、病理、临床资料联合，须看上下文。</p></article>
+</div></section>
+<section id="data"><div class="section-head"><span class="kicker">B / DATA</span><h2>文件、标签与处理</h2></div><div class="glossary-grid">
+<article class="term-card" id="dicom"><h3>DICOM</h3><p>医学影像与相关信息的国际标准，涉及文件、元数据和通信。临床设备常以 DICOM 管理检查；一个检查可能包含许多图像文件。<a href="https://www.dicomstandard.org/" target="_blank" rel="noopener">官方标准 ↗</a></p></article>
+<article class="term-card" id="nifti"><h3>NIfTI</h3><p>研究中常见的神经影像文件格式，能保存三维或更高维图像及空间变换信息，常见扩展名为 .nii / .nii.gz。转换自 DICOM 时要检查方向和元数据。<a href="https://nifti.nimh.nih.gov/" target="_blank" rel="noopener">官方说明 ↗</a></p></article>
+<article class="term-card" id="pacs"><h3>PACS</h3><p>影像归档与通信系统，用来存储、检索与共享临床影像。它是临床工作流中的系统，不是一种成像模态。</p></article>
+<article class="term-card" id="annotation"><h3>标注 / 标签</h3><p>人或系统给样本附上的答案。分割用轮廓/掩膜，分类用类别；标签质量、定义和标注者一致性会影响模型上限。</p></article>
+<article class="term-card" id="mask"><h3>掩膜</h3><p>与图像对齐的标注图，通常每个像素或体素存一个类别编号。例：0=背景、1=肿瘤；必须核对坐标、尺寸和标签值。</p></article>
+<article class="term-card" id="roi"><h3>ROI</h3><p>Region of Interest，感兴趣区域。可以是框、轮廓或掩膜，表示研究者要重点分析的区域；选取方式会影响提取的特征。</p></article>
+<article class="term-card" id="registration"><h3>配准</h3><p>把两幅影像对齐到共同坐标。例：使同一患者的 T1 与 FLAIR 序列在解剖位置上对应；应检查对齐误差。</p></article>
+<article class="term-card" id="resampling"><h3>重采样</h3><p>把图像重新表示在新的体素网格上。图像强度可用连续插值，离散标签一般用最近邻插值，以免产生不存在的类别值。</p></article>
+<article class="term-card" id="normalization"><h3>归一化</h3><p>把图像强度或特征调整到较可比的尺度。不同模态方法不同；MRI 强度通常不能直接当成跨扫描仪统一的物理单位。</p></article>
+<article class="term-card" id="augmentation"><h3>数据增强</h3><p>训练时对图像施加合理变化，如翻转、旋转或强度扰动，帮助模型学习稳健模式。验证与测试数据不应随机增强后作为独立新患者。</p></article>
+</div></section>
+<section id="tasks"><div class="section-head"><span class="kicker">C / TASKS</span><h2>科研任务与问题</h2></div><div class="glossary-grid">
+<article class="term-card" id="segmentation"><h3>分割</h3><p>判断每个像素或体素属于哪一类，并输出边界。它回答“在哪里、范围多大”；医学图像中常用于器官或病灶。</p></article>
+<article class="term-card" id="classification"><h3>分类</h3><p>为一幅影像、一个病灶或一位患者给出类别。必须说清预测单位；同一患者多张切片不能随意当成彼此独立的病例。</p></article>
+<article class="term-card" id="radiomics"><h3>影像组学</h3><p>在定义好的区域中大量提取形状、强度和纹理等定量特征，结合统计建模研究与结局的关系。可靠性依赖成像和处理标准化。<a href="https://theibsi.github.io/" target="_blank" rel="noopener">IBSI 官方站 ↗</a></p></article>
+<article class="term-card" id="prognosis"><h3>预后预测</h3><p>根据当前信息预测未来结局，例如复发、进展或生存。时间起点、结局定义与随访完整度必须明确。</p></article>
+<article class="term-card" id="survival"><h3>生存分析</h3><p>分析“到事件发生还要多久”的方法。它不仅区分是否发生事件，还考虑随访时间和删失。</p></article>
+<article class="term-card" id="censoring"><h3>删失</h3><p>在观察期结束时，尚不知道某位患者是否或何时发生研究事件。不能简单把这些人当成“永不发生事件”。</p></article>
+<article class="term-card" id="confounding"><h3>混杂</h3><p>一个因素同时与输入和结局相关，可能造成虚假的关联。例：治疗方案既与肿瘤严重程度有关，也影响生存时间。</p></article>
+<article class="term-card" id="transfer"><h3>迁移学习</h3><p>把一个任务/数据上学到的表示用于另一任务或数据，常用预训练权重初始化，再在目标任务上微调。</p></article>
+<article class="term-card" id="domain"><h3>域泛化</h3><p>希望模型训练后直接适应未见过的数据环境（如另一医院），不依赖该环境的训练数据。与拿到目标数据后再调整的域适应不同。</p></article>
+</div></section>
+<section id="models"><div class="section-head"><span class="kicker">D / MODELS</span><h2>模型结构与训练</h2></div><div class="glossary-grid">
+<article class="term-card" id="cnn"><h3>CNN / 卷积神经网络</h3><p>用可学习的卷积核扫描局部区域，把简单纹理组合成更复杂的图像特征。权重共享使同一模式可在不同位置被识别。</p></article>
+<article class="term-card" id="unet"><h3>U-Net</h3><p>经典医学图像分割网络：左边编码、右边解码，中间用跳跃连接传递细节。它是结构家族，不是一套固定训练参数。<a href="https://arxiv.org/abs/1505.04597" target="_blank" rel="noopener">原论文 ↗</a></p></article>
+<article class="term-card" id="nnunet"><h3>nnU-Net</h3><p>依据数据特性自动配置预处理、网络、训练与推理的分割框架。它提醒我们：强基线的力量常来自完整流程，而非单个新模块。<a href="https://github.com/MIC-DKFZ/nnUNet" target="_blank" rel="noopener">官方代码 ↗</a></p></article>
+<article class="term-card" id="downsampling"><h3>下采样</h3><p>降低特征图的空间分辨率，扩大每个特征看到的区域并减少计算；代价是精细位置可能丢失。</p></article>
+<article class="term-card" id="skip"><h3>跳跃连接</h3><p>把较早层的特征直接传给后面层。在 U-Net 中，编码器的高分辨率特征帮助解码器恢复边界。</p></article>
+<article class="term-card" id="transformer"><h3>Transformer</h3><p>以注意力等模块处理一组位置之间的关系。医学影像中可用来建模较远位置的联系，但三维输入的计算成本需要权衡。</p></article>
+<article class="term-card" id="attention"><h3>注意力机制</h3><p>让模型根据当前内容决定哪些位置的信息更值得参考。它能表示远距离关系，但“注意力热图”本身不等于可信的临床解释。</p></article>
+<article class="term-card" id="patch"><h3>Patch</h3><p>从图像中切出的局部块。它可以是模型输入小块，也可以是 Transformer 的序列单元；要看论文具体用法。</p></article>
+<article class="term-card" id="foundation"><h3>基础模型</h3><p>先在较广泛数据或任务上训练，再适配多个下游任务的模型。即使名为“通用”，面对新中心和罕见病仍需验证。</p></article>
+<article class="term-card" id="pretraining"><h3>预训练</h3><p>在目标任务之前先学习一般表示；可用带标签、自监督等方式。目标任务数据少时，好的预训练可能有帮助。</p></article>
+<article class="term-card" id="finetuning"><h3>微调</h3><p>从已有模型权重出发，继续用目标任务数据训练全部或部分参数。须避免目标测试集信息参与微调。</p></article>
+<article class="term-card" id="loss"><h3>损失函数</h3><p>训练时衡量预测与标签差距的计算式，优化器据此更新参数。分割中常见交叉熵、Dice loss 或其组合。</p></article>
+<article class="term-card" id="overfit"><h3>过拟合</h3><p>模型过度记住训练样本，训练表现好、未见数据表现差。若主动只用 1–2 例训练到几乎完美，可用于检查训练管线是否能学习。</p></article>
+</div></section>
+<section id="evaluation"><div class="section-head"><span class="kicker">E / EVALUATION</span><h2>指标与研究可信度</h2></div><div class="glossary-grid">
+<article class="term-card" id="dice"><h3>Dice</h3><p>衡量预测区域与真实区域重叠的指标：2×交集 /（预测大小 + 真实大小）。1 表示完全重合；小目标时对少量像素错误较敏感。</p></article>
+<article class="term-card" id="iou"><h3>IoU</h3><p>交并比：预测区域与真实区域的交集 / 并集。也是分割重叠指标；同一案例中与 Dice 可互相换算。</p></article>
+<article class="term-card" id="auc"><h3>AUC</h3><p>常指 ROC 曲线下面积，描述模型给阳性样本较高分数的排序能力。它不直接说明概率是否校准，也不保证某个阈值下表现好。</p></article>
+<article class="term-card" id="sensitivity"><h3>灵敏度</h3><p>真正患病/阳性者中被识别出来的比例，也叫召回率。漏诊代价高时尤其需要关注。</p></article>
+<article class="term-card" id="specificity"><h3>特异度</h3><p>真正健康/阴性者中被正确排除的比例。假阳性过多可能带来额外检查和负担。</p></article>
+<article class="term-card" id="calibration"><h3>校准</h3><p>预测概率与实际发生频率是否相符。例：一组被预测为 20% 风险的人，实际约有 20% 发生事件才算较好校准。</p></article>
+<article class="term-card" id="patient-split"><h3>患者级划分</h3><p>以患者为单位分训练、验证、测试集。同一患者的多切片、多序列、多次采集通常需要整体留在同一集合。</p></article>
+<article class="term-card" id="leakage"><h3>数据泄漏</h3><p>训练过程间接看到了测试集信息，使结果虚高。例：同一患者的相邻切片分别放进训练和测试集。</p></article>
+<article class="term-card" id="external"><h3>外部验证</h3><p>在独立来源的人群或中心测试已确定的模型。它比同一中心随机划分更能检验跨环境表现，但也须说明数据差异。</p></article>
+<article class="term-card" id="crossval"><h3>交叉验证</h3><p>把开发数据分成多折，轮流用于训练和验证，以减少一次随机划分的偶然性。所有预处理和特征选择应在各训练折内部完成。</p></article>
+<article class="term-card" id="confidence"><h3>置信区间</h3><p>对估计不确定性的一种表达。例：报告平均 Dice 时，给出病例间变异或合适方法计算的区间，比只写单个数字更有信息。</p></article>
+<article class="term-card" id="ablation"><h3>消融实验</h3><p>有控制地移除或改变方法中的一个组件，观察结果如何变化，判断该组件是否真正贡献改进。</p></article>
+<article class="term-card" id="ibsi"><h3>IBSI</h3><p>影像生物标志物标准化倡议，为影像组学特征定义、参考值与报告提供规范。<a href="https://theibsi.github.io/" target="_blank" rel="noopener">官方站 ↗</a></p></article>
+</div></section>
+<section><div class="callout"><strong>术语使用原则：</strong>同一个词可能在不同论文中有细微差别。以当前论文的任务定义、数据单位、公式和实验协议为准。</div></section><section id="case-terms"><div class="section-head"><h2>案例中的补充术语</h2></div><div class="glossary-grid"><article class="term-card" id="svm"><h3>SVM</h3><p>支持向量机，一类传统机器学习方法。可接收人为提取的特征，学习区分类别的边界；特征处理与参数选择仍需限制在训练数据内。</p></article><article class="term-card" id="feature-map"><h3>特征图</h3><p>卷积等运算产生的空间响应矩阵。不同通道可响应不同模式，它通常不是一张可直接当成诊断结论的影像。</p></article><article class="term-card" id="token"><h3>Token</h3><p>模型处理的序列单元。视觉 Transformer 常把图像块编码成 token；切块大小与数量影响空间细节和计算量。</p></article><article class="term-card" id="early-stop"><h3>早停</h3><p>根据开发集的验证表现，在训练继续却不再改善时停止，并保留合适检查点。不能用最终测试集反复决定停止时机。</p></article><article class="term-card" id="regularization"><h3>正则化</h3><p>限制模型过度适应训练样本的一组办法，例如权重衰减。它可能改善泛化，但不能修复数据泄漏或错误标签。</p></article><article class="term-card" id="learning-rate"><h3>学习率</h3><p>优化器更新参数时控制步长的量。过大可能不稳定，过小可能学习缓慢；应结合训练曲线选择。</p></article><article class="term-card" id="epoch"><h3>训练轮数</h3><p>完整遍历一遍训练数据通常称一个 epoch。一次参数更新叫一个训练步；patch 采样任务的实际定义要看代码。</p></article><article class="term-card" id="reconstruction-kernel"><h3>重建核</h3><p>CT 重建中的滤波设置，影响锐度与噪声等图像外观。不同设置会影响纹理特征和模型表现，应记录在数据说明中。</p></article></div></section></main><footer class="footer"><div class="footer-inner shell"><span>术语词典 · 来源以条目中的原始资料链接为准</span><span><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a></span></div></footer><script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>
