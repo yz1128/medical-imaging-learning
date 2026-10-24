@@ -23,11 +23,14 @@
   }
   const ranked=ids=>ids.filter(id=>nodes.has(id)).sort((a,b)=>degree.get(b)-degree.get(a)||a.localeCompare(b)).slice(0,5);
   const navigation=id=>{
+    const before=ranked(prerequisites.get(id)||[]);
+    const after=ranked(nextSteps.get(id)||[]);
+    if(!before.length&&!after.length)return null;
     const wrapper=document.createElement('div');
     wrapper.className='term-dependencies';
     for(const [label,ids,empty] of [
-      ['先修（学它之前先会）：',ranked(prerequisites.get(id)||[]),'先修：无（可直接学）'],
-      ['后续（学完可以接）：',ranked(nextSteps.get(id)||[]),'后续：无']
+      ['先修（学它之前先会）：',before,'先修：无（可直接学）'],
+      ['后续（学完可以接）：',after,'后续：无']
     ]){
       const line=document.createElement('p');
       if(!ids.length)line.textContent=empty;
@@ -59,7 +62,10 @@
   canvas.className='graph-inline-lines';
   canvas.setAttribute('aria-hidden','true');
   diagram.append(canvas);
-  panel.append(title,diagram);
+  const legend=document.createElement('p');
+  legend.className='graph-legend';
+  legend.textContent='没有标注先修的词条都是起点，可直接开始。';
+  panel.append(title,diagram,legend);
 
   let current=null;
   let button=null;
@@ -142,7 +148,8 @@
     });
     card.insertAdjacentElement('afterend',panel);
     panel.querySelector('.term-dependencies')?.remove();
-    panel.append(navigation(node.id));
+    const dependencies=navigation(node.id);
+    if(dependencies)panel.append(dependencies);
     requestAnimationFrame(draw);
   };
   for(const card of cards){
@@ -157,6 +164,7 @@
     toggle.setAttribute('aria-expanded','false');
     toggle.addEventListener('click',()=>current===card?hide():show(card,toggle));
     heading.replaceChildren(toggle);
-    card.append(navigation(card.id));
+    const dependencies=navigation(card.id);
+    if(dependencies)card.append(dependencies);
   }
 })();
