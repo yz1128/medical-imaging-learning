@@ -1,0 +1,1102 @@
+{
+  "meta": {
+    "about": "glossary.html 术语关系图谱数据；节点 id 与页面 term-card 锚点一一对应",
+    "nodes": 65,
+    "edges": 75,
+    "edge_types": {
+      "depends": 16,
+      "used_in": 26,
+      "contrast": 10,
+      "part_of": 7,
+      "derive": 6,
+      "risk": 5,
+      "pipeline": 4,
+      "convert": 1
+    },
+    "checked": {
+      "dangling": 0,
+      "self_loop": 0,
+      "duplicate_pair": 0,
+      "core_isolated": 0,
+      "supplement_isolated": 0
+    },
+    "source_of_truth": "glossary.html（定义与标签均取自已发布词条，不新增数值）"
+  },
+  "types": {
+    "depends": "A 需要 B 才能成立",
+    "derive": "B 由 A 发展而来",
+    "part_of": "A 是 B 的组成部分",
+    "contrast": "常被混淆或需并排理解",
+    "used_in": "A 在 B 的场景中被使用",
+    "pipeline": "处理流程的先后顺序",
+    "risk": "A 会让 B 失真或失效",
+    "convert": "两者之间存在换算关系"
+  },
+  "view": {
+    "mode": "coexist",
+    "default_layer": "core",
+    "supplement_layer_label": "案例补充",
+    "default_rule": "默认显示 core 层节点与其间的边；used_in 以细虚线弱化，其余为实线",
+    "expand_rule": "点击节点展开该节点的全部邻居；展开 supplement 层时显示其相连的边",
+    "anchor_jump": "点击节点跳转 anchor（glossary.html#id）"
+  },
+  "nodes": [
+    {
+      "id": "xray",
+      "label": "X 射线",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#xray"
+    },
+    {
+      "id": "ct",
+      "label": "CT",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#ct"
+    },
+    {
+      "id": "mri",
+      "label": "MRI",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#mri"
+    },
+    {
+      "id": "ultrasound",
+      "label": "超声",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#ultrasound"
+    },
+    {
+      "id": "nuclear",
+      "label": "核医学 / PET",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#nuclear"
+    },
+    {
+      "id": "sequence",
+      "label": "MRI 序列",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#sequence"
+    },
+    {
+      "id": "attenuation",
+      "label": "衰减值 / CT 值",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#attenuation"
+    },
+    {
+      "id": "pixel",
+      "label": "像素",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#pixel"
+    },
+    {
+      "id": "voxel",
+      "label": "体素",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#voxel"
+    },
+    {
+      "id": "spacing",
+      "label": "体素间距",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#spacing"
+    },
+    {
+      "id": "window",
+      "label": "窗宽 / 窗位",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#window"
+    },
+    {
+      "id": "multimodal",
+      "label": "多模态",
+      "group": "A 成像与空间",
+      "layer": "core",
+      "anchor": "glossary.html#multimodal"
+    },
+    {
+      "id": "dicom",
+      "label": "DICOM",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#dicom"
+    },
+    {
+      "id": "nifti",
+      "label": "NIfTI",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#nifti"
+    },
+    {
+      "id": "pacs",
+      "label": "PACS",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#pacs"
+    },
+    {
+      "id": "annotation",
+      "label": "标注 / 标签",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#annotation"
+    },
+    {
+      "id": "mask",
+      "label": "掩膜",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#mask"
+    },
+    {
+      "id": "roi",
+      "label": "ROI",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#roi"
+    },
+    {
+      "id": "registration",
+      "label": "配准",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#registration"
+    },
+    {
+      "id": "resampling",
+      "label": "重采样",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#resampling"
+    },
+    {
+      "id": "normalization",
+      "label": "归一化",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#normalization"
+    },
+    {
+      "id": "augmentation",
+      "label": "数据增强",
+      "group": "B 文件、标签与处理",
+      "layer": "core",
+      "anchor": "glossary.html#augmentation"
+    },
+    {
+      "id": "segmentation",
+      "label": "分割",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#segmentation"
+    },
+    {
+      "id": "classification",
+      "label": "分类",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#classification"
+    },
+    {
+      "id": "radiomics",
+      "label": "影像组学",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#radiomics"
+    },
+    {
+      "id": "prognosis",
+      "label": "预后预测",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#prognosis"
+    },
+    {
+      "id": "survival",
+      "label": "生存分析",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#survival"
+    },
+    {
+      "id": "censoring",
+      "label": "删失",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#censoring"
+    },
+    {
+      "id": "confounding",
+      "label": "混杂",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#confounding"
+    },
+    {
+      "id": "transfer",
+      "label": "迁移学习",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#transfer"
+    },
+    {
+      "id": "domain",
+      "label": "域泛化",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#domain"
+    },
+    {
+      "id": "cnn",
+      "label": "CNN / 卷积神经网络",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#cnn"
+    },
+    {
+      "id": "unet",
+      "label": "U-Net",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#unet"
+    },
+    {
+      "id": "nnunet",
+      "label": "nnU-Net",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#nnunet"
+    },
+    {
+      "id": "downsampling",
+      "label": "下采样",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#downsampling"
+    },
+    {
+      "id": "skip",
+      "label": "跳跃连接",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#skip"
+    },
+    {
+      "id": "transformer",
+      "label": "Transformer",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#transformer"
+    },
+    {
+      "id": "attention",
+      "label": "注意力机制",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#attention"
+    },
+    {
+      "id": "patch",
+      "label": "Patch",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#patch"
+    },
+    {
+      "id": "foundation",
+      "label": "基础模型",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#foundation"
+    },
+    {
+      "id": "pretraining",
+      "label": "预训练",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#pretraining"
+    },
+    {
+      "id": "finetuning",
+      "label": "微调",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#finetuning"
+    },
+    {
+      "id": "loss",
+      "label": "损失函数",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#loss"
+    },
+    {
+      "id": "overfit",
+      "label": "过拟合",
+      "group": "D 模型结构与训练",
+      "layer": "core",
+      "anchor": "glossary.html#overfit"
+    },
+    {
+      "id": "dice",
+      "label": "Dice",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#dice"
+    },
+    {
+      "id": "iou",
+      "label": "IoU",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#iou"
+    },
+    {
+      "id": "auc",
+      "label": "AUC",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#auc"
+    },
+    {
+      "id": "sensitivity",
+      "label": "灵敏度",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#sensitivity"
+    },
+    {
+      "id": "specificity",
+      "label": "特异度",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#specificity"
+    },
+    {
+      "id": "calibration",
+      "label": "校准",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#calibration"
+    },
+    {
+      "id": "patient-split",
+      "label": "患者级划分",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#patient-split"
+    },
+    {
+      "id": "leakage",
+      "label": "数据泄漏",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#leakage"
+    },
+    {
+      "id": "external",
+      "label": "外部验证",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#external"
+    },
+    {
+      "id": "crossval",
+      "label": "交叉验证",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#crossval"
+    },
+    {
+      "id": "confidence",
+      "label": "置信区间",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#confidence"
+    },
+    {
+      "id": "ablation",
+      "label": "消融实验",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#ablation"
+    },
+    {
+      "id": "ibsi",
+      "label": "IBSI",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#ibsi"
+    },
+    {
+      "id": "svm",
+      "label": "SVM",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#svm"
+    },
+    {
+      "id": "feature-map",
+      "label": "特征图",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#feature-map"
+    },
+    {
+      "id": "token",
+      "label": "Token",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#token"
+    },
+    {
+      "id": "early-stop",
+      "label": "早停",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#early-stop"
+    },
+    {
+      "id": "regularization",
+      "label": "正则化",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#regularization"
+    },
+    {
+      "id": "learning-rate",
+      "label": "学习率",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#learning-rate"
+    },
+    {
+      "id": "epoch",
+      "label": "训练轮数",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#epoch"
+    },
+    {
+      "id": "reconstruction-kernel",
+      "label": "重建核",
+      "group": "F 案例补充",
+      "layer": "supplement",
+      "anchor": "glossary.html#reconstruction-kernel"
+    }
+  ],
+  "edges": [
+    {
+      "source": "dice",
+      "target": "annotation",
+      "type": "depends",
+      "note": "Dice 以参考标注为基准比较预测掩膜",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "dice",
+      "target": "mask",
+      "type": "depends",
+      "note": "Dice 比较的对象是两个掩膜",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "iou",
+      "target": "annotation",
+      "type": "depends",
+      "note": "IoU 同样依赖参考标注",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "voxel",
+      "target": "spacing",
+      "type": "depends",
+      "note": "体素的实际大小由 spacing 描述",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "window",
+      "target": "attenuation",
+      "type": "depends",
+      "note": "窗宽窗位作用在 CT 值（HU）上",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "unet",
+      "target": "annotation",
+      "type": "depends",
+      "note": "有监督分割训练需要逐体素标注",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "radiomics",
+      "target": "mask",
+      "type": "depends",
+      "note": "影像组学特征在掩膜或 ROI 范围内提取",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "auc",
+      "target": "classification",
+      "type": "depends",
+      "note": "AUC 用于二分类判别能力的评估",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "calibration",
+      "target": "classification",
+      "type": "depends",
+      "note": "校准考察分类概率是否与实际发生率相符",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "calibration",
+      "target": "confidence",
+      "type": "depends",
+      "note": "校准针对模型给出的预测置信度",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "crossval",
+      "target": "patient-split",
+      "type": "depends",
+      "note": "交叉验证的每一折都必须按患者划分",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "ibsi",
+      "target": "radiomics",
+      "type": "depends",
+      "note": "IBSI 提供影像组学特征的定义与计算规范",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "resampling",
+      "target": "spacing",
+      "type": "depends",
+      "note": "重采样把不同体素间距统一到同一网格",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "transformer",
+      "target": "patch",
+      "type": "depends",
+      "note": "视觉 Transformer 把图像块编码成序列输入",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "nnunet",
+      "target": "spacing",
+      "type": "depends",
+      "note": "nnU-Net 依据体素间距自动决定重采样与网络配置",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "epoch",
+      "target": "early-stop",
+      "type": "depends",
+      "note": "早停依据各训练轮次在开发集上的表现",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "ct",
+      "target": "segmentation",
+      "type": "used_in",
+      "note": "CT 是分割任务的常见输入",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "ct",
+      "target": "radiomics",
+      "type": "used_in",
+      "note": "CT 影像可提取影像组学特征",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "mri",
+      "target": "segmentation",
+      "type": "used_in",
+      "note": "MRI 常用于器官与病灶分割",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "xray",
+      "target": "classification",
+      "type": "used_in",
+      "note": "胸片是图像分类的常见任务对象",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "ultrasound",
+      "target": "classification",
+      "type": "used_in",
+      "note": "超声图像也用于分类任务",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "sequence",
+      "target": "multimodal",
+      "type": "used_in",
+      "note": "多个 MRI 序列可构成多模态输入",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "multimodal",
+      "target": "segmentation",
+      "type": "used_in",
+      "note": "多模态输入常用于分割",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "nuclear",
+      "target": "multimodal",
+      "type": "used_in",
+      "note": "PET 与 CT 或 MRI 结合即多模态",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "dicom",
+      "target": "pacs",
+      "type": "used_in",
+      "note": "PACS 存储与调阅 DICOM 影像",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "nifti",
+      "target": "nnunet",
+      "type": "used_in",
+      "note": "nnU-Net 的常规输入是 NIfTI",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "normalization",
+      "target": "nnunet",
+      "type": "used_in",
+      "note": "nnU-Net 流程内置强度归一化",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "augmentation",
+      "target": "nnunet",
+      "type": "used_in",
+      "note": "nnU-Net 训练默认使用数据增强",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "loss",
+      "target": "unet",
+      "type": "used_in",
+      "note": "训练 U-Net 需要损失函数",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "loss",
+      "target": "nnunet",
+      "type": "used_in",
+      "note": "nnU-Net 训练同样由损失函数驱动",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "roi",
+      "target": "radiomics",
+      "type": "used_in",
+      "note": "影像组学在感兴趣区内计算特征",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "prognosis",
+      "target": "survival",
+      "type": "used_in",
+      "note": "预后研究常用生存分析表达结局",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "radiomics",
+      "target": "survival",
+      "type": "used_in",
+      "note": "影像组学特征可作为生存模型的输入",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "ablation",
+      "target": "nnunet",
+      "type": "used_in",
+      "note": "消融实验用于检验各组件对结果的贡献",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "dice",
+      "target": "external",
+      "type": "used_in",
+      "note": "外部验证常用 Dice 报告分割表现",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "transfer",
+      "target": "classification",
+      "type": "used_in",
+      "note": "迁移学习常用于分类任务",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "svm",
+      "target": "radiomics",
+      "type": "used_in",
+      "note": "影像组学特征常配传统分类器",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "token",
+      "target": "transformer",
+      "type": "used_in",
+      "note": "Transformer 的输入由 token 序列组成",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "learning-rate",
+      "target": "loss",
+      "type": "used_in",
+      "note": "学习率决定参数更新步长，影响损失下降",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "epoch",
+      "target": "overfit",
+      "type": "used_in",
+      "note": "训练轮数过多时更易过拟合",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "patch",
+      "target": "token",
+      "type": "used_in",
+      "note": "图像块被切分或编码为 token",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "early-stop",
+      "target": "crossval",
+      "type": "used_in",
+      "note": "早停常与交叉验证配合决定训练何时停止",
+      "default_visible": false,
+      "weight": "weak"
+    },
+    {
+      "source": "ct",
+      "target": "mri",
+      "type": "contrast",
+      "note": "CT 用电离辐射测衰减，MRI 用磁场与射频",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "sensitivity",
+      "target": "specificity",
+      "type": "contrast",
+      "note": "一个偏高时另一个可能偏低，需一起看",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "segmentation",
+      "target": "classification",
+      "type": "contrast",
+      "note": "一个输出掩膜，一个输出类别或概率",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "external",
+      "target": "crossval",
+      "type": "contrast",
+      "note": "外部验证是换数据来源，交叉验证是同批数据内部划分",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "dice",
+      "target": "auc",
+      "type": "contrast",
+      "note": "一个评价重叠度，一个评价判别排序",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "normalization",
+      "target": "augmentation",
+      "type": "contrast",
+      "note": "一个统一强度尺度，一个扩充样本变化",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "overfit",
+      "target": "regularization",
+      "type": "contrast",
+      "note": "过拟合是要抑制的现象，正则化是抑制手段之一",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "window",
+      "target": "reconstruction-kernel",
+      "type": "contrast",
+      "note": "一个改变显示映射，一个改变重建时的滤波",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "svm",
+      "target": "cnn",
+      "type": "contrast",
+      "note": "传统机器学习与深度学习的代表方法",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "domain",
+      "target": "external",
+      "type": "contrast",
+      "note": "域偏移是问题来源，外部验证是检验方式",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "skip",
+      "target": "unet",
+      "type": "part_of",
+      "note": "跳跃连接是 U-Net 的组成结构",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "attention",
+      "target": "transformer",
+      "type": "part_of",
+      "note": "注意力机制是 Transformer 的核心组成",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "downsampling",
+      "target": "unet",
+      "type": "part_of",
+      "note": "下采样构成 U-Net 的编码路径",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "censoring",
+      "target": "survival",
+      "type": "part_of",
+      "note": "删失是生存数据的基本特征",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "sequence",
+      "target": "mri",
+      "type": "part_of",
+      "note": "序列是 MRI 采集方案的具体形式",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "window",
+      "target": "ct",
+      "type": "part_of",
+      "note": "窗设置属于 CT 阅片显示环节",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "feature-map",
+      "target": "cnn",
+      "type": "part_of",
+      "note": "特征图是卷积网络中间层的输出",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "cnn",
+      "target": "unet",
+      "type": "derive",
+      "note": "U-Net 是在卷积网络基础上加入编码解码结构",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "unet",
+      "target": "nnunet",
+      "type": "derive",
+      "note": "nnU-Net 以 U-Net 为骨架并自动化配置流程",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "pretraining",
+      "target": "foundation",
+      "type": "derive",
+      "note": "基础模型由大规模预训练得到",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "xray",
+      "target": "ct",
+      "type": "derive",
+      "note": "CT 仍用 X 射线，通过多角度重建断层",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "pixel",
+      "target": "voxel",
+      "type": "derive",
+      "note": "体素是像素在三维上的对应概念",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "annotation",
+      "target": "mask",
+      "type": "derive",
+      "note": "掩膜是标注的一种产物形式",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "leakage",
+      "target": "dice",
+      "type": "risk",
+      "note": "数据泄漏会让报告指标虚高",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "confounding",
+      "target": "prognosis",
+      "type": "risk",
+      "note": "混杂因素会干扰预后结论",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "overfit",
+      "target": "external",
+      "type": "risk",
+      "note": "过拟合的模型在外部数据上容易掉点",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "window",
+      "target": "radiomics",
+      "type": "risk",
+      "note": "窗设置不同会让纹理特征不稳定",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "reconstruction-kernel",
+      "target": "radiomics",
+      "type": "risk",
+      "note": "重建核不同会改变纹理与模型表现",
+      "default_visible": false,
+      "weight": "primary"
+    },
+    {
+      "source": "dicom",
+      "target": "nifti",
+      "type": "pipeline",
+      "note": "预处理常先把 DICOM 转成 NIfTI",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "registration",
+      "target": "resampling",
+      "type": "pipeline",
+      "note": "配准后按目标网格重采样",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "resampling",
+      "target": "normalization",
+      "type": "pipeline",
+      "note": "先统一体素间距，再做强度归一化",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "pretraining",
+      "target": "finetuning",
+      "type": "pipeline",
+      "note": "先在大量数据上预训练，再在下游任务微调",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "dice",
+      "target": "iou",
+      "type": "convert",
+      "note": "Dice = 2·IoU / (1 + IoU)",
+      "default_visible": true,
+      "weight": "primary"
+    }
+  ]
+}
