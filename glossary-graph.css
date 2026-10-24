@@ -10,7 +10,6 @@
 .graph-inline-center{grid-column:2;justify-self:center;max-width:100%;padding:10px 12px;border:2px solid var(--graph-color);border-radius:12px;background:#102b3d;color:var(--text);font-weight:700;text-align:center}
 .graph-inline-neighbor{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#10263a}
 .graph-inline-link{display:block;color:var(--graph-color);font-weight:700}
-.graph-inline-note{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .term-dependencies{min-width:0;margin-top:10px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .term-card .term-dependencies p,.graph-inline-panel .term-dependencies p{margin:0 0 3px;white-space:normal;overflow-wrap:anywhere}
 .term-dependencies a{white-space:normal}

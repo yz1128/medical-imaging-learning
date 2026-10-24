@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>预后预测：从基线信息推断之后会发生什么 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section id="overview" class="deep-lesson">
+<h1>预后预测：从基线信息推断之后会发生什么</h1>
+<blockquote>
+<p>本站「五类科研方向」第 4 页。</p>
+</blockquote>
+</section>
+<section id="position" class="deep-lesson">
+<h2>一句话定位</h2>
+<p><strong>预测复发、进展、生存或治疗反应。模型输出和评价必须与结局定义、随访时间匹配。</strong></p>
+</section>
+<section id="history" class="deep-lesson">
+<h2>历史沿革（任务视角）</h2>
+<p>这里只讲「用基线信息预测未来」这件事的做法怎么变。成像技术本身的历史在 <a href="panorama.html#history">成像技术沿革</a>；方法整体谱系在 <a href="evolution.html#chain">方法沿革</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>节点</th><th>做法</th><th>为什么被换掉 / 留下的问题</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>1. 统计生存模型</td><td>用时间到事件数据描述风险，能处理随访没到终点就被截断的病例（删失）</td><td>原始方法文献发表在统计学期刊，未被 PubMed 收录，<strong>年份待核</strong></td><td><strong>待核</strong>（本站不写具体年份）</td></tr>
+<tr><td>2. 2015 TRIPOD</td><td>多变量预测模型的报告规范：必须说清人群、预测因子、结局、缺失处理与验证方式</td><td>规范只约束「怎么写报告」，不保证模型本身可靠</td><td>Ann Intern Med 2015;162(1):55-63</td></tr>
+<tr><td>3. 2016 DeepSurv</td><td>把 Cox 的线性风险函数换成神经网络，仍保留比例风险假设</td><td>事件数少时神经网络不比 Cox 稳；比例风险假设本身也要检验</td><td>arXiv 1606.00931（期刊版 BMC Med Res Methodol 2018;18(1):24）</td></tr>
+<tr><td>4. 2019 多模态预后</td><td>把病理、影像、组学、临床拼成一个表示做泛癌种预后</td><td>拼接方式与缺失模态处理会主导结果；外部验证少</td><td>Bioinformatics 2019;35(14):i446-i454</td></tr>
+<tr><td>5. 2024 TRIPOD+AI</td><td>把 AI 预测模型纳入报告规范，强调校准、外部验证与公平性</td><td>报告合规不等于临床有用，仍需前瞻性验证</td><td>BMJ 2024;385:e078378</td></tr>
+</tbody>
+</table></div>
+<p>读法：这条线的关键词不是「模型更强」，而是<strong>定义更严</strong>。同一个模型，换一个起点时间、换一个事件定义，指标就完全不同。</p>
+</section>
+<section id="workflow" class="deep-lesson">
+<h2>现在怎么做（五步）</h2>
+<h3>1. 先定结局，再谈模型</h3>
+<ul>
+<li>三件事必须写死：<strong>起点</strong>（确诊日、手术日、开始治疗日）、<strong>事件</strong>（复发、进展、死亡）、<strong>随访截止规则</strong>。三者任一含糊，指标都无法解释。</li>
+<li><a href="glossary.html#censoring"><strong>删失</strong></a>不是缺失：病人随访到某天还没出事，这段信息仍然有效，必须正确进入模型（<a href="glossary.html#survival">生存分析</a>）。把删失病例直接删掉会系统性高估风险。</li>
+<li>预测输出要说明是「某时刻的风险概率」还是「相对风险排序」，两者评价方式不同。</li>
+</ul>
+<h3>2. 数据与样本量</h3>
+<ul>
+<li>预后研究真正的样本量是<strong>事件数</strong>，不是病例数。一千例里只有几十个事件，实际样本量就很小。</li>
+<li>变量数要和事件数匹配。经验规则是每个自变量至少约 10 个事件（EPV，出处见下方教学演算），超出就该降维或换更简单的模型。</li>
+<li><a href="glossary.html#confounding"><strong>混杂</strong></a>：年龄、分期、治疗方式既影响结局又可能与影像特征相关。不调整，影像特征的效应会被夸大。</li>
+<li>时间泄漏是最致命的一类错误：任何一个变量只要在起点之后才知道，都不能进基线模型。</li>
+</ul>
+<h3>3. 建模</h3>
+<ul>
+<li>先做 Cox 比例风险基线（可用 <code>lifelines</code> 之类现成实现），再考虑机器学习生存模型。没有基线的对比没有意义。</li>
+<li>影像特征来自<a href="glossary.html#radiomics">组学</a>或分割掩膜，提取过程必须在训练数据内完成参数拟合。</li>
+<li>缺失模态要显式建模：直接填 0 等于告诉模型「这个病人没做这项检查＝数值为零」。</li>
+</ul>
+<h3>4. 评价</h3>
+<ul>
+<li>判别能力用 C-index（时间依赖 AUC 的推广），并给<a href="glossary.html#confidence"><strong>置信区间</strong></a>。</li>
+<li><a href="glossary.html#calibration"><strong>校准</strong></a>必须报：预测 3 年生存 0.8 的那组人，实际是不是约 80% 活过 3 年。C-index 高而校准差，临床上会误导决策。</li>
+<li>内部<a href="glossary.html#crossval"><strong>交叉验证</strong></a>按患者划分；最终要<a href="glossary.html#external"><strong>外部验证</strong></a>，最好是另一家医院或另一个时间段。</li>
+</ul>
+<h3>5. 常见错误</h3>
+<ul>
+<li>用随访期才知道的信息做特征（时间泄漏）。</li>
+<li>把「治疗反应」当成基线变量。</li>
+<li>只报 C-index，不报校准、不报事件数。</li>
+<li>内部交叉验证写成「外部验证」。</li>
+<li>换一个终点（总生存 vs 无进展生存）而不说明，导致与文献无法比较。</li>
+</ul>
+<blockquote>
+<p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：EPV 经验规则是每个自变量至少约 10 个事件（Peduzzi 等，J Clin Epidemiol 1996;49(12):1373-1379，原文针对 logistic 回归的模拟研究，预后建模中作为经验下限使用）。若你的队列只有 40 个事件，按 <code>40 / 10 = 4</code>，最多容纳约 4 个自变量；再加 10 个组学特征就明显超标了。这个除法不来自论文，是规则的直接推算。</p>
+</blockquote>
+</section>
+<section id="next" class="deep-lesson">
+<h2>下一步衔接</h2>
+<p>按这个顺序走，不要跳：</p>
+<ol>
+<li><a href="roadmap.html#case-leakage">评价口径与泄漏</a></li>
+<li><a href="roadmap.html#case-training">训练与早停、过拟合</a>的具体做法</li>
+<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
+<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
+<li><a href="viewer.html">影像本身长什么样</a></li>
+<li>词条依赖关系：<a href="glossary.html#survival">生存分析</a> 展开的图谱面板</li>
+</ol>
+</section>
+<section id="combinations" class="deep-lesson">
+<h2>可组合方向</h2>
+<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>prognosis</code> 在边表里有 2 条边（一条 <code>used_in</code> 到生存分析、一条来自混杂因素的 <code>risk</code> 边），下面三条都能追溯到边表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
+</thead>
+<tbody>
+<tr><td>预后 ← 组学</td><td><code>radiomics</code> —[used_in]→ <code>survival</code></td><td>组学特征加临床变量，与只用临床变量相比，C-index 的提升是否超过置信区间？</td></tr>
+<tr><td>预后 → 生存分析</td><td><code>prognosis</code> —[used_in]→ <code>survival</code></td><td>同一批数据用 Cox 与机器学习生存模型，风险排序的一致性和校准各差多少？</td></tr>
+<tr><td>预后 × 混杂</td><td><code>confounding</code> —[risk]→ <code>prognosis</code></td><td>逐步加入年龄、分期、治疗方式后，影像变量的效应还剩多少？</td></tr>
+</tbody>
+</table></div>
+<p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里的关键是<strong>同一个终点口径</strong>下，不同信息源能贡献多少增量。</p>
+<p><strong>暂时不能写</strong>：预后 + 分割、预后 + 域泛化。图谱里 <code>segmentation → prognosis</code>、<code>prognosis → domain</code> 两条边还不存在，需先补边（缺口记录在案）。</p>
+</section>
+<section id="first-reproduction" class="deep-lesson">
+<h2>入门第一份复现</h2>
+<p><strong>任务</strong>：用一份带随访信息的公开影像集合，做一次完整预后闭环：Cox 基线 → 加影像特征 → 校准与外部验证。</p>
+<p><strong>为什么选它</strong>：公开集合里同时有影像、病灶轮廓和生存字段的不多，TCIA 上的 NSCLC-Radiomics 是其中之一（含 CT、肿瘤轮廓与生存字段），本站组学方向页也指向同一份数据，可以先做组学、再做预后，形成一条完整链。<strong>具体病例数、字段结构与许可条款以 TCIA 下载页为准，本页不写数字。</strong></p>
+<p><strong>最小验收（不是刷分）</strong>：</p>
+<ol>
+<li>写清起点、事件、随访截止规则三项，落在报告开头。</li>
+<li>报事件数与删失比例，报 EPV，报自变量个数。</li>
+<li>有一份 Cox 基线，和一份加影像特征的模型，两者同口径对比。</li>
+<li>同时报 C-index 与校准曲线（或校准表），不只报一个数。</li>
+<li>至少做一次时间外切分或外部数据验证，并明确说明属于哪一种。</li>
+</ol>
+<p><strong>明确不要做</strong>：用随访期信息做特征；把治疗反应当基线；只报 C-index；把内部交叉验证说成外部验证；不写事件数。</p>
+<hr />
+<h3>本页待核 / 缺口</h3>
+<ul>
+<li>早期统计生存模型（Kaplan–Meier、Cox 比例风险）的原始文献年份：未被 PubMed 收录，本页写<strong>待核</strong>，不编年份。</li>
+<li>各公开预后集合的病例数、事件数、许可条款：以 TCIA 下载页为准，本页未写数字。</li>
+<li><code>segmentation → prognosis</code>、<code>prognosis → domain</code> 两条图谱边缺失，第「可组合方向」节因此只有三条。</li>
+<li>竞争风险、时间依赖 AUC 的常用实现本站词典尚未收录，本页只用文字说明。</li>
+</ul>
+</section>
+<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<li><a href="https://europepmc.org/article/MED/25560714" target="_blank" rel="noopener">Collins GS, et al. Transparent Reporting of a multivariable prediction model for Individual Prognosis or Diagnosis (TRIPOD): the TRIPOD Statement. Ann Intern Med 2015;162(1):55-63</a></li>
+<li><a href="https://arxiv.org/abs/1606.00931" target="_blank" rel="noopener">Katzman JL, et al. DeepSurv: personalized treatment recommender system using a Cox proportional hazards deep neural network (2016; BMC Med Res Methodol 2018;18(1):24)</a></li>
+<li><a href="https://europepmc.org/article/MED/31510656" target="_blank" rel="noopener">Cheerla A, Gevaert O. Deep learning with multimodal representation for pancancer prognosis prediction. Bioinformatics 2019;35(14):i446-i454</a></li>
+<li><a href="https://europepmc.org/article/MED/38626948" target="_blank" rel="noopener">Collins GS, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. BMJ 2024;385:e078378</a></li>
+<li><a href="https://europepmc.org/article/MED/8970487" target="_blank" rel="noopener">Peduzzi P, et al. A simulation study of the number of events per variable in logistic regression analysis. J Clin Epidemiol 1996;49(12):1373-1379</a></li>
+<li><a href="https://www.cancerimagingarchive.net/collection/nsclc-radiomics/" target="_blank" rel="noopener">TCIA NSCLC-Radiomics 集合页</a></li>
+</ol></section></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

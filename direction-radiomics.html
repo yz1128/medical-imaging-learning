@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>影像组学：把影像变成可计算的数字 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section id="overview" class="deep-lesson">
+<h1>影像组学：把影像变成可计算的数字</h1>
+<blockquote>
+<p>本站「五类科研方向」第 3 页。</p>
+</blockquote>
+</section>
+<section id="position" class="deep-lesson">
+<h2>一句话定位</h2>
+<p><strong>从分割区域提取强度、形状、纹理等定量特征，再做特征筛选和建模。</strong></p>
+</section>
+<section id="history" class="deep-lesson">
+<h2>历史沿革（任务视角）</h2>
+<p>这里只讲「把影像当数据源」这件事怎么一步步标准化。成像技术本身的历史在 <a href="panorama.html#history">成像技术沿革</a>；方法整体谱系在 <a href="evolution.html#chain">方法沿革</a>。三类线不要混。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>节点</th><th>做法</th><th>为什么被换掉 / 留下的问题</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>1. 2012 影像组学提出</td><td>把影像当数据源，批量提取强度、形状、纹理特征，再和临床、基因变量一起分析</td><td>特征没有统一算法：同一张图换个软件，数值就变，结论无法互相比较</td><td>Eur J Cancer 2012;48(4):441-446</td></tr>
+<tr><td>2. 2014 影像表型</td><td>把组学特征与基因表达、预后联系起来，形成「无创取表型」的研究范式</td><td>特征维数常远超样本数，过拟合几乎必然；外部验证经常掉点</td><td>Nat Commun 2014;5:4006</td></tr>
+<tr><td>3. 2017 PyRadiomics</td><td>开源实现，把特征计算变成可复现的代码</td><td>有代码不等于有标准：插值、离散化、重采样参数不同，数值仍不一致</td><td>Cancer Res 2017;77(21):e104-e107</td></tr>
+<tr><td>4. 2020 IBSI</td><td>影像生物标志物标准化倡议，统一特征定义与计算流程</td><td>规范落地程度因软件而异；规范版本号与特征总数本站<strong>待核</strong></td><td>Radiology 2020;295(2):328-338</td></tr>
+</tbody>
+</table></div>
+<p>读法：这一段的主线不是「模型更聪明」，而是<strong>同一张图能不能算出同一个数</strong>。算不出一致的数，后面所有模型都白做。</p>
+</section>
+<section id="workflow" class="deep-lesson">
+<h2>现在怎么做（五步）</h2>
+<h3>1. 数据与 ROI</h3>
+<ul>
+<li>组学特征不是在全图上算的，而是在<a href="glossary.html#mask"><strong>掩膜</strong></a>圈定的 <a href="glossary.html#roi"><strong>ROI</strong></a>里算。ROI 从人工勾画、半自动还是自动分割来，必须写清楚。</li>
+<li>ROI 边界一动，纹理就变。开始做之前先做一次边界敏感性测试：把掩膜向内/向外各膨胀若干毫米，看特征值漂多少。</li>
+<li><a href="glossary.html#window"><strong>窗设置</strong></a>与<a href="glossary.html#reconstruction-kernel"><strong>重建核</strong></a>会改变纹理。同一台 CT 用不同重建核重算，特征就变了——这是组学研究里最常被忽略的两个变量。</li>
+</ul>
+<h3>2. 特征提取</h3>
+<ul>
+<li>三类特征：强度（一阶统计）、形状、纹理。三类对预处理的敏感度不同，形状特征对重采样最敏感。</li>
+<li>固定软件与版本、固定插值方式、固定灰度离散化方案，并把参数写进报告。换版本等于换了测量尺。</li>
+<li>参照 <a href="glossary.html#ibsi"><strong>IBSI</strong></a>给出的特征定义核对你的实现，别只信默认参数。</li>
+</ul>
+<h3>3. 特征筛选</h3>
+<ul>
+<li>先筛<strong>稳定性</strong>：同一患者重复扫描、不同重建核、ROI 微扰下都不稳的特征，不要进模型。稳定性检验要在训练数据内做。</li>
+<li>再筛<strong>冗余</strong>：高度相关的特征只留一个。</li>
+<li>筛选必须<strong>只在训练折内</strong>做。用全数据集挑完特征再交叉验证，是最常见的泄漏方式，指标会虚高一大截。</li>
+</ul>
+<h3>4. 建模与验证</h3>
+<ul>
+<li>先上简单模型：logistic 回归或 <a href="glossary.html#svm"><strong>SVM</strong></a>。简单模型的系数可解释，便于判断是不是预处理在起作用。</li>
+<li>特征数远多于样本数时用<a href="glossary.html#regularization"><strong>正则化</strong></a>，并用<a href="glossary.html#crossval"><strong>嵌套交叉验证</strong></a>，让筛选也落在内层。</li>
+<li>最后一定要做<a href="glossary.html#external"><strong>外部验证</strong></a>：换中心、换设备、换时间段。内部交叉验证只是同批数据内部划分，替代不了它。</li>
+</ul>
+<h3>5. 指标与常见错误</h3>
+<ul>
+<li>报告 <a href="glossary.html#auc"><strong>AUC</strong></a>与<a href="glossary.html#calibration"><strong>校准</strong></a>，并给出特征数、样本数、事件数三者关系。</li>
+<li>逐例看最差病例，不只报平均值；给<a href="glossary.html#confidence"><strong>置信区间</strong></a>。</li>
+<li>常见错误：全数据筛特征、只报 AUC 不报校准、不写软件版本与参数、拿内部交叉验证当外部验证、ROI 来自未来时间点的检查。</li>
+</ul>
+<blockquote>
+<p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：若你有 1000 个与结局毫无关系的特征，每个都做一次 α=0.05 的显著性检验，期望假阳性个数是 <code>1000 × 0.05 = 50</code> 个。如果样本只有 100 例，这 50 个「显著特征」全是噪声。这就是为什么筛选必须在折内做、必须先筛稳定性，也是为什么「我筛出 12 个显著特征」本身不构成证据。</p>
+</blockquote>
+</section>
+<section id="next" class="deep-lesson">
+<h2>下一步衔接</h2>
+<p>按这个顺序走，不要跳：</p>
+<ol>
+<li><a href="roadmap.html#plan">数据处理与图像基础（第 1–3 周）</a></li>
+<li>掩膜与 ROI 怎么来：<a href="panorama.html#direction-segmentation">分割方向页</a></li>
+<li><a href="roadmap.html#case-leakage">评价口径与泄漏</a></li>
+<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
+<li><a href="viewer.html">影像本身长什么样、窗宽窗位怎么改</a></li>
+<li>词条之间的依赖关系：<a href="glossary.html#ibsi">IBSI</a> 展开的图谱面板</li>
+</ol>
+</section>
+<section id="combinations" class="deep-lesson">
+<h2>可组合方向</h2>
+<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。下面四条都能追溯到边表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
+</thead>
+<tbody>
+<tr><td>组学 ← 分割</td><td><code>radiomics</code> —[depends]→ <code>mask</code>（特征在掩膜或 ROI 范围内提取）</td><td>同一批 CT，掩膜向内/向外各膨胀 2 mm 后，纹理特征变化多大、对模型排序影响多大？</td></tr>
+<tr><td>组学 → 预后</td><td><code>radiomics</code> —[used_in]→ <code>survival</code></td><td>组学特征加上临床变量，与只用临床变量相比，C-index 的提升是否超过置信区间？</td></tr>
+<tr><td>组学 ← 传统分类器</td><td><code>svm</code> —[used_in]→ <code>radiomics</code></td><td>线性 SVM 与随机森林在同一组特征上，校准曲线差多少？</td></tr>
+<tr><td>组学 × 扫描协议</td><td><code>window</code> —[risk]→ <code>radiomics</code>、<code>reconstruction-kernel</code> —[risk]→ <code>radiomics</code></td><td>换重建核重算一遍，多少比例的特征变化超过自身重复性误差？</td></tr>
+</tbody>
+</table></div>
+<p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里是「特征提取」这个环节被上下游任务共用，前后步骤互相牵连。</p>
+<p><strong>暂时不能写</strong>：组学 + 域泛化、组学 + 分类。图谱里 <code>radiomics → domain</code>、<code>radiomics → classification</code> 两条边还不存在，需先补边（缺口记录在案）。</p>
+</section>
+<section id="first-reproduction" class="deep-lesson">
+<h2>入门第一份复现</h2>
+<p><strong>任务</strong>：用一份带肿瘤轮廓与随访信息的公开 CT 集合，做一次完整的组学闭环：提取 → 稳定性筛选 → 建模 → 校准与外部验证。</p>
+<p><strong>为什么选它</strong>：TCIA 上的 NSCLC-Radiomics 集合含 CT、肿瘤轮廓与生存字段，是组学论文最常复现的一份公开数据，链路（影像 + 掩膜 + 结局）齐全。<strong>具体病例数、字段结构与许可条款以 TCIA 下载页为准，本页不写数字。</strong></p>
+<p><strong>最小验收（不是刷分）</strong>：</p>
+<ol>
+<li>固定软件版本与全部提取参数，写进报告，附特征矩阵的校验值。</li>
+<li>做一次边界敏感性测试（掩膜膨胀/腐蚀），给出每个特征的变化幅度。</li>
+<li>做一次重复性筛选，把不稳的特征明确剔除，并记录剔除了多少。</li>
+<li>嵌套交叉验证 + 独立外部验证各一份结果，都报 AUC 与校准。</li>
+<li>明确写清特征数、样本数、事件数，以及筛特征发生在哪一层。</li>
+</ol>
+<p><strong>明确不要做</strong>：在全数据集上筛完特征再交叉验证；只报 AUC 不报校准；不写软件版本；把内部交叉验证说成外部验证。</p>
+<hr />
+<h3>本页待核 / 缺口</h3>
+<ul>
+<li>IBSI 规范的版本号与特征总数：本页未写，<strong>待核</strong>。</li>
+<li>各公开组学集合的病例数与许可条款：以 TCIA 下载页为准，本页未写数字。</li>
+<li><code>radiomics → domain</code>、<code>radiomics → classification</code> 两条图谱边缺失，第「可组合方向」节因此只有四条。</li>
+<li>特征稳定性的常用指标（ICC）本站词典尚未收录，本页只用文字说明。</li>
+</ul>
+</section>
+<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<li><a href="https://europepmc.org/article/MED/22257792" target="_blank" rel="noopener">Lambin P, et al. Radiomics: extracting more information from medical images using advanced feature analysis. Eur J Cancer 2012;48(4):441-446</a></li>
+<li><a href="https://europepmc.org/article/MED/24892406" target="_blank" rel="noopener">Aerts HJWL, et al. Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach. Nat Commun 2014;5:4006</a></li>
+<li><a href="https://europepmc.org/article/MED/29092951" target="_blank" rel="noopener">van Griethuysen JJM, et al. Computational Radiomics System to Decode the Radiographic Phenotype. Cancer Res 2017;77(21):e104-e107</a></li>
+<li><a href="https://europepmc.org/article/MED/32154773" target="_blank" rel="noopener">Zwanenburg A, et al. The Image Biomarker Standardization Initiative: Standardized Quantitative Radiomics for High-Throughput Image-based Phenotyping. Radiology 2020;295(2):328-338</a></li>
+<li><a href="https://theibsi.github.io/" target="_blank" rel="noopener">IBSI 影像生物标志物标准化倡议 官方文档</a></li>
+<li><a href="https://pyradiomics.readthedocs.io/" target="_blank" rel="noopener">PyRadiomics 特征提取库 文档</a></li>
+<li><a href="https://www.cancerimagingarchive.net/collection/nsclc-radiomics/" target="_blank" rel="noopener">TCIA NSCLC-Radiomics 集合页</a></li>
+</ol></section></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

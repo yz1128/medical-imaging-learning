@@ -1,5 +1,4 @@
 """Local AI provider configuration and glossary draft generation."""
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -16,7 +15,7 @@ SYSTEM_PROMPT = """角色：给计算机专业大二学生解释医学影像术�
 definition ≤ 40 字；why 说清不学它会在哪一步卡住；where 只能写本站真实存在的页面路径，不确定就留空；analogy 用日常物件，不用医学类比医学。
 每个数值必须带 source_url；查不到就写“待核”，禁止估算、禁止生成年份、奖项、榜单分数、比例。
 sources 至少一条、不得编造标题；宁缺勿造。只输出 JSON，不要解释、不要 Markdown 围栏。"""
-PAGES = {'index.html', 'panorama.html', 'evolution.html', 'roadmap.html', 'glossary.html', 'library.html'}
+PAGES = {'index.html', 'panorama.html', 'evolution.html', 'roadmap.html', 'glossary.html', 'library.html', 'direction-segmentation.html', 'direction-classification.html', 'direction-radiomics.html', 'direction-prognosis.html', 'direction-domain-generalization.html'}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -79,7 +78,7 @@ def format_draft(payload, config):
     why = _string(payload.get('why'), 'why', 4000)
     where = _string(payload.get('where'), 'where', 200)
     analogy = _string(payload.get('analogy'), 'analogy', 4000)
-    if not title or not definition or not why or not analogy or (where and where not in PAGES):
+    if not title or not definition or not why or not analogy or (where and where.split('#', 1)[0] not in PAGES):
         raise ValueError('AI 返回词条字段不完整或页面路径无效')
     numbers = payload.get('numbers', [])
     unverified = payload.get('unverified', [])
@@ -96,10 +95,11 @@ def format_draft(payload, config):
     raw_sources = payload.get('sources')
     if not isinstance(raw_sources, list) or not raw_sources or any(not isinstance(item, dict) or not _string(item.get('title'), '来源标题', 500) for item in raw_sources):
         raise ValueError('AI 未返回有效来源，请手动核对和编写')
+    for index, item in enumerate(raw_sources, 1):
+        if not isinstance(item.get("url"), str) or not item["url"].strip():
+            raise ValueError(f"第 {index} 条来源缺少 URL")
     sources = Store.sources(raw_sources)
-    date = datetime.now().astimezone().strftime('%Y-%m-%d')
-    content = (f'> AI 草稿（{config["name"]}/{config["model"]}，{date}）：未经审校，标“待核”处需人工核实。\n\n'
-               f'**一句话定义**：{definition}\n\n**为什么重要**：{why}\n\n'
+    content = (f'**一句话定义**：{definition}\n\n**为什么重要**：{why}\n\n'
                f'**在哪用到**：{where}\n\n**生活化对照**：{analogy}\n\n'
                f'**数值**：{"｜".join(number_parts)}｜待核项：{"，".join(unverified)}')
     if len(content) > 30000:

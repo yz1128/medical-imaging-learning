@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迁移学习与域泛化：换个医院还准不准 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section id="overview" class="deep-lesson">
+<h1>迁移学习与域泛化：换个医院还准不准</h1>
+<blockquote>
+<p>本站「五类科研方向」第 5 页。</p>
+</blockquote>
+</section>
+<section id="position" class="deep-lesson">
+<h2>一句话定位</h2>
+<p><strong>研究模型从一个数据集、医院或设备迁往另一个场景时能否保持表现。</strong></p>
+</section>
+<section id="history" class="deep-lesson">
+<h2>历史沿革（任务视角）</h2>
+<p>这里只讲「换场景还能不能用」这件事的做法怎么变。成像技术本身的历史在 <a href="panorama.html#history">成像技术沿革</a>；方法整体谱系在 <a href="evolution.html#chain">方法沿革</a>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>节点</th><th>做法</th><th>为什么被换掉 / 留下的问题</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>1. 2015 批归一化</td><td>用批统计量归一化中间层，训练更稳，也让「输入分布变了会怎样」变成可讨论的问题</td><td>批统计量依赖训练分布；测试分布一变就可能失配</td><td>arXiv 1502.03167</td></tr>
+<tr><td>2. 2015 域对抗训练</td><td>加一个「判别你来自哪个域」的分支，逼特征变得分不出域</td><td>只在训练里见过的域上有效；目标域仍需要一点信息</td><td>arXiv 1505.07818（JMLR 2016）</td></tr>
+<tr><td>3. 2018 跨院胸片实证</td><td>用同一模型在不同医院胸片上测试，发现表现随来源显著变化，并定位到设备与流程差异</td><td>说明「换个医院掉点」不是模型不够大，而是分布变了</td><td>PLoS Med 2018;15(11):e1002683</td></tr>
+<tr><td>4. 2021 nnU-Net</td><td>把预处理、训练策略按数据自动配置，成为跨数据集比较的强基线</td><td>跨数据集仍要在目标域重新训练，不是免训练的域泛化</td><td>Nat Methods 2021;18(2):203-211</td></tr>
+</tbody>
+</table></div>
+<p>读法：这条线的主线不是「更强的模型」，而是<strong>先把掉点量化出来，再谈方法</strong>。没有分域报数的外部测试，任何域泛化结论都不成立。</p>
+</section>
+<section id="workflow" class="deep-lesson">
+<h2>现在怎么做（五步）</h2>
+<h3>1. 先把「域」定义清楚</h3>
+<ul>
+<li>域可以按医院、设备厂商、扫描协议、人群（年龄、性别构成）、甚至按时间段划分。<strong>至少要有两个能清楚区分的域</strong>，否则这个课题不成立。</li>
+<li>域划分要落在<a href="glossary.html#patient-split">患者级</a>，同一患者的多条记录不能横跨两个域。</li>
+<li>写一张域清单：每个域的中心、设备、协议、病例数与阳性率。后面所有结论都要回到这张表。</li>
+</ul>
+<h3>2. 先建「不微调」的外部基线</h3>
+<ul>
+<li>在 A 域训练，直接在 B 域测试，<strong>先不改任何东西</strong>。这个数字是整个课题的锚点，务必先拿到。</li>
+<li>同时报内部<a href="glossary.html#crossval"><strong>交叉验证</strong></a>与<a href="glossary.html#external"><strong>外部验证</strong></a>两组数，两者差距就是域偏移的量化结果。</li>
+<li>分域报指标，不要只报平均。平均掉点 3 个点，可能意味着某个中心掉了 15 个点。</li>
+</ul>
+<h3>3. 再谈方法</h3>
+<ul>
+<li>三种手段，从便宜到贵：更合适的<strong>预处理标准化</strong>（统一重采样、<a href="glossary.html#normalization">归一化</a>、扫描协议）、<a href="glossary.html#pretraining"><strong>预训练</strong></a>与<a href="glossary.html#finetuning"><strong>微调</strong></a>、域适应（无标签目标域）。</li>
+<li>微调用多少目标域数据、剩多少做测试，必须<strong>事先</strong>分开。用测试数据挑微调轮数，等于自欺。</li>
+<li>加<a href="glossary.html#regularization"><strong>正则化</strong></a>与<a href="glossary.html#early-stop"><strong>早停</strong></a>控制<a href="glossary.html#overfit"><strong>过拟合</strong></a>——过拟合的表现之一正是外部数据上掉点更厉害。</li>
+</ul>
+<h3>4. 评价</h3>
+<ul>
+<li>每个域各报一份指标（灵敏度、特异度、<a href="glossary.html#auc">AUC</a>、<a href="glossary.html#calibration">校准</a>），并给<a href="glossary.html#confidence"><strong>置信区间</strong></a>。</li>
+<li>报「掉点幅度」而不是只报「外部 AUC」。掉点幅度 = 内部指标 − 外部指标，同口径相减。</li>
+<li>校准漂移要单独看：判别能力没掉、但概率整体偏移，临床上同样不能用。</li>
+</ul>
+<h3>5. 常见错误</h3>
+<ul>
+<li>把同中心交叉验证当外部验证（<code>external</code> 与 <code>crossval</code> 是两件事，边表里就有这条对照边）。</li>
+<li>目标域数据参与调参或选模型。</li>
+<li>只报平均指标，掩盖某一个域的严重掉点。</li>
+<li>认为「换个更大的模型」能解决设备差异——差异在数据和协议里，不在参数量里。</li>
+<li>域清单不写清，结果无法被别人复现。</li>
+</ul>
+<blockquote>
+<p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：同一个模型，灵敏度固定 <code>0.80</code>、特异度固定 <code>0.90</code>，换到阳性率更低的场景会发生什么？阳性率 30% 时，阳性预测值 <code>0.24 / (0.24 + 0.07) ≈ 0.77</code>；阳性率降到 10% 时，<code>0.08 / (0.08 + 0.09) ≈ 0.47</code>。模型没变、灵敏度特异度没变，阳性预测值掉了一半。这就是只换人群构成、不换设备也会发生的「域偏移」，两个乘除法而已，不需要任何论文。</p>
+</blockquote>
+</section>
+<section id="next" class="deep-lesson">
+<h2>下一步衔接</h2>
+<p>按这个顺序走，不要跳：</p>
+<ol>
+<li><a href="roadmap.html#case-leakage">泄漏与划分</a></li>
+<li><a href="roadmap.html#case-training">训练、早停与过拟合</a></li>
+<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
+<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
+<li><a href="viewer.html">影像本身长什么样、换设备差别在哪</a></li>
+<li>词条依赖关系：<a href="glossary.html#domain">域泛化</a> 展开的图谱面板</li>
+</ol>
+</section>
+<section id="combinations" class="deep-lesson">
+<h2>可组合方向</h2>
+<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>domain</code> 与 <code>transfer</code> 两个节点在边表里各有 1 条边，<code>pretraining</code> 有 2 条。下面四条都能追溯到边表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
+</thead>
+<tbody>
+<tr><td>域泛化 → 分类</td><td><code>transfer</code> —[used_in]→ <code>classification</code></td><td>在中心 A 训练、中心 B 直接测的掉点，与加入少量 B 数据微调后的掉点，差多少？</td></tr>
+<tr><td>域泛化 × 外部验证</td><td><code>domain</code> —[contrast]→ <code>external</code>（域偏移是问题来源，外部验证是检验方式）</td><td>同批数据内部交叉验证与真正外部验证的差距有多大？这个差距就是域偏移的量。</td></tr>
+<tr><td>域泛化 × 过拟合</td><td><code>overfit</code> —[risk]→ <code>external</code></td><td>继续加训练轮数，内部指标还在涨、外部指标从哪一轮开始掉？</td></tr>
+<tr><td>域泛化 ← 预训练</td><td><code>pretraining</code> —[derive]→ <code>foundation</code>、<code>pretraining</code> —[pipeline]→ <code>finetuning</code></td><td>换更大规模预训练权重，外部掉点是否缩小？微调层数多少最划算？</td></tr>
+</tbody>
+</table></div>
+<p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里问的是<strong>同一套流程换到另一个场景</strong>还成不成立，属于验证层面的问题，不是新的任务类型。</p>
+<p><strong>暂时不能写</strong>：分割 + 域泛化、组学 + 域泛化。图谱里 <code>segmentation → domain</code>、<code>radiomics → domain</code> 两条边还不存在——而方向卡上「创新可落在跨中心稳健性」正是这两种组合的落地方式，缺口已记录在案，需先补边。</p>
+</section>
+<section id="first-reproduction" class="deep-lesson">
+<h2>入门第一份复现</h2>
+<p><strong>任务</strong>：用两份公开胸片数据做一次跨数据集测试：A 训练、B 测试，先拿不微调基线，再做最小代价的适配。</p>
+<p><strong>为什么选它</strong>：胸片数据公开、量够大、任务定义简单，是练「域偏移量化」最省力的场景。CheXpert（斯坦福）与 NIH ChestX-ray14 都公开，但<strong>两者的标签体系与抽取方式不同</strong>：一个来自人工标注加规则，一个来自报告文本自动抽取。先逐类核对标签定义，只保留定义确实一致的类别，映射表要自己写、自己写清依据——本页不给映射表。</p>
+<p><strong>最小验收（不是刷分）</strong>：</p>
+<ol>
+<li>一份域清单：两个数据集的来源、设备与采集特点、病例数、阳性率（以各自下载页与论文为准）。</li>
+<li>一份不微调的外部结果，分域分指标报，含掉点幅度。</li>
+<li>内部交叉验证与外部验证并列，差距写进结论。</li>
+<li>一次最小适配（少量目标域数据微调，或统一预处理），与不微调基线同口径对比。</li>
+<li>校准曲线两份（内部与外部），说明概率有没有整体偏移。</li>
+</ol>
+<p><strong>明确不要做</strong>：用目标域测试数据挑模型或挑轮数；只报平均指标；把内部交叉验证写成外部验证；把标签定义不同的类别硬凑成同一类。</p>
+<hr />
+<h3>本页待核 / 缺口</h3>
+<ul>
+<li>两个公开数据集的样本量、类别数与许可条款：以各自下载页与论文为准，本页未写数字。</li>
+<li><code>segmentation → domain</code>、<code>radiomics → domain</code> 两条图谱边缺失，「分割/组学 + 域泛化」的组合因此写不成，需先补边。</li>
+<li>域适应方法的系统分类（对抗式、重建式、归一化式）本站词典尚未收录，本页只用文字概括。</li>
+</ul>
+</section>
+<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<li><a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe S, Szegedy C. Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift (2015)</a></li>
+<li><a href="https://arxiv.org/abs/1505.07818" target="_blank" rel="noopener">Ganin Y, et al. Domain-Adversarial Training of Neural Networks (2015; JMLR 2016)</a></li>
+<li><a href="https://europepmc.org/article/MED/30399157" target="_blank" rel="noopener">Zech JR, et al. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study. PLoS Med 2018;15(11):e1002683</a></li>
+<li><a href="https://europepmc.org/article/MED/33288961" target="_blank" rel="noopener">Isensee F, et al. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nat Methods 2021;18(2):203-211</a></li>
+<li><a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin J, et al. CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison (2019)</a></li>
+<li><a href="https://arxiv.org/abs/1705.02315" target="_blank" rel="noopener">Wang X, et al. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks (2017)</a></li>
+</ol></section></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

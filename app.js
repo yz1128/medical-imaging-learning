@@ -40,8 +40,8 @@ if(!location.pathname.endsWith('/glossary.html')&&window.GLOSSARY_ALIASES){
         const id=window.GLOSSARY_ALIASES[raw]||window.GLOSSARY_ALIASES[Object.keys(window.GLOSSARY_ALIASES).find(k=>k.toLowerCase()===raw.toLowerCase())];
         if(!id)continue;
         fragment.append(document.createTextNode(input.slice(cursor,start)));
-        const link=document.createElement('a');link.className='term-link';link.href=`glossary.html#${id}`;link.textContent=raw;
-        const entry=window.GLOSSARY_TERMS?.[id];if(entry)link.title=entry.definition.slice(0,90);
+        const link=document.createElement('a');link.className='term-link';link.href=`glossary.html#${id}`;link.textContent=raw;link.dataset.termId=id;link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-expanded','false');
+        window.studyTermHints.bind(link,'glossary:'+id,()=>createGlossaryHint(id));
         fragment.append(link);cursor=end;changed=true;
       }
       if(changed){fragment.append(document.createTextNode(input.slice(cursor)));node.replaceWith(fragment)}
@@ -50,6 +50,125 @@ if(!location.pathname.endsWith('/glossary.html')&&window.GLOSSARY_ALIASES){
 }
 
 };
+// Glossary term links: hover/focus shows the full definition and its graph neighbours.
+// The href is kept, so Ctrl/middle click still opens the glossary entry normally.
+// Shared controller for glossary links and saved article annotations.
+window.studyTermHints=(()=>{
+  const cache=new Map();
+  let box=null,owner=null,pinned=false,hoverTimer=0,closeTimer=0,hoverOwner=null,suppressFocus=false;
+  function cancelHover(){clearTimeout(hoverTimer);hoverOwner=null}
+  function place(card,trigger){
+    card.style.maxHeight='none';card.style.left='0px';card.style.top='0px';card.hidden=false;
+    const rect=trigger.getBoundingClientRect();
+    const above=rect.top-18,below=innerHeight-rect.bottom-18;
+    const useAbove=above>=260||above>below;
+    card.style.maxHeight=Math.max(48,Math.min(useAbove?above:below,innerHeight-16,560))+'px';
+    const width=card.offsetWidth,height=card.offsetHeight;
+    card.style.left=Math.min(Math.max(8,rect.left),Math.max(8,innerWidth-width-8))+'px';
+    let top=useAbove?rect.top-height-10:rect.bottom+10;
+    card.style.top=Math.max(8,Math.min(top,Math.max(8,innerHeight-height-8)))+'px';
+  }
+  function close(restore=false){
+    cancelHover();clearTimeout(closeTimer);
+    if(!box)return;
+    const previous=owner;
+    box.hidden=true;owner?.setAttribute('aria-expanded','false');
+    box=null;owner=null;pinned=false;
+    if(restore&&previous&&document.contains(previous)){
+      suppressFocus=true;previous.focus();setTimeout(()=>{suppressFocus=false},0);
+    }
+  }
+  function show(trigger,key,create){
+    clearTimeout(closeTimer);
+    const next=cache.get(key)||create();cache.set(key,next);
+    if(box&&box!==next){box.hidden=true;owner?.setAttribute('aria-expanded','false')}
+    if(owner&&owner!==trigger)owner.setAttribute('aria-expanded','false');
+    box=next;owner=trigger;trigger.setAttribute('aria-expanded','true');place(next,trigger);
+  }
+  function hide(){
+    if(!box)return;
+    const keep=()=>pinned||box?.matches(':hover')||box?.contains(document.activeElement);
+    if(keep())return;
+    clearTimeout(closeTimer);
+    closeTimer=setTimeout(()=>{if(box&&!keep())close()},140);
+  }
+  function bind(trigger,key,create){
+    trigger.addEventListener('mouseenter',()=>{
+      if(pinned&&owner!==trigger)return;
+      cancelHover();hoverOwner=trigger;
+      hoverTimer=setTimeout(()=>{if(hoverOwner!==trigger||!trigger.matches(':hover'))return;hoverOwner=null;show(trigger,key,create)},380);
+    });
+    trigger.addEventListener('mouseleave',()=>{if(hoverOwner===trigger)cancelHover();hide()});
+    trigger.addEventListener('focus',()=>{if(!suppressFocus){cancelHover();pinned=false;show(trigger,key,create)}});
+    trigger.addEventListener('blur',()=>{if(hoverOwner===trigger)cancelHover();hide()});
+    trigger.addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if(trigger.tagName==='A')event.preventDefault();
+      cancelHover();
+      if(pinned&&owner===trigger){close();return}
+      show(trigger,key,create);pinned=true;
+    });
+  }
+  function attach(card){
+    card.addEventListener('mouseenter',()=>clearTimeout(closeTimer));
+    card.addEventListener('mouseleave',hide);
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(hoverOwner&&!hoverOwner.contains(event.target))cancelHover();
+    if(box&&!box.contains(event.target)&&!owner?.contains(event.target))close();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    cancelHover();
+    if(box){const active=document.activeElement;
+      if(active&&active!==document.body&&!box.contains(active)&&!owner?.contains(active))return;
+      close(true);
+    }
+  });
+  addEventListener('scroll',()=>close(),{passive:true});addEventListener('resize',()=>close());
+  return {bind,attach,close,placeActive:card=>{if(box===card&&owner&&!card.hidden)place(card,owner)} };
+})();
+function glossaryGraph(){return fetch('glossary-graph.json').then(response=>response.ok?response.json():null).catch(()=>null)}
+function fillGlossaryHintGraph(container,id,card){
+  glossaryGraph().then(graph=>{
+    const nodes=graph?.nodes||[],edges=graph?.edges||[],node=nodes.find(item=>item.id===id);
+    if(!node){container.closest('.term-tip-graph')?.setAttribute('hidden','');return}
+    const links=edges.filter(edge=>edge.source===id||edge.target===id);
+    const note=document.createElement('p');note.className='term-tip-note';
+    if(!links.length){note.textContent='这个词条在关系图里还没有连线。';container.append(note);return}
+    const list=document.createElement('ul');list.className='term-tip-neighbors';
+    for(const edge of links){
+      const other=nodes.find(item=>item.id===(edge.source===id?edge.target:edge.source));
+      if(!other)continue;
+      const item=document.createElement('li');
+      const link=document.createElement('a');link.href=other.anchor;link.textContent=other.label;
+      const text=document.createElement('span');text.textContent=edge.note;
+      item.append(link,text);list.append(item);
+    }
+    if(!list.childElementCount){note.textContent='这个词条在关系图里还没有连线。';container.append(note);return}
+    container.append(list);
+  }).catch(()=>{container.closest('.term-tip-graph')?.setAttribute('hidden','')}).finally(()=>window.studyTermHints.placeActive(card));
+}
+function createGlossaryHint(id){
+  const entry=window.GLOSSARY_TERMS?.[id];
+  const box=document.createElement('div');box.className='term-tip term-hint';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','术语解释：'+(entry?.name||id));
+  const head=document.createElement('div');head.className='term-tip-head';
+  const title=document.createElement('strong');title.textContent=entry?.name||id;
+  const close=document.createElement('button');close.type='button';close.className='term-tip-close';close.textContent='×';close.setAttribute('aria-label','关闭词条解释');
+  head.append(title,close);
+  const body=document.createElement('div');body.className='saved-content';
+  if(entry?.definition){const p=document.createElement('p');p.textContent=entry.definition;body.append(p)}
+  const graph=document.createElement('div');graph.className='term-tip-graph';
+  const graphTitle=document.createElement('p');graphTitle.className='term-tip-graph-title';graphTitle.textContent='术语图谱';
+  const graphBody=document.createElement('div');
+  graph.append(graphTitle,graphBody);
+  const more=document.createElement('a');more.className='term-tip-more';more.href='glossary.html#'+id;more.textContent='在词典中查看这个词条 →';
+  box.append(head,body,graph,more);
+  close.addEventListener('click',()=>window.studyTermHints.close(true));
+  window.studyTermHints.attach(box);
+  document.body.append(box);fillGlossaryHintGraph(graphBody,id,box);
+  return box;
+}
 window.linkStudyTerms();
 // Search works offline: search-index.js is a local script, so file:// does not need fetch/CORS.
 if(window.SEARCH_INDEX){

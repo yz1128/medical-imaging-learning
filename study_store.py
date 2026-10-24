@@ -132,6 +132,14 @@ class Store:
             db.execute('INSERT INTO events(note_id,action,created_at) VALUES(?,?,?)',(id,'published' if publish else status,stamp))
         return self.get(id)
 
+    def delete(self, id):
+        with self.connect() as db:
+            if not db.execute('SELECT 1 FROM notes WHERE id=?',(id,)).fetchone():
+                raise KeyError('记录不存在')
+            db.execute('DELETE FROM articles WHERE note_id=?',(id,))
+            db.execute('DELETE FROM events WHERE note_id=?',(id,))
+            db.execute('DELETE FROM notes WHERE id=?',(id,))
+
     def articles(self):
         with self.connect() as db:
             return [self.decode(r) for r in db.execute('SELECT a.*,n.text AS term,n.page,n.section FROM articles a JOIN notes n ON n.id=a.note_id ORDER BY a.updated_at DESC,a.id DESC')]

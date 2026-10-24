@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像分类：判断这张影像属于哪一类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section id="overview" class="deep-lesson">
+<h1>图像分类：判断这张影像属于哪一类</h1>
+<blockquote>
+<p>本站「五类科研方向」第 2 页。</p>
+</blockquote>
+</section>
+<section id="position" class="deep-lesson">
+<h2>一句话定位</h2>
+<p><strong>输出疾病类别、分型或是否异常。指标除准确率，还应报告灵敏度、特异度、AUC 与校准。</strong></p>
+</section>
+<section id="history" class="deep-lesson">
+<h2>历史沿革（任务视角）</h2>
+<p>这里只讲「分类这个任务的做法」怎么变。成像技术本身的历史在 <a href="panorama.html#history">成像技术沿革</a>；方法整体谱系在 <a href="evolution.html#chain">方法沿革</a>。三条线不要混。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>节点</th><th>做法</th><th>为什么被换掉 / 留下的问题</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>1. 2012 AlexNet</td><td>多层卷积网络端到端学特征，用 GPU 在 ImageNet 上训练</td><td>学的是自然图像不是医学影像；但「不再手工设计特征」这个思路被整体搬进医学影像</td><td>NIPS 2012</td></tr>
+<tr><td>2. 2017 CheXNet</td><td>用深度网络做胸片多标签判别，并公开权重，成为胸片任务的常用对照基线</td><td>胸片标签常来自报告文本，噪声大；同一患者多张片，划分不小心就泄漏</td><td>arXiv 1711.05225</td></tr>
+<tr><td>3. 2019 MIMIC-CXR</td><td>大规模公开胸片库，影像与自由文本报告配对</td><td>报告不是金标准；用文本抽标签会引入第二层误差</td><td>Sci Data 2019;6(1):317</td></tr>
+<tr><td>4. 2022 RadImageNet</td><td>专门用放射影像做大规模预训练，替代自然图像预训练</td><td>预训练域与目标任务不匹配时迁移收益不稳定，必须自己对比</td><td>Radiol Artif Intell 2022;4(5):e210315</td></tr>
+</tbody>
+</table></div>
+<p>读法：每一代都在换掉上一代的实际困难，但<strong>新模型不等于更好</strong>。AlexNet 的贡献是范式，不是某个指标。</p>
+</section>
+<section id="workflow" class="deep-lesson">
+<h2>现在怎么做（五步）</h2>
+<h3>1. 数据与标签</h3>
+<ul>
+<li>先定标签粒度：二分类（有/无）、多分类（分型、分级）、多标签（一张片同时有多个发现）。三选一，混着做指标无法解释。</li>
+<li>标签来源决定可信度：病理 &gt; 随访确认 &gt; 影像报告文本 &gt; 关键词抓取。用报告文本抽标签，必须单独写一段说明噪声来源。</li>
+<li>训练/验证/测试按<a href="glossary.html#patient-split"><strong>患者级</strong>划分</a>。同一患者的多次检查、增强前后序列必须落在同一侧，否则是<a href="glossary.html#leakage"><strong>数据泄漏</strong></a>，指标虚高。</li>
+<li>类别不平衡是常态（阳性可能只占几个百分点）。先数清每类样本数，再决定是否加权或重采样。</li>
+</ul>
+<h3>2. 预处理</h3>
+<ul>
+<li>统一像素间距做<a href="glossary.html#resampling"><strong>重采样</strong></a>；CT 用<a href="glossary.html#window"><strong>窗宽窗位</strong></a>压到软组织窗，因为 CT 的<a href="glossary.html#attenuation"><strong>衰减值</strong></a>有物理参照；MRI 没有参照，只能按序列各自<a href="glossary.html#normalization"><strong>归一化</strong></a>。</li>
+<li><a href="glossary.html#augmentation"><strong>数据增强</strong></a>只在训练集做；验证集和测试集做增强，等于偷偷换了考题。</li>
+<li>多标签任务里，增强不能造出不存在的标签组合（例如左右翻转后把「右侧」标签原样照抄）。</li>
+</ul>
+<h3>3. 方法</h3>
+<ul>
+<li>第一版永远是「预训练卷积网络 + 全连接头」：直接用 <a href="glossary.html#cnn"><strong>CNN</strong></a>的公开预训练权重，只训练最后几层。这一步是为了拿到可信基线，不是为了创新。</li>
+<li>基线稳定后再决定往哪走：换更强骨干、加<a href="glossary.html#attention"><strong>注意力</strong></a>、或引入病灶定位（先分割再分类）。</li>
+<li>先用 1–2 个 batch 做过拟合测试：训练集上都学不动，就是管线或标签接错，不是模型不够大。</li>
+</ul>
+<h3>4. 指标</h3>
+<ul>
+<li>先画<strong>混淆矩阵</strong>，再算指标。类别不平衡时只看准确率几乎必然误导。</li>
+<li><a href="glossary.html#sensitivity"><strong>灵敏度</strong></a>与<a href="glossary.html#specificity"><strong>特异度</strong></a>必须成对报告；<a href="glossary.html#auc"><strong>AUC</strong></a>看排序能力、与阈值无关；<a href="glossary.html#calibration"><strong>校准</strong></a>看「预测 0.9 的那批人里是不是真有约九成阳性」。AUC 高而校准差是最常见的组合，临床上不能直接用。</li>
+<li>阈值在验证集上选定后写死，测试集只跑一次；不要在测试集上扫阈值。</li>
+<li>逐类报指标，给<a href="glossary.html#confidence"><strong>置信区间</strong></a>，并单独看最差的那一类。</li>
+</ul>
+<blockquote>
+<p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：假设测试集 60 例，计数为 TP=8、FN=2、FP=12、TN=38。直接算得：灵敏度 <code>8/10 = 0.80</code>、特异度 <code>38/50 = 0.76</code>、准确率 <code>46/60 ≈ 0.77</code>、阳性预测值 <code>8/20 = 0.40</code>、本批阳性占比 <code>10/60 ≈ 0.167</code>。这些数字由这张表算出，不来自任何论文。注意阳性预测值只有 0.40：灵敏度 0.80 听着不差，但阳性里超过一半是假阳性——只看灵敏度会得出错误结论。</p>
+</blockquote>
+<h3>5. 常见错误</h3>
+<ul>
+<li>切片级随机划分，同一患者跨了训练集和测试集。</li>
+<li>多标签任务按标签分别划分，同一张片同时出现在两侧。</li>
+<li>用测试集挑阈值、挑模型、挑增强方案。</li>
+<li>只报准确率与 AUC，不报校准与特异度。</li>
+<li>把报告文本抽出的标签当金标准，却不写抽取规则。</li>
+</ul>
+</section>
+<section id="next" class="deep-lesson">
+<h2>下一步衔接</h2>
+<p>按这个顺序走，不要跳：</p>
+<ol>
+<li>先把指标吃透：<a href="roadmap.html#case-dice">Dice 算例</a>（分割用 Dice，分类用 AUC 与校准，是两套不能互相替代的口径）</li>
+<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
+<li><a href="roadmap.html#first-project">第一个闭环项目</a></li>
+<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
+<li>在真实病例上<a href="viewer.html">看影像长什么样、窗宽窗位怎么改</a></li>
+<li>五个方向之间的关系：<a href="panorama.html#section-3">概念图</a></li>
+</ol>
+</section>
+<section id="combinations" class="deep-lesson">
+<h2>可组合方向</h2>
+<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>classification</code> 在边表里有 6 条入边（胸片、超声、迁移学习是 <code>used_in</code>，分割是 <code>contrast</code>，AUC 与校准是 <code>depends</code>）。下面三条都能追溯到边表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
+</thead>
+<tbody>
+<tr><td>分类 ← 分割</td><td><code>segmentation</code> —[contrast]→ <code>classification</code>（一个输出掩膜，一个输出类别或概率）</td><td>同一批胸片，先用分割模型裁出病灶区域再分类，与整图输入相比，校准曲线的形状有没有改善？</td></tr>
+<tr><td>分类 ← 迁移学习</td><td><code>transfer</code> —[used_in]→ <code>classification</code></td><td>把骨干初始化从自然图像预训练换成放射影像预训练，同一批测试集上的灵敏度与校准各变多少？</td></tr>
+<tr><td>分类 → 评估口径</td><td><code>auc</code> —[depends]→ <code>classification</code>、<code>calibration</code> —[depends]→ <code>classification</code></td><td>把阈值固定在同一灵敏度下再比特异度，结论会不会和「比 AUC」不一样？</td></tr>
+</tbody>
+</table></div>
+<p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里是两个任务接成一条流水线，或两种指标口径互相牵制。</p>
+<p><strong>暂时不能写</strong>：分类 + 域泛化、分类 + 预后。图谱里 <code>classification → domain</code>、<code>classification → prognosis</code> 两条边还不存在，需先补边，页面不得先写（缺口记录在案）。</p>
+</section>
+<section id="first-reproduction" class="deep-lesson">
+<h2>入门第一份复现</h2>
+<p><strong>任务</strong>：用公开胸片数据做一次多标签分类，并把划分、阈值、校准三件事写清楚。</p>
+<p><strong>为什么选它</strong>：影像与标签都公开，任务定义清楚，最容易暴露「划分泄漏」和「校准差」这两个真问题。</p>
+<p><strong>数据事实</strong>：MIMIC-CXR（<code>Sci Data 2019;6(1):317</code>）是公开胸片库，影像与报告文本配对，访问要在 PhysioNet 完成认证与培训，不是点开就能下载。NIH ChestX-ray14 与 CheXpert 同样公开，但标签由报告文本或规则抽取，噪声特性不同。<strong>各集合的具体样本量、类别数、许可条款以各自下载页为准</strong>，本页不写具体数字。</p>
+<p><strong>最小验收（不是刷分）</strong>：</p>
+<ol>
+<li>划分清单落盘，同一患者只出现一次。</li>
+<li>跑通「预训练骨干 + 线性头」，得到一份可信基线。</li>
+<li>报混淆矩阵、每类灵敏度/特异度/AUC、校准曲线，附最差类。</li>
+<li>阈值在验证集上选定后写死，测试集只跑一次。</li>
+<li>记录数据版本与预处理参数，别人能照着重跑。</li>
+</ol>
+<p><strong>明确不要做</strong>：在测试集上反复调参；只报准确率；把内部交叉验证当外部验证。</p>
+<hr />
+<h3>本页待核 / 缺口</h3>
+<ul>
+<li>各公开胸片集合的规模与许可条款：以各自下载页为准，本页未写数字。</li>
+<li><code>classification → domain</code>、<code>classification → prognosis</code> 两条图谱边缺失，第「可组合方向」节因此只有三条。</li>
+<li>校准的常用度量（Brier 分数、ECE）本站词典尚未收录，本页只用文字说明。</li>
+</ul>
+</section>
+<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<li><a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">Krizhevsky A, Sutskever I, Hinton GE. ImageNet Classification with Deep Convolutional Neural Networks (NIPS 2012)</a></li>
+<li><a href="https://arxiv.org/abs/1711.05225" target="_blank" rel="noopener">Rajpurkar P, et al. CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning (2017)</a></li>
+<li><a href="https://europepmc.org/article/MED/31831740" target="_blank" rel="noopener">Johnson AEW, et al. MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports. Sci Data 2019;6(1):317</a></li>
+<li><a href="https://europepmc.org/article/MED/36204533" target="_blank" rel="noopener">Mei X, et al. RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning. Radiol Artif Intell 2022;4(5):e210315</a></li>
+<li><a href="https://physionet.org/content/mimic-cxr/" target="_blank" rel="noopener">MIMIC-CXR 数据库下载页（PhysioNet，需认证访问）</a></li>
+</ol></section></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

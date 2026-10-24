@@ -32,7 +32,7 @@
     menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,rect.left))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-menu.offsetHeight-8,rect.bottom+8))+'px';
   }
   let timer;document.addEventListener('selectionchange',()=>{clearTimeout(timer);timer=setTimeout(selection,180)});
-  addEventListener('scroll',()=>menu.hidden=true,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true});
+  addEventListener('scroll',()=>{menu.hidden=true},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true});
   function renderContent(markdown){
     const container=document.createElement('div');container.className='saved-content';
     for(const paragraph of markdown.split(/\n\s*\n/)){
@@ -56,6 +56,87 @@
     const back=document.createElement('a');back.href='library.html?note='+article.note_id;back.textContent='查看学习记录与整理状态 →';
     card.append(tag,heading,content,sources,back);return card;
   };
+  /* 已收录词条：在正文原位置画虚线标注，悬停显示完整解释与术语图谱。 */
+  let graphPromise=null;
+  function graphData(){
+    if(!graphPromise)graphPromise=fetch('glossary-graph.json').then(response=>response.ok?response.json():null).catch(()=>null);
+    return graphPromise;
+  }
+  function fillGraph(container,article){
+    graphData().then(graph=>{
+      const nodes=graph?.nodes||[],edges=graph?.edges||[];
+      const clean=value=>String(value||'').replace(/[（(][^）)]*[）)]/g,'').trim().toLowerCase();
+      const names=[clean(article.term),clean(article.title)].filter(Boolean);
+      const node=nodes.find(item=>names.includes(clean(item.label)));
+      const note=document.createElement('p');note.className='term-tip-note';
+      if(!node){note.textContent='这个词条还没有加入词典关系图。';container.append(note);return}
+      const center=document.createElement('p');center.className='term-tip-center';center.textContent=node.label;container.append(center);
+      const links=edges.filter(edge=>edge.source===node.id||edge.target===node.id);
+      if(!links.length){note.textContent='这个词条在关系图里还没有连线。';container.append(note);return}
+      const list=document.createElement('ul');list.className='term-tip-neighbors';
+      for(const edge of links){
+        const other=nodes.find(item=>item.id===(edge.source===node.id?edge.target:edge.source));
+        if(!other)continue;
+        const item=document.createElement('li');
+        const link=document.createElement('a');link.href=other.anchor;link.textContent=other.label;
+        const text=document.createElement('span');text.textContent=edge.note;
+        item.append(link,text);list.append(item);
+      }
+      container.append(list);
+    });
+  }
+  function createTermTip(article,url){
+    const box=document.createElement('div');box.className='term-tip';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','词条解释：'+article.title);
+    const head=document.createElement('div');head.className='term-tip-head';
+    const title=document.createElement('strong');title.textContent=article.title;
+    const close=document.createElement('button');close.type='button';close.className='term-tip-close';close.textContent='×';close.setAttribute('aria-label','关闭词条解释');
+    head.append(title,close);
+    const graph=document.createElement('div');graph.className='term-tip-graph';
+    const graphTitle=document.createElement('p');graphTitle.className='term-tip-graph-title';graphTitle.textContent='术语图谱';graph.append(graphTitle);
+    const sources=document.createElement('ul');sources.className='sources';
+    article.sources.forEach(source=>{if(!/^https?:\/\//.test(source.url))return;const li=document.createElement('li');const a=document.createElement('a');a.href=source.url;a.textContent=source.title||source.url;a.target='_blank';a.rel='noopener';li.append(a);sources.append(li)});
+    const more=document.createElement('a');more.className='term-tip-more';more.href=url;more.textContent='在词典中查看这个词条 →';
+    box.append(head,renderContent(article.content),graph,sources,more);
+    close.addEventListener('click',()=>window.studyTermHints.close(true));
+    window.studyTermHints.attach(box);
+    document.body.append(box);fillGraph(graph,article);
+    return box;
+  }
+  function annotateArticle(article,url){
+    const candidates=[article.term,article.title,String(article.title||'').replace(/[（(][^）)]*[）)]/g,'').trim()]
+      .filter(Boolean).sort((a,b)=>b.length-a.length);
+    if(!candidates.length)return;
+    const makeButton=text=>{
+      const button=document.createElement('button');button.type='button';button.className='term-annotation';
+      button.textContent=text;
+      button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',text+'：悬停查看解释与术语图谱');
+      window.studyTermHints.bind(button,'saved:'+article.id,()=>createTermTip(article,url));
+      return button;
+    };
+    const pattern=new RegExp(candidates.map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
+    const targets=document.querySelectorAll('main p,main li,main td');
+    targets.forEach(target=>{
+      if(target.closest('.saved-content,.sources,.page-toc,.term-tip'))return;
+      const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
+      const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+      nodes.forEach(node=>{
+        const parent=node.parentElement;
+        if(!parent||parent.closest('button,code,pre,.saved-content,.sources,.page-toc,.term-tip'))return;
+        const link=parent.closest('a');
+        if(link&&(!link.classList.contains('term-link')||link.textContent!==node.nodeValue))return;
+        const input=node.nodeValue||'';pattern.lastIndex=0;
+        const matches=[...input.matchAll(pattern)].filter(match=>{
+          const start=match.index,end=start+match[0].length;
+          return !/^[A-Za-z]/.test(match[0])||(!/[A-Za-z]/.test(input[start-1]||'')&&!/[A-Za-z]/.test(input[end]||''));
+        });
+        if(!matches.length)return;
+        const fragment=document.createDocumentFragment();let cursor=0;
+        matches.forEach(match=>{fragment.append(input.slice(cursor,match.index),makeButton(match[0]));cursor=match.index+match[0].length});
+        fragment.append(input.slice(cursor));
+        if(link)link.replaceWith(fragment);else node.replaceWith(fragment);
+      });
+    });
+  }
   api('published').then(({articles})=>{
     window.SEARCH_INDEX=window.SEARCH_INDEX||[];
     const file=location.pathname.split('/').pop()||'index.html';
@@ -63,7 +144,7 @@
       if(article.kind!=='glossary')return;
       const url='glossary.html#saved-'+article.id;
       window.SEARCH_INDEX.push({title:article.title,page:'词典 · 学习库',url,text:article.content});
-      if(article.page===file){const zone=document.getElementById(article.section);if(zone){const related=document.createElement('p');related.className='study-related';const a=document.createElement('a');a.href=url;a.textContent='补充词条：'+article.title;related.append(a);zone.append(related)}}
+      annotateArticle(article,url);
       window.GLOSSARY_ALIASES=window.GLOSSARY_ALIASES||{};window.GLOSSARY_TERMS=window.GLOSSARY_TERMS||{};
       const id='saved-'+article.id;window.GLOSSARY_ALIASES[article.term]=id;window.GLOSSARY_TERMS[id]={name:article.title,definition:article.content};
     });

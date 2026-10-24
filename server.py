@@ -1,9 +1,7 @@
 """Run: python server.py. Serves study pages and a localhost-only learning API."""
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs, urlencode, unquote
-from urllib.request import Request, urlopen
-from html import unescape
+from urllib.parse import urlsplit, parse_qs, unquote
 import json
 import re
 import os
@@ -21,23 +19,17 @@ VOLUME_DIR = Path(os.environ.get('STUDY_VOLUME_DIR', 'E:/datasets/NSCLC-Radiomic
 STORE = Store(os.environ.get('STUDY_DB',str(DATA/'learning.sqlite3')))
 AI_CONFIG = Path(os.environ.get('STUDY_AI_CONFIG',str(DATA/'ai-config.local.json')))
 
-def literature(query):
-    # Only this fixed public literature API is contacted; no arbitrary URL fetch.
-    params = urlencode({'query':query,'format':'json','pageSize':5,'resultType':'core'})
-    request = Request('https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+params,headers={'User-Agent':'MedicalImagingStudy/1.0','Accept':'application/json'})
-    with urlopen(request,timeout=18) as response:
-        raw = response.read(4_000_001)
-    if len(raw)>4_000_000: raise ValueError('资料响应过大，请缩小查询')
-    payload = json.loads(raw)
-    results=[]
-    for item in payload.get('resultList',{}).get('result',[]):
-        abstract = unescape(re.sub('<[^>]+>',' ',item.get('abstractText','')))
-        source=item.get('source','MED');id=item.get('id','')
-        results.append({'title':item.get('title',''),'authors':item.get('authorString',''),'year':item.get('pubYear',''),'abstract':abstract,'url':f'https://europepmc.org/article/{source}/{id}','doi':item.get('doi','')})
-    return {'provider':'Europe PMC','query':query,'total':payload.get('hitCount',0),'results':results}
-
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
+    def send_response(self, code, message=None):
+        self._has_cache_control = False
+        return super().send_response(code, message)
+    def send_header(self, keyword, value):
+        if keyword.lower() == 'cache-control': self._has_cache_control = True
+        return super().send_header(keyword, value)
+    def end_headers(self):
+        if not getattr(self, '_has_cache_control', False): self.send_header('Cache-Control', 'no-cache')
+        return super().end_headers()
     def json(self,status,payload):
         body=json.dumps(payload,ensure_ascii=False).encode()
         self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
@@ -78,12 +70,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if path=='/api/published': return self.json(200,{'articles':STORE.articles()})
                 if path=='/api/export': return self.json(200,{'schema_version':1,'notes':STORE.list(),'articles':STORE.articles()})
                 if path=='/api/ai-config': return self.json(200,config_view(read_config(AI_CONFIG)))
-                if path=='/api/literature':
-                    query=value('q').strip()
-                    if not query or len(query)>300: raise ValueError('检索词需为 1–300 字符，推荐英文术语')
-                    try: return self.json(200,literature(query))
-                    except Exception: return self.json(502,{'error':'论文资料服务暂不可用。请稍后重试，或使用页面上的 PubMed 检索入口。'})
             else:
+                if self.command=='DELETE':
+                    match=re.fullmatch('/api/notes/([0-9]+)',path)
+                    if not match: return self.json(404,{'error':'接口不存在'})
+                    note_id=int(match[1]);STORE.delete(note_id);return self.json(200,{'deleted':note_id})
                 data=self.body()
                 if path=='/api/notes' and self.command=='POST':
                     note,duplicate=STORE.create(data);return self.json(200 if duplicate else 201,{'note':note,'duplicate':duplicate})
@@ -118,6 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_HEAD(self): return self.json(405,{'error':'请使用 GET'})
     def do_POST(self): return self.dispatch(True)
     def do_PATCH(self): return self.dispatch(True)
+    def do_DELETE(self): return self.dispatch(True)
 
 if __name__=='__main__':
     print(f'Learning site: http://127.0.0.1:{PORT}/',flush=True)

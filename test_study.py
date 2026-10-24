@@ -73,6 +73,49 @@ class StudyTests(unittest.TestCase):
                     httpd.shutdown()
                     httpd.server_close()
                     thread.join()
+    def test_delete_cascades_notes_articles_and_events(self):
+        pending=self.note()
+        published,_=self.store.create({'text':'删除测试已收录','kind':'confused','page':'panorama.html','section':'case-segmentation'})
+        self.store.update(published['id'],self.publication(),True)
+        self.assertIsNotNone(self.store.get(published['id'])['article_id'])
+        self.store.delete(pending['id'])
+        self.store.delete(published['id'])
+        for note_id in (pending['id'],published['id']):
+            with self.assertRaises(KeyError): self.store.get(note_id)
+        self.assertFalse(any(article['note_id']==published['id'] for article in self.store.articles()))
+        with self.store.connect() as db:
+            remaining=db.execute('SELECT COUNT(*) FROM events WHERE note_id IN (?,?)',(pending['id'],published['id'])).fetchone()[0]
+        self.assertEqual(remaining,0)
+        with self.assertRaises(KeyError): self.store.delete(published['id'])
+
+    def test_delete_http_requires_client_header_and_reports_missing(self):
+        import server
+        note,_=self.store.create({'text':'删除接口测试','kind':'confused','page':'panorama.html','section':'case-segmentation'})
+        with patch.object(server,'STORE',self.store):
+            httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+            with patch.object(server,'PORT',httpd.server_port):
+                thread=threading.Thread(target=httpd.serve_forever,daemon=True)
+                thread.start()
+                try:
+                    def delete(headers=None):
+                        conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
+                        conn.request('DELETE','/api/notes/%d'%note['id'],headers=headers or {})
+                        response=conn.getresponse()
+                        status,body=response.status,json.loads(response.read())
+                        conn.close()
+                        return status,body
+                    self.assertEqual(delete()[0],403)
+                    self.assertEqual(self.store.get(note['id'])['id'],note['id'])
+                    status,body=delete({'X-Study-Client':'study-notes-v1'})
+                    self.assertEqual(status,200)
+                    self.assertEqual(body,{'deleted':note['id']})
+                    with self.assertRaises(KeyError): self.store.get(note['id'])
+                    self.assertEqual(delete({'X-Study-Client':'study-notes-v1'})[0],404)
+                finally:
+                    httpd.shutdown()
+                    httpd.server_close()
+                    thread.join()
+
     def test_ai_config_is_local_and_public_view_hides_key(self):
         path=Path(self.temp.name)/'ai-config.local.json'
         view=save_config(path,{'name':'测试供应商','base_url':'https://example.com/v1','model':'test-model','key':'private-test-key'})
@@ -96,7 +139,11 @@ class StudyTests(unittest.TestCase):
         with patch('ai_draft.build_opener',return_value=Opener()):
             draft=generate(config,note)
         self.assertEqual(set(draft),{'title','content','sources'})
-        self.assertIn('AI 草稿',draft['content'])
+        self.assertNotIn('AI 草稿',draft['content'])
+        self.assertTrue(draft['content'].startswith('**一句话定义**'))
+        result['where']='panorama.html#directions'
+        anchored=format_draft(result,config)
+        self.assertIn('panorama.html#directions',anchored['content'])
         self.assertEqual(self.store.get(note['id'])['status'],'pending')
         result['numbers']=[{'value':'50%','source_url':''}]
         with self.assertRaises(ValueError): format_draft(result,config)

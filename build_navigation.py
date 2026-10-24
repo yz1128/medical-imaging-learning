@@ -139,7 +139,7 @@ for alias, target in ALIASES.items():
 )
 
 index = []
-for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html", "glossary.html"):
+for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html", "glossary.html", "direction-segmentation.html", "direction-classification.html", "direction-radiomics.html", "direction-prognosis.html", "direction-domain-generalization.html"):
     soup = BeautifulSoup((ROOT / name).read_text(encoding="utf-8"), "html.parser")
     page_title = soup.title.get_text(" ", strip=True)
     for section in soup.select("main section[id]"):

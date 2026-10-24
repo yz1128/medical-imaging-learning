@@ -23,3 +23,35 @@ main section{padding:52px 0}.section-head{margin-bottom:24px}.section-head h2{fo
 @media(max-width:860px){.page-toc{top:auto;bottom:12px;max-height:calc(100vh - 24px)}}
 @media(max-width:700px){.glossary-grid{grid-template-columns:1fr}.page-toc{left:12px;max-width:calc(100vw - 24px)}.page-toc.is-open{width:min(300px,calc(100vw - 24px));z-index:22}.toc-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:21;width:100%;height:100%;background:#010816a8;border:0;cursor:pointer}.nav-search{padding:5px 9px}}
 .page-toc{left:12px}.page-toc:not(.is-open){width:40px;height:40px}.toc-toggle{float:right;width:40px;height:40px;padding:0;text-align:center;font-size:18px;line-height:40px}.toc-links{clear:both}.toc-links h2{margin:0 8px 4px;color:var(--mint);font-size:15px}
+
+
+/* Saved glossary annotations and hover card */
+.term-annotation{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:help;text-decoration:underline dotted var(--mint);text-underline-offset:4px;text-decoration-thickness:1px}
+.term-annotation:hover,.term-annotation:focus-visible{color:var(--mint);text-decoration-style:solid}
+.term-tip{position:fixed;z-index:110;width:min(440px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:16px 18px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px #020a16d9;color:var(--text);overscroll-behavior:contain}
+.term-tip[hidden]{display:none}
+.term-tip-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.term-tip-head strong{color:var(--mint);font-size:16px;line-height:1.45}
+.term-tip-close{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 2px}
+.term-tip-close:hover{color:var(--text)}
+.term-tip .saved-content{font-size:14px;line-height:1.72;margin:10px 0}
+.term-tip .saved-content p{margin:0 0 8px}
+.term-tip .saved-content blockquote{margin:0 0 8px;padding-left:10px;border-left:2px solid var(--line);color:var(--muted)}
+.term-tip .sources{margin:6px 0 10px;padding-left:18px}
+.term-tip-graph{margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.term-tip-graph-title{margin:0 0 8px;color:var(--mint);font-size:13px;font-weight:700}
+.term-tip-center{display:inline-block;margin:0 0 8px;padding:6px 10px;border:2px solid var(--mint);border-radius:10px;background:#102b3d;font-weight:700}
+.term-tip-neighbors{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.term-tip-neighbors li{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#10263a}
+.term-tip-neighbors a{font-weight:700;color:var(--sky)}
+.term-tip-neighbors span{display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.45}
+.term-tip-note{margin:0;color:var(--muted);font-size:13px}
+.term-tip-more{display:inline-block;margin-top:10px;font-size:13px}
+@media(max-width:600px){.term-tip{width:calc(100vw - 16px);max-height:min(78vh,620px);padding:13px 14px}}
+
+/* Both kinds of prose card use the same scroll and viewport treatment. */
+.term-tip{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--mint) var(--panel)}
+.term-tip::-webkit-scrollbar{width:8px}
+.term-tip::-webkit-scrollbar-thumb{background:var(--mint);border-radius:8px}
+.term-tip::-webkit-scrollbar-track{background:var(--panel);border-radius:8px}
+.term-hint{z-index:111}
