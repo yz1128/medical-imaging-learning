@@ -10,11 +10,14 @@ import os
 import sys
 from study_store import Store
 from ai_draft import read_config, save_config, config_view, generate
-from volume import PhantomMissing, load as load_volume, meta as volume_meta, parse_slice, render
+from volume import (PhantomMissing, VolumeMissing, sources as volume_sources,
+                    select as select_volume, load as load_volume,
+                    meta as volume_meta, parse_slice, render)
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get('STUDY_PORT','8766'))
 DATA = ROOT/'data'; DATA.mkdir(exist_ok=True)
+VOLUME_DIR = Path(os.environ.get('STUDY_VOLUME_DIR', 'E:/datasets/NSCLC-Radiomics/LUNG1-001/'))
 STORE = Store(os.environ.get('STUDY_DB',str(DATA/'learning.sqlite3')))
 AI_CONFIG = Path(os.environ.get('STUDY_AI_CONFIG',str(DATA/'ai-config.local.json')))
 
@@ -60,12 +63,16 @@ class Handler(SimpleHTTPRequestHandler):
             def value(name): return params.get(name,[''])[0][:1000]
             if not write:
                 if path=='/api/health': return self.json(200,{'ok':True,'storage':'SQLite','version':1})
+                if path=='/api/volume/cases':
+                    return self.json(200,{'cases':[source.listing() for source in volume_sources(DATA,VOLUME_DIR)]})
                 if path=='/api/volume/meta':
-                    images,arrays=load_volume(DATA)
-                    return self.json(200,volume_meta(images,arrays))
+                    source=select_volume(value('case') or 'phantom',DATA,VOLUME_DIR)
+                    images,arrays,names=load_volume(source)
+                    return self.json(200,volume_meta(source,images,arrays,names))
                 if path=='/api/volume/slice':
-                    images,arrays=load_volume(DATA)
-                    return self.png(render(arrays,*parse_slice(params,arrays[0].shape)))
+                    source=select_volume(value('case') or 'phantom',DATA,VOLUME_DIR)
+                    images,arrays,names=load_volume(source)
+                    return self.png(render(arrays,names,*parse_slice(params,arrays[0].shape,source,names)))
                 if path=='/api/notes': return self.json(200,{'notes':STORE.list(value('q'),value('kind'),value('status'))})
                 if re.fullmatch('/api/notes/[0-9]+',path): return self.json(200,STORE.get(int(path.rsplit('/',1)[1])))
                 if path=='/api/published': return self.json(200,{'articles':STORE.articles()})
@@ -93,7 +100,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.json(200,STORE.update(int(match[1]),data,bool(match[2])))
             return self.json(404,{'error':'接口不存在'})
         except PermissionError as error: return self.json(403,{'error':str(error)})
-        except PhantomMissing as error: return self.json(503,{'error':str(error)})
+        except (PhantomMissing,VolumeMissing) as error: return self.json(503,{'error':str(error)})
         except KeyError: return self.json(404,{'error':'记录不存在'})
         except (ValueError,TypeError,json.JSONDecodeError): return self.json(400,{'error':str(sys.exc_info()[1])})
         except Exception:

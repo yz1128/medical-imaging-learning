@@ -7,18 +7,20 @@
   <link rel="stylesheet" href="viewer.css">
 </head>
 <body>
-  <div class="phantom-warning" role="note">程序生成的体模数据，非患者影像，不用于任何临床判断</div>
+  <div class="phantom-warning" id="dataset-warning" role="note">正在读取数据集…</div>
   <header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html" aria-current="page">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
   <main class="shell viewer-main">
     <h1>真实影像浏览</h1>
-    <p class="viewer-intro">操作三维体模的切片与显示参数，核对体素数和体积的换算。</p>
+    <p class="viewer-intro">操作体数据的切片与显示参数，核对体素数和体积的换算。</p>
     <div class="viewer-layout">
-      <section class="viewer-image-panel" aria-label="体模切片">
-        <img id="slice-image" alt="程序生成的体模切片" width="512" height="512">
-        <p id="viewer-status" role="status">正在读取体模数据…</p>
+      <section class="viewer-image-panel" aria-label="影像切片">
+        <img id="slice-image" alt="影像切片" width="512" height="512">
+        <p id="viewer-status" role="status">正在读取数据…</p>
       </section>
       <div class="viewer-side">
         <section class="viewer-controls" aria-label="浏览控件">
+          <label for="dataset-case">数据集</label>
+          <select id="dataset-case" aria-label="数据集"><option value="phantom">程序生成的体模</option></select>
           <fieldset><legend>切面</legend><label><input type="radio" name="axis" value="axial" checked> 轴位</label><label><input type="radio" name="axis" value="coronal"> 冠状位</label><label><input type="radio" name="axis" value="sagittal"> 矢状位</label></fieldset>
           <label for="slice-index">层号 <output id="slice-index-value">30</output></label>
           <input id="slice-index" type="range" min="0" max="59" value="30" aria-label="层号">
@@ -26,13 +28,17 @@
           <input id="window-width" type="range" min="1" max="2000" value="400" aria-label="窗宽">
           <label for="window-level">窗位 <output id="window-level-value">40</output></label>
           <input id="window-level" type="range" min="-1000" max="1000" value="40" aria-label="窗位">
-          <fieldset><legend>叠加</legend><label><input type="radio" name="overlay" value="none" checked> 无</label><label><input type="radio" name="overlay" value="mask"> 专家掩膜（青色）</label><label><input type="radio" name="overlay" value="pred"> 预测掩膜（粉色）</label></fieldset>
+          <div class="window-presets" role="group" aria-label="窗宽窗位预设"><button type="button" data-ww="1500" data-wl="-600">肺窗</button><button type="button" data-ww="400" data-wl="40">纵隔窗</button><button type="button" data-ww="2000" data-wl="400">骨窗</button></div>
+          <label for="overlay-select">叠加</label>
+          <select id="overlay-select" aria-label="叠加"><option value="none">无</option><option value="mask">专家掩膜</option><option value="pred">预测掩膜</option></select>
         </section>
         <section class="viewer-readings" aria-label="体积读数">
           <h2>体素到体积</h2>
-          <dl>
+          <dl id="common-readings">
             <div><dt>当前层号</dt><dd id="reading-index">—</dd></div>
             <div><dt>体素间距</dt><dd id="reading-spacing">—</dd></div>
+          </dl>
+          <dl id="phantom-readings">
             <div><dt>病灶体素数</dt><dd id="reading-voxels">—</dd></div>
             <div><dt>正确体积</dt><dd id="reading-volume">—</dd></div>
             <div><dt>按 1mm³ 粗算</dt><dd id="reading-naive">—</dd></div>
@@ -40,6 +46,7 @@
           </dl>
           <p class="viewer-formula">体素数 × 体素体积 = 体积</p>
           <p id="volume-comparison">正在读取体积比较…</p>
+          <div id="roi-readings" hidden></div>
         </section>
       </div>
     </div>

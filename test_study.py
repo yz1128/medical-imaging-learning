@@ -149,4 +149,43 @@ class VolumeTests(unittest.TestCase):
         self.assertEqual(headers['Content-Type'],'image/png')
         self.assertTrue(body.startswith(b'\x89PNG\r\n\x1a\n'))
 
+    def test_volume_cases_include_phantom_and_real_case(self):
+        status,_,body=self.get('/api/volume/cases')
+        self.assertEqual(status,200)
+        cases=json.loads(body)['cases']
+        self.assertEqual(cases[0],{'id':'phantom','label':'程序生成的体模','synthetic':True})
+        self.assertIn({'id':'LUNG1-001','label':'LUNG1-001','synthetic':False},cases)
+        self.assertEqual([case['id'] for case in cases[1:]],sorted(case['id'] for case in cases[1:]))
+
+    def test_real_volume_meta_matches_roi_array(self):
+        import nibabel as nib
+        import numpy as np
+        from server import VOLUME_DIR
+        case_dir=VOLUME_DIR if (VOLUME_DIR/'ct.nii.gz').is_file() else VOLUME_DIR/'LUNG1-001'
+        status,_,body=self.get('/api/volume/meta?case=LUNG1-001')
+        self.assertEqual(status,200)
+        data=json.loads(body)
+        self.assertEqual(data['case'],'LUNG1-001')
+        self.assertFalse(data['synthetic'])
+        mask=nib.load(str(case_dir/'rt_GTV-1.nii.gz'))
+        count=int(np.count_nonzero(np.asanyarray(mask.dataobj)))
+        gtv=next(roi for roi in data['rois'] if roi['name']=='GTV-1')
+        self.assertEqual(gtv['voxels'],count)
+        self.assertAlmostEqual(gtv['volume_ml'],count*float(np.prod(mask.header.get_zooms()[:3]))/1000,places=5)
+        self.assertAlmostEqual(gtv['naive_ml'],count/1000)
+
+    def test_volume_rejects_paths_and_reports_missing_files(self):
+        for case,expected in [('..%2F..%2Fetc',400),('../../../Windows',400),('nonexistent',404)]:
+            status,_,_=self.get('/api/volume/meta?case='+case)
+            self.assertEqual(status,expected)
+        with tempfile.TemporaryDirectory() as temporary:
+            case_dir=Path(temporary)/'MISSING'
+            case_dir.mkdir()
+            (case_dir/'meta.json').write_text('{}',encoding='utf-8')
+            import server
+            with patch.object(server,'VOLUME_DIR',Path(temporary)):
+                status,_,body=self.get('/api/volume/meta?case=MISSING')
+            self.assertEqual(status,503)
+            self.assertIn('数据文件缺失',json.loads(body)['error'])
+
 if __name__=='__main__':unittest.main()
