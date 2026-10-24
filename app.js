@@ -6,11 +6,17 @@ const boxes=[...document.querySelectorAll('[data-check-id]')];if(boxes.length){c
 const pageSections=[...document.querySelectorAll('main > section[id]')].filter(section=>section.querySelector('h2'));
 const hero=document.querySelector('main > .hero');
 if(hero&&pageSections.length>1){
-  const toc=document.createElement('aside');toc.className='page-toc shell';toc.setAttribute('aria-label','本页目录');
-  const title=document.createElement('h2');title.textContent='本页目录 · 点击跳到章节';toc.append(title);
-  const links=document.createElement('div');links.className='toc-links';
+  const toc=document.createElement('aside');toc.className='page-toc';toc.setAttribute('aria-label','本页目录');
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='toc-toggle';toggle.setAttribute('aria-controls','page-toc-links');
+  const links=document.createElement('nav');links.id='page-toc-links';links.className='toc-links';links.setAttribute('aria-label','本页章节');links.hidden=true;
+  const title=document.createElement('h2');title.textContent='本页目录';links.append(title);
   pageSections.forEach(section=>{const a=document.createElement('a');a.href=`#${section.id}`;a.textContent=section.querySelector('h2').textContent;links.append(a)});
-  toc.append(links);hero.after(toc);
+  const backdrop=document.createElement('button');backdrop.type='button';backdrop.className='toc-backdrop';backdrop.setAttribute('aria-label','关闭目录');backdrop.hidden=true;
+  const setOpen=open=>{links.hidden=!open;backdrop.hidden=!open;toc.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'收起目录':'展开目录');toggle.title=open?'收起目录':'展开目录';toggle.textContent=open?'❮':'❯'};
+  toggle.addEventListener('click',()=>setOpen(links.hidden));backdrop.addEventListener('click',()=>{setOpen(false);toggle.focus()});
+  links.addEventListener('click',event=>{if(event.target.closest('a')&&matchMedia('(max-width:700px)').matches)setOpen(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!links.hidden){setOpen(false);toggle.focus()}});
+  toc.append(toggle,links);document.body.append(backdrop,toc);setOpen(false);
 }
 
 // Link terminology inside the prose to the exact glossary entry. Do not alter existing links or code.

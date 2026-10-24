@@ -2,6 +2,9 @@ import unittest
 import tempfile
 from pathlib import Path
 from study_store import Store
+from ai_draft import save_config, read_config, format_draft, generate
+from unittest.mock import patch
+import json
 
 class StudyTests(unittest.TestCase):
     def setUp(self):
@@ -38,5 +41,34 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.store.create({'kind':'deep','text':'内容','page':'../x.html'})
         with self.assertRaises(ValueError):self.store.create({'kind':'other','text':'内容','page':'index.html'})
         with self.assertRaises(KeyError):self.store.get(999)
+    def test_ai_config_is_local_and_public_view_hides_key(self):
+        path=Path(self.temp.name)/'ai-config.local.json'
+        view=save_config(path,{'name':'测试供应商','base_url':'https://example.com/v1','model':'test-model','key':'private-test-key'})
+        self.assertTrue(view['has_key']);self.assertNotIn('key',view)
+        self.assertEqual(read_config(path)['key'],'private-test-key')
+        save_config(path,{'name':'测试供应商','base_url':'https://example.com/v1','model':'new-model','key':''})
+        self.assertEqual(read_config(path)['key'],'private-test-key')
+        with self.assertRaises(ValueError):
+            save_config(path,{'name':'测试','base_url':'http://example.com/v1','model':'m','key':'k'})
+    def test_ai_draft_requires_sources_and_never_publishes(self):
+        note=self.note();config={'name':'测试供应商','base_url':'https://example.com/v1','model':'test-model','key':'private-test-key'}
+        result={'title':'测试术语','definition':'测试定义','why':'用于测试','where':'panorama.html','analogy':'像目录',
+                'numbers':[],'unverified':['待核'],'sources':[{'title':'原始论文','url':'https://arxiv.org/abs/1505.04597'}]}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,*args): return json.dumps({'choices':[{'message':{'content':json.dumps(result)}}]}).encode()
+        class Opener:
+            def open(self,request,timeout):
+                return Response()
+        with patch('ai_draft.build_opener',return_value=Opener()):
+            draft=generate(config,note)
+        self.assertEqual(set(draft),{'title','content','sources'})
+        self.assertIn('AI 草稿',draft['content'])
+        self.assertEqual(self.store.get(note['id'])['status'],'pending')
+        result['numbers']=[{'value':'50%','source_url':''}]
+        with self.assertRaises(ValueError): format_draft(result,config)
+        result['numbers']=[];result['sources']=[{'url':'https://example.com/article'}]
+        with self.assertRaises(ValueError): format_draft(result,config)
 
 if __name__=='__main__':unittest.main()

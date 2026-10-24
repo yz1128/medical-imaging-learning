@@ -75,7 +75,7 @@ class Store:
         if kind not in ('confused', 'deep'): raise ValueError('请选择不懂或深入')
         text = self.string(data.get('text', ''), 2000, True)
         page = self.string(data.get('page', ''), 200)
-        if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','deep.html','library.html'):
+        if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','library.html'):
             raise ValueError('未知来源页面')
         section = self.string(data.get('section', ''), 200)
         context = self.string(data.get('context', ''), 4000)

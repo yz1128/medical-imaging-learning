@@ -9,11 +9,13 @@ import re
 import os
 import sys
 from study_store import Store
+from ai_draft import read_config, save_config, config_view, generate
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get('STUDY_PORT','8766'))
 DATA = ROOT/'data'; DATA.mkdir(exist_ok=True)
 STORE = Store(os.environ.get('STUDY_DB',str(DATA/'learning.sqlite3')))
+AI_CONFIG = Path(os.environ.get('STUDY_AI_CONFIG',str(DATA/'ai-config.local.json')))
 
 def literature(query):
     # Only this fixed public literature API is contacted; no arbitrary URL fetch.
@@ -59,6 +61,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if re.fullmatch('/api/notes/[0-9]+',path): return self.json(200,STORE.get(int(path.rsplit('/',1)[1])))
                 if path=='/api/published': return self.json(200,{'articles':STORE.articles()})
                 if path=='/api/export': return self.json(200,{'schema_version':1,'notes':STORE.list(),'articles':STORE.articles()})
+                if path=='/api/ai-config': return self.json(200,config_view(read_config(AI_CONFIG)))
                 if path=='/api/literature':
                     query=value('q').strip()
                     if not query or len(query)>300: raise ValueError('检索词需为 1–300 字符，推荐英文术语')
@@ -68,6 +71,14 @@ class Handler(SimpleHTTPRequestHandler):
                 data=self.body()
                 if path=='/api/notes' and self.command=='POST':
                     note,duplicate=STORE.create(data);return self.json(200 if duplicate else 201,{'note':note,'duplicate':duplicate})
+                if path=='/api/ai-config' and self.command=='POST':
+                    return self.json(200,save_config(AI_CONFIG,data))
+                if path=='/api/ai-draft' and self.command=='POST':
+                    note_id=data.get('note_id')
+                    if not isinstance(note_id,int) or isinstance(note_id,bool): raise ValueError('记录编号无效')
+                    note=STORE.get(note_id)
+                    if note['kind']!='confused': raise ValueError('仅支持不懂记录起草词条')
+                    return self.json(200,generate(read_config(AI_CONFIG),note))
                 match=re.fullmatch('/api/notes/([0-9]+)(/publish)?',path)
                 if match and ((match[2] and self.command=='POST') or (not match[2] and self.command=='PATCH')):
                     return self.json(200,STORE.update(int(match[1]),data,bool(match[2])))
@@ -84,7 +95,7 @@ class Handler(SimpleHTTPRequestHandler):
         except PermissionError: return self.json(403,{'error':'仅接受本机访问'})
         target=(ROOT/unquote(urlsplit(self.path).path).lstrip('/')).resolve()
         if target==ROOT: self.path='/index.html';target=ROOT/'index.html'
-        if not target.is_relative_to(ROOT) or any(part.startswith('.') for part in target.relative_to(ROOT).parts) or target.suffix.lower() not in ('.html','.css','.js','.png','.jpg','.jpeg','.svg','.txt') or not target.is_file():
+        if not target.is_relative_to(ROOT) or target.is_relative_to(DATA) or any(part.startswith('.') for part in target.relative_to(ROOT).parts) or target.suffix.lower() not in ('.html','.css','.js','.json','.png','.jpg','.jpeg','.svg','.txt') or not target.is_file():
             return self.json(404,{'error':'文件不存在'})
         return super().do_GET()
     def do_HEAD(self): return self.json(405,{'error':'请使用 GET'})

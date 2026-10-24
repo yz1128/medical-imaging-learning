@@ -3,7 +3,7 @@
   const isLocal=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='8766';
   const base='http://127.0.0.1:8766/';
   const nav=document.querySelector('.nav-links');
-  [['学习库','library.html'],['深入讲解','deep.html']].forEach(([name,url])=>{if(!nav?.querySelector(`a[href="${url}"]`)){const a=document.createElement('a');a.href=url;a.textContent=name;nav?.append(a)}});
+  [['学习库','library.html']].forEach(([name,url])=>{if(!nav?.querySelector(`a[href="${url}"]`)){const a=document.createElement('a');a.href=url;a.textContent=name;nav?.append(a)}});
   async function api(path,options={}){
     if(!isLocal)throw Error('请使用本地服务版：双击“启动学习站.cmd”，然后打开 http://127.0.0.1:8766/');
     let response;try{response=await fetch('/api/'+path,{...options,headers:{'Content-Type':'application/json','X-Study-Client':'study-notes-v1',...options.headers}})}catch{throw Error('本地服务未连接，请重新运行“启动学习站.cmd”')}
@@ -16,7 +16,7 @@
   const menu=document.createElement('div');menu.className='selection-menu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','保存选中文字');
   const label=document.createElement('span');label.textContent='添加到学习库';menu.append(label);
   let picked=null,busy=false;
-  [['不懂','confused'],['深入','deep']].forEach(([name,kind])=>{
+  [['不懂','confused']].forEach(([name,kind])=>{
     const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('pointerdown',e=>e.preventDefault());
     b.addEventListener('click',async()=>{if(!picked||busy)return;busy=true;menu.querySelectorAll('button').forEach(b=>b.disabled=true);try{const data=await api('notes',{method:'POST',body:JSON.stringify({...picked,kind})});toast(data.duplicate?`学习库已有此记录 #${data.note.id}`:`已保存为“${name}” #${data.note.id}，可在学习库整理`);menu.hidden=true;getSelection()?.removeAllRanges()}catch(e){toast(e.message)}finally{busy=false;menu.querySelectorAll('button').forEach(b=>b.disabled=false)}});menu.append(b)
   });document.body.append(menu);
@@ -33,11 +33,24 @@
   }
   let timer;document.addEventListener('selectionchange',()=>{clearTimeout(timer);timer=setTimeout(selection,180)});
   addEventListener('scroll',()=>menu.hidden=true,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true});
+  function renderContent(markdown){
+    const container=document.createElement('div');container.className='saved-content';
+    for(const paragraph of markdown.split(/\n\s*\n/)){
+      const line=paragraph.trim();if(!line)continue;
+      const block=document.createElement(line.startsWith('> ')?'blockquote':'p');
+      for(const part of (line.startsWith('> ')?line.slice(2):line).split(/(\*\*[^*]+\*\*)/g)){
+        if(part.startsWith('**')&&part.endsWith('**')){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);block.append(strong)}
+        else block.append(document.createTextNode(part));
+      }
+      container.append(block);
+    }
+    return container;
+  }
   window.renderStudyArticle=(article)=>{
     const card=document.createElement('article');card.className='card saved-article';card.id='saved-'+article.id;
     const tag=document.createElement('span');tag.className='number';tag.textContent=`已收录 · 学习库 #${article.note_id}`;
     const heading=document.createElement('h3');heading.textContent=article.title;
-    const content=document.createElement('div');content.className='saved-content';content.textContent=article.content;
+    const content=renderContent(article.content);
     const sources=document.createElement('ul');sources.className='sources';
     article.sources.forEach(source=>{if(!/^https?:\/\//.test(source.url))return;const li=document.createElement('li');const a=document.createElement('a');a.href=source.url;a.textContent=source.title||source.url;a.target='_blank';a.rel='noopener';li.append(a);sources.append(li)});
     const back=document.createElement('a');back.href='library.html?note='+article.note_id;back.textContent='查看学习记录与整理状态 →';
@@ -47,15 +60,14 @@
     window.SEARCH_INDEX=window.SEARCH_INDEX||[];
     const file=location.pathname.split('/').pop()||'index.html';
     articles.forEach(article=>{
-      const url=(article.kind==='glossary'?'glossary.html':'deep.html')+'#saved-'+article.id;
-      window.SEARCH_INDEX.push({title:article.title,page:article.kind==='glossary'?'词典 · 学习库':'深入讲解 · 学习库',url,text:article.content});
-      if(article.page===file){const zone=document.getElementById(article.section);if(zone){const related=document.createElement('p');related.className='study-related';const a=document.createElement('a');a.href=url;a.textContent=(article.kind==='deep'?'深入讲解：':'补充词条：')+article.title;related.append(a);zone.append(related)}}
-      if(article.kind==='glossary'){
-        window.GLOSSARY_ALIASES=window.GLOSSARY_ALIASES||{};window.GLOSSARY_TERMS=window.GLOSSARY_TERMS||{};
-        const id='saved-'+article.id;window.GLOSSARY_ALIASES[article.term]=id;window.GLOSSARY_TERMS[id]={name:article.title,definition:article.content};
-      }
+      if(article.kind!=='glossary')return;
+      const url='glossary.html#saved-'+article.id;
+      window.SEARCH_INDEX.push({title:article.title,page:'词典 · 学习库',url,text:article.content});
+      if(article.page===file){const zone=document.getElementById(article.section);if(zone){const related=document.createElement('p');related.className='study-related';const a=document.createElement('a');a.href=url;a.textContent='补充词条：'+article.title;related.append(a);zone.append(related)}}
+      window.GLOSSARY_ALIASES=window.GLOSSARY_ALIASES||{};window.GLOSSARY_TERMS=window.GLOSSARY_TERMS||{};
+      const id='saved-'+article.id;window.GLOSSARY_ALIASES[article.term]=id;window.GLOSSARY_TERMS[id]={name:article.title,definition:article.content};
     });
-    const relevant=articles.filter(a=>file===(a.kind==='glossary'?'glossary.html':'deep.html'));
+    const relevant=articles.filter(a=>file==='glossary.html'&&a.kind==='glossary');
     if(relevant.length){let zone=document.getElementById('saved-articles');if(!zone){zone=document.createElement('section');zone.id='saved-articles';const h=document.createElement('h2');h.textContent='从学习库收录的解释';zone.append(h);document.querySelector('main')?.append(zone)}zone.querySelector('.empty-state')?.remove();relevant.forEach(a=>zone.append(window.renderStudyArticle(a)))}
     window.linkStudyTerms?.();
     if(location.hash.startsWith('#saved-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();
