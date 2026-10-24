@@ -11,4 +11,8 @@
 .graph-inline-neighbor{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#10263a}
 .graph-inline-link{display:block;color:var(--graph-color);font-weight:700}
 .graph-inline-note{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.term-dependencies{min-width:0;margin-top:10px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.term-card .term-dependencies p,.graph-inline-panel .term-dependencies p{margin:0 0 3px;white-space:normal;overflow-wrap:anywhere}
+.term-dependencies a{white-space:normal}
 @media(max-width:759px){.graph-inline-diagram{display:flex;flex-direction:column;align-items:stretch;gap:8px}.graph-inline-lines{display:none}.graph-inline-center{align-self:center}.graph-inline-neighbor{width:100%}.graph-inline-panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.term-graph-toggle::after{transition:none}.graph-inline-lines{display:none}}

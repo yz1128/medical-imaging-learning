@@ -10,6 +10,7 @@ import os
 import sys
 from study_store import Store
 from ai_draft import read_config, save_config, config_view, generate
+from volume import PhantomMissing, load as load_volume, meta as volume_meta, parse_slice, render
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get('STUDY_PORT','8766'))
@@ -37,6 +38,8 @@ class Handler(SimpleHTTPRequestHandler):
     def json(self,status,payload):
         body=json.dumps(payload,ensure_ascii=False).encode()
         self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
+    def png(self,body):
+        self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
     def local(self,write=False):
         host=self.headers.get('Host','')
         if host not in (f'127.0.0.1:{PORT}',f'localhost:{PORT}'): raise PermissionError('仅接受本机访问')
@@ -57,6 +60,12 @@ class Handler(SimpleHTTPRequestHandler):
             def value(name): return params.get(name,[''])[0][:1000]
             if not write:
                 if path=='/api/health': return self.json(200,{'ok':True,'storage':'SQLite','version':1})
+                if path=='/api/volume/meta':
+                    images,arrays=load_volume(DATA)
+                    return self.json(200,volume_meta(images,arrays))
+                if path=='/api/volume/slice':
+                    images,arrays=load_volume(DATA)
+                    return self.png(render(arrays,*parse_slice(params,arrays[0].shape)))
                 if path=='/api/notes': return self.json(200,{'notes':STORE.list(value('q'),value('kind'),value('status'))})
                 if re.fullmatch('/api/notes/[0-9]+',path): return self.json(200,STORE.get(int(path.rsplit('/',1)[1])))
                 if path=='/api/published': return self.json(200,{'articles':STORE.articles()})
@@ -84,6 +93,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self.json(200,STORE.update(int(match[1]),data,bool(match[2])))
             return self.json(404,{'error':'接口不存在'})
         except PermissionError as error: return self.json(403,{'error':str(error)})
+        except PhantomMissing as error: return self.json(503,{'error':str(error)})
         except KeyError: return self.json(404,{'error':'记录不存在'})
         except (ValueError,TypeError,json.JSONDecodeError): return self.json(400,{'error':str(sys.exc_info()[1])})
         except Exception:

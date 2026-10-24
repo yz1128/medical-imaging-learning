@@ -8,7 +8,8 @@ try {
     $studyRunning = $studyHealth.ok -and $studyHealth.storage -eq 'SQLite'
 } catch {}
 if (-not $studyRunning) {
-    $studyPython = (Get-Command python -ErrorAction Stop).Source
+    $studyVenvPython = Join-Path $studyRoot '.venv\Scripts\python.exe'
+    $studyPython = if (Test-Path -LiteralPath $studyVenvPython) { $studyVenvPython } else { (Get-Command python -ErrorAction Stop).Source }
     Start-Process -FilePath $studyPython -ArgumentList @('"' + (Join-Path $studyRoot 'server.py') + '"') -WorkingDirectory $studyRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $studyRoot 'server.log') -RedirectStandardError (Join-Path $studyRoot 'server-error.log') | Out-Null
     for ($studyAttempt = 0; $studyAttempt -lt 25; $studyAttempt++) {
         Start-Sleep -Milliseconds 200

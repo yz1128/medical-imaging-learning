@@ -3,10 +3,36 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
-from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
+
+NAV_ITEMS = (
+    ('index.html', '总览'), ('panorama.html', '科研全景'),
+    ('evolution.html', '算法演进'), ('roadmap.html', '学习路线'),
+    ('viewer.html', '真实影像浏览'), ('glossary.html', '术语词典'),
+    ('library.html', '学习库'),
+)
+
+def build_nav(page):
+    links = ''.join(f'<a href="{url}"{(" aria-current=\"page\"" if url == page else "")}>{label}</a>'
+                    for url, label in NAV_ITEMS)
+    return ('<nav class="nav shell" aria-label="主导航">'
+            '<a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a>'
+            f'<div class="nav-links">{links}</div></nav>')
+
+for page in ROOT.glob('*.html'):
+    html = page.read_text(encoding='utf-8')
+    updated, count = re.subn(r'<nav\b[^>]*>.*?</nav>', build_nav(page.name), html, count=1, flags=re.S)
+    if count and updated != html:
+        page.write_text(updated, encoding='utf-8')
+
+if '--navigation-only' in sys.argv:
+    print('Navigation refreshed')
+    sys.exit(0)
+
+from bs4 import BeautifulSoup
 
 DETAILS = {
     "panorama.html": r'''<section id="modalities"><div class="section-head"><span class="kicker">MODALITY GUIDE</span><h2>五种常见成像方式：看到的并不是同一种信息</h2><p>选择研究方法之前，先问影像信号由什么产生、擅长显示什么、会引入哪类偏差。下表是学习用概括，具体检查仍需结合临床任务。</p></div><div class="table-wrap"><table><thead><tr><th>模态</th><th>信号从哪里来</th><th>常见优势</th><th>研究时容易忽略的点</th></tr></thead><tbody><tr><td><strong>X 线</strong></td><td>组织对 X 射线的衰减投影</td><td>快速、常见，适合骨骼和胸部初筛</td><td>三维结构压在一张二维图上；不同体位与设备会改变外观</td></tr><tr><td><strong>CT</strong></td><td>多角度 X 射线测量后重建</td><td>断层结构清晰、检查迅速，CT 值有物理参照</td><td>层厚、重建核、对比剂时相影响特征；有电离辐射</td></tr><tr><td><strong>MRI</strong></td><td>磁场与射频作用下的组织信号</td><td>软组织对比丰富，可采集多序列</td><td>序列、场强、厂商和协议差异大；不同序列需要配准</td></tr><tr><td><strong>超声</strong></td><td>高频声波回声</td><td>实时、便携，能观察运动和血流</td><td>操作者与声窗影响明显；原始视频和静帧不是同一种数据</td></tr><tr><td><strong>PET / 核医学</strong></td><td>体内示踪剂分布</td><td>显示代谢或生理功能</td><td>分辨率、衰减校正与定量流程重要；常需 CT/MRI 定位</td></tr></tbody></table></div><div class="callout" style="margin-top:18px"><strong>小练习：</strong>若研究问题是“肿瘤边界在哪里”，你需要空间标注；若问题是“治疗后是否复发”，仅有一张影像还不够，还需要时间、治疗和随访信息。</div></section>

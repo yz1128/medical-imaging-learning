@@ -9,6 +9,42 @@
   }catch{return}
 
   const nodes=new Map(graph.nodes.map(node=>[node.id,node]));
+  const degree=new Map(graph.nodes.map(node=>[node.id,0]));
+  const prerequisites=new Map(graph.nodes.map(node=>[node.id,[]]));
+  const nextSteps=new Map(graph.nodes.map(node=>[node.id,[]]));
+  for(const edge of graph.edges){
+    degree.set(edge.source,(degree.get(edge.source)||0)+1);
+    degree.set(edge.target,(degree.get(edge.target)||0)+1);
+    if(edge.type==='depends'){
+      // The graph defines source (A) as depending on target (B).
+      prerequisites.get(edge.source)?.push(edge.target);
+      nextSteps.get(edge.target)?.push(edge.source);
+    }
+  }
+  const ranked=ids=>ids.filter(id=>nodes.has(id)).sort((a,b)=>degree.get(b)-degree.get(a)||a.localeCompare(b)).slice(0,5);
+  const navigation=id=>{
+    const wrapper=document.createElement('div');
+    wrapper.className='term-dependencies';
+    for(const [label,ids,empty] of [
+      ['先修（学它之前先会）：',ranked(prerequisites.get(id)||[]),'先修：无（可直接学）'],
+      ['后续（学完可以接）：',ranked(nextSteps.get(id)||[]),'后续：无']
+    ]){
+      const line=document.createElement('p');
+      if(!ids.length)line.textContent=empty;
+      else{
+        line.append(document.createTextNode(label));
+        ids.forEach((other,index)=>{
+          if(index)line.append(document.createTextNode('、'));
+          const link=document.createElement('a');
+          link.href=nodes.get(other).anchor;
+          link.textContent=nodes.get(other).label;
+          line.append(link);
+        });
+      }
+      wrapper.append(line);
+    }
+    return wrapper;
+  };
   const colors=['#83e4c7','#7bc8f7','#ffd58d','#ff9eaa','#b7a7f3','#a9c4cc'];
   const groups=[...new Set(graph.nodes.map(node=>node.group))];
   const colorOf=new Map(groups.map((group,index)=>[group,colors[index]]));
@@ -53,7 +89,7 @@
     canvas.height=Math.round(rect.height*ratio);
     context.setTransform(ratio,0,0,ratio,0,0);
     context.clearRect(0,0,rect.width,rect.height);
-    if(window.matchMedia('(max-width: 759px)').matches)return;
+    if(window.matchMedia('(max-width: 759px), (prefers-reduced-motion: reduce)').matches)return;
     const point=element=>{
       const box=element.getBoundingClientRect();
       return{x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top};
@@ -105,6 +141,8 @@
       connections.push({edge,link});
     });
     card.insertAdjacentElement('afterend',panel);
+    panel.querySelector('.term-dependencies')?.remove();
+    panel.append(navigation(node.id));
     requestAnimationFrame(draw);
   };
   for(const card of cards){
@@ -119,5 +157,6 @@
     toggle.setAttribute('aria-expanded','false');
     toggle.addEventListener('click',()=>current===card?hide():show(card,toggle));
     heading.replaceChildren(toggle);
+    card.append(navigation(card.id));
   }
 })();

@@ -5,6 +5,9 @@ from study_store import Store
 from ai_draft import save_config, read_config, format_draft, generate
 from unittest.mock import patch
 import json
+import http.client
+import threading
+from http.server import ThreadingHTTPServer
 
 class StudyTests(unittest.TestCase):
     def setUp(self):
@@ -41,6 +44,35 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.store.create({'kind':'deep','text':'内容','page':'../x.html'})
         with self.assertRaises(ValueError):self.store.create({'kind':'other','text':'内容','page':'index.html'})
         with self.assertRaises(KeyError):self.store.get(999)
+    def test_blocker_migration_and_invalid_http_value(self):
+        import server
+        first=self.note()
+        Store(self.path)
+        Store(self.path)
+        self.assertIsNone(self.store.get(first['id'])['blocker'])
+        tagged,_=self.store.create({'kind':'confused','text':'公式测试','page':'glossary.html','blocker':'formula'})
+        self.assertEqual(self.store.list(q='公式测试')[0]['blocker'],'formula')
+        self.assertEqual(tagged['kind'],'confused')
+        with patch.object(server,'STORE',self.store):
+            httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+            with patch.object(server,'PORT',httpd.server_port):
+                thread=threading.Thread(target=httpd.serve_forever,daemon=True)
+                thread.start()
+                try:
+                    conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
+                    payload=json.dumps({'kind':'confused','text':'非法标签','page':'glossary.html','blocker':'invalid'})
+                    conn.request('POST','/api/notes',payload,{'Content-Type':'application/json','X-Study-Client':'study-notes-v1'})
+                    response=conn.getresponse()
+                    body=json.loads(response.read())
+                    conn.close()
+                    self.assertEqual(response.status,400)
+                    self.assertIn('concept',body['error'])
+                    self.assertIn('formula',body['error'])
+                    self.assertIn('code',body['error'])
+                finally:
+                    httpd.shutdown()
+                    httpd.server_close()
+                    thread.join()
     def test_ai_config_is_local_and_public_view_hides_key(self):
         path=Path(self.temp.name)/'ai-config.local.json'
         view=save_config(path,{'name':'测试供应商','base_url':'https://example.com/v1','model':'test-model','key':'private-test-key'})
@@ -70,5 +102,51 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError): format_draft(result,config)
         result['numbers']=[];result['sources']=[{'url':'https://example.com/article'}]
         with self.assertRaises(ValueError): format_draft(result,config)
+
+class VolumeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import server
+        cls.httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+        cls.port_patch=patch.object(server,'PORT',cls.httpd.server_port)
+        cls.port_patch.start()
+        cls.thread=threading.Thread(target=cls.httpd.serve_forever,daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.thread.join()
+        cls.port_patch.stop()
+
+    def get(self,path):
+        conn=http.client.HTTPConnection('127.0.0.1',self.httpd.server_port)
+        conn.request('GET',path)
+        response=conn.getresponse()
+        status,headers,body=response.status,response.headers,response.read()
+        conn.close()
+        return status,headers,body
+
+    def test_volume_meta_is_self_consistent(self):
+        import nibabel as nib
+        import numpy as np
+        from server import DATA
+        status,_,body=self.get('/api/volume/meta')
+        self.assertEqual(status,200)
+        data=json.loads(body)
+        mask=np.asanyarray(nib.load(str(DATA/'phantom_mask.nii.gz')).dataobj)!=0
+        pred=np.asanyarray(nib.load(str(DATA/'phantom_pred.nii.gz')).dataobj)!=0
+        overlap=np.count_nonzero(mask & pred)
+        self.assertEqual(data['lesion_voxels'],int(np.count_nonzero(mask)))
+        self.assertAlmostEqual(data['lesion_volume_ml'],data['lesion_voxels']*np.prod(data['spacing'])/1000)
+        self.assertAlmostEqual(data['dice'],2*overlap/(np.count_nonzero(mask)+np.count_nonzero(pred)))
+        self.assertTrue(data['synthetic'])
+
+    def test_volume_slice_is_png(self):
+        status,headers,body=self.get('/api/volume/slice?axis=axial&index=30&ww=400&wl=40&overlay=mask')
+        self.assertEqual(status,200)
+        self.assertEqual(headers['Content-Type'],'image/png')
+        self.assertTrue(body.startswith(b'\x89PNG\r\n\x1a\n'))
 
 if __name__=='__main__':unittest.main()

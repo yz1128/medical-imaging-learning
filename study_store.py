@@ -29,6 +29,8 @@ class Store:
                   id INTEGER PRIMARY KEY, note_id INTEGER NOT NULL REFERENCES notes(id),
                   action TEXT NOT NULL, created_at TEXT NOT NULL);
             ''')
+            if 'blocker' not in {row['name'] for row in db.execute('PRAGMA table_info(notes)')}:
+                db.execute("ALTER TABLE notes ADD COLUMN blocker TEXT CHECK(blocker IN ('concept','formula','code'))")
 
     @contextmanager
     def connect(self):
@@ -73,6 +75,9 @@ class Store:
     def create(self, data):
         kind = data.get('kind')
         if kind not in ('confused', 'deep'): raise ValueError('请选择不懂或深入')
+        blocker = data.get('blocker')
+        if blocker not in (None, 'concept', 'formula', 'code'):
+            raise ValueError('blocker 只允许 concept、formula、code 或 null')
         text = self.string(data.get('text', ''), 2000, True)
         page = self.string(data.get('page', ''), 200)
         if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','library.html'):
@@ -83,7 +88,7 @@ class Store:
         with self.connect() as db:
             existing = db.execute('SELECT * FROM notes WHERE kind=? AND text=? AND page=? AND section=?', (kind,text,page,section)).fetchone()
             if existing: return self.decode(existing), True
-            cursor = db.execute('INSERT INTO notes(kind,text,page,section,context,created_at,updated_at) VALUES(?,?,?,?,?,?,?)', (kind,text,page,section,context,stamp,stamp))
+            cursor = db.execute('INSERT INTO notes(kind,text,page,section,context,blocker,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)', (kind,text,page,section,context,blocker,stamp,stamp))
             db.execute('INSERT INTO events(note_id,action,created_at) VALUES(?,?,?)',(cursor.lastrowid,'created',stamp))
             return self.decode(db.execute('SELECT * FROM notes WHERE id=?',(cursor.lastrowid,)).fetchone()), False
 
