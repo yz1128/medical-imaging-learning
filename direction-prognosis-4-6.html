@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.6 混杂与因果 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.6</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.6 课 / 9</span><h1>混杂与因果</h1><p class="lesson-scope">范围提示：倾向评分、IPTW、目标试验模拟</p><div class="lesson-summary"><p><strong>一句话定位</strong>：分清「预测关联」与「因果效应」，观察数据下尽量靠近因果。</p>
+<p><strong>必报指标</strong>：权重分布、SMD balance 表、E-value。</p>
+<p><strong>典型实现</strong>：IPTW / 边际结构模型 [S37]；目标试验模拟 [S38]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-6-0">4.6.0 写死项</a><a href="#section-4-6-1">4.6.1 IPTW + 边际结构模型（时依混杂）</a><a href="#section-4-6-2">4.6.2 目标试验模拟（target trial emulation）</a><a href="#section-4-6-3">4.6.3 预后 vs 预测：生物标志物-治疗交互</a><a href="#section-4-6-4">4.6.4 未测量混杂的敏感性分析</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-4-6">从问题到复现</h2><p><strong>这个子方向回答</strong>：模型里的"效应"是预测关联还是因果效应？观察性数据里如何尽量靠近因果。</p>
+<p>⚠️ 注意边界：04 的主产物是<strong>预后模型</strong>（预测），不是因果效应估计。这一节存在的意义是——<strong>别把预测模型里的系数读成治疗效果</strong>。</p>
+<h3 id="section-4-6-0">4.6.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主结局</td>
+<td>OS / PFS（因果效应估计时，结局必须是"治疗后"的，时间原点 = 治疗开始）</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>同 <a href="direction-prognosis-foundation.html#section-4-0">§4.0</a></td>
+</tr>
+<tr>
+<td>时间原点</td>
+<td>治疗首日；<strong>治疗分配必须在原点之前确定</strong>（否则是时依混杂）</td>
+</tr>
+<tr>
+<td>删失</td>
+<td>同 <a href="direction-prognosis-4-1.html#section-4-1">§4.1</a>；但需额外处理"因副作用停药"这一信息性删失</td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>混杂变量（如体能状态、实验室）的测量间隔必须与治疗周期对齐</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>目标试验的纳入/排除/治疗策略/随访/结局/因果对比/分析计划六要素、权重分布、balance 表（标准化均差 SMD）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-6-1">4.6.1 IPTW + 边际结构模型（时依混杂）</h3>
+<ul>
+<li><strong>方法</strong>：倾向评分 → 逆概率权重 → 边际结构 Cox / MSM <a href="#source-s37">S37</a>；时依治疗需用随时间更新的权重（ stabilized weights）。</li>
+<li><strong>必报</strong>：权重截断规则、截断前后有效样本量、SMD &lt;0.1 的 balance 表、加权后的 KM/CIF。</li>
+<li><strong>坑</strong>：把时依混杂当基线混杂（只用基线 PS）→ 偏倚；权重极端值不截断 → 有效样本量崩塌。</li>
+<li><strong>来源</strong>：<a href="#source-s37">S37</a></li>
+</ul>
+<h3 id="section-4-6-2">4.6.2 目标试验模拟（target trial emulation）</h3>
+<ul>
+<li><strong>方法</strong>：显式写出目标试验的六要素，再用观察数据模拟（clone-censor-weight 或序贯试验）<a href="#source-s38">S38</a>。</li>
+<li><strong>必报</strong>：目标试验方案表、每个"策略"的入组人数、删失权重、敏感性分析（不同宽限期）。</li>
+<li><strong>坑</strong>：宽限期（grace period）事后挑选；把"实际接受了治疗"当基线特征（再次制造 immortal time，见 <a href="#source-s19">S19</a>）。</li>
+<li><strong>来源</strong>：<a href="#source-s38">S38</a><a href="#source-s19">S19</a></li>
+</ul>
+<h3 id="section-4-6-3">4.6.3 预后 vs 预测：生物标志物-治疗交互</h3>
+<ul>
+<li><strong>方法</strong>：交互检验（treatment × marker）而非分层 p 值；需 RCT 数据或强工具变量。</li>
+<li><strong>必报</strong>：交互项 HR 与 95% CI、交互检验 p、分层效应量与 CI（不要只报一个亚组显著）。</li>
+<li><strong>坑</strong>：把"预后标志物"（与结局相关）当成"预测标志物"（与治疗效应相关）——前者在对照组也相关，不能指导用药选择。</li>
+<li><strong>来源</strong>：<a href="#source-s43">S43</a><a href="#source-s44">S44</a></li>
+</ul>
+<h3 id="section-4-6-4">4.6.4 未测量混杂的敏感性分析</h3>
+<ul>
+<li><strong>方法</strong>：E-value 敏感性分析（刻画出「未测量混杂需与暴露、结局各达到多强的关联，才能把观测效应完全解释掉」）、阴性对照结局、不同因果假设下的边界分析 <a href="#source-s54">S54</a>。</li>
+<li><strong>必报</strong>：观测效应量（RR/HR 需先按 VanderWeele 的近似换算为该尺度）、其 CI 下界对应的 E-value、以及"结论翻转所需的最小混杂强度" <a href="#source-s54">S54</a>。</li>
+<li><strong>坑</strong>：只做"调整后显著"就宣称因果；不报敏感性分析等于不报偏倚量级。HR 与 RR 尺度不同，直接把 HR 当 RR 算 E-value 会低估所需混杂强度 ⚠️（换算近似式的适用条件需对照原文）。</li>
+<li><strong>来源</strong>：<a href="#source-s54">S54</a>（E-value 原始文献，Ann Intern Med 2017）；<a href="#source-s38">S38</a>（目标试验框架要求写明假设与敏感性分析）</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.6.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“4.6.4 未测量混杂的敏感性分析”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s19">[S19] <a href="https://doi.org/10.1093/aje/kwm324" target="_blank" rel="noopener">Suissa，Immortal Time Bias in Pharmacoepidemiology，Am J Epidemiol 2008</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：常见的 (kwn324) 写法是错的）">已核</span></li>
+<li id="source-s37">[S37] <a href="https://doi.org/10.1097/00001648-200009000-00011" target="_blank" rel="noopener">Robins 等，Marginal Structural Models and Causal Inference in Epidemiology，Epidemiology 2000</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：…-00006 是错的）">已核</span></li>
+<li id="source-s38">[S38] <a href="https://doi.org/10.1093/aje/kwv254" target="_blank" rel="noopener">Hernán &amp; Robins，Using Big Data to Emulate a Target Trial，Am J Epidemiol 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.1093/jnci/djp477" target="_blank" rel="noopener">Freidlin 等，Randomized Clinical Trials With Biomarkers: Design Issues，JNCI 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.2217/pme.09.49" target="_blank" rel="noopener">Simon，Clinical Trial Designs for Evaluating the Medical Utility of Prognostic and Predictive Biomarkers，Personalized Medicine 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 返回 2010（初稿误写 2009，已改）">已核</span></li>
+<li id="source-s54">[S54] <a href="https://doi.org/10.7326/M16-2607" target="_blank" rel="noopener">VanderWeele &amp; Ding，Sensitivity Analysis in Observational Research: Introducing the E-Value，Ann Intern Med 2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.6.4）">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><a href="direction-prognosis-4-5.html">← 上一课</a><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><a href="direction-prognosis-4-7.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

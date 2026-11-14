@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.5 交互式与提示式分割 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.5</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.5 课 / 9</span><h1>交互式与提示式分割</h1><p class="lesson-scope">范围提示：SAM 系 click/box prompt；用「IoU–交互次数」曲线评估</p><div class="lesson-summary"><p><strong>一句话定位</strong>：给点、框、涂鸦，多轮交互修出掩膜。</p>
+<p><strong>必报指标</strong>：IoU–点击数曲线、NoC@85/90、单轮延迟。</p>
+<p><strong>典型实现</strong>：RITM [S21]、MedSAM [S24]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-5-1">1.5.1 点击式迭代细化（经典交互分割）</a><a href="#section-1-5-2">1.5.2 提示式基础模型的零样本 / 少样本迁移</a><a href="#section-1-5-3">1.5.3 3D 稀疏标注传播与体积交互</a><a href="#section-1-5-4">1.5.4 交互式评价口径（人机协同的度量）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-5">从问题到复现</h2><p><strong>输入/输出</strong>：输入图像 + 用户提示（点/框/涂鸦/文本提示），输出掩膜；多轮交互时每轮都可追加提示。
+<strong>任务设定</strong>：2D 或 3D；监督强度 = 全监督（在交互数据集上训练）或 zero-shot（基础模型直接推理）；<strong>有交互</strong>，交互成本本身是评估对象。
+<strong>临床动机</strong>：临床医生的实际工作流是"点几下修一下"，而非一次性全自动；交互式工具能把标注时间从小时级压到分钟级，同时产出可用于再训练的标注。</p>
+<h3 id="section-1-5-1">1.5.1 点击式迭代细化（经典交互分割）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 以交互图为输入的迭代网络——DIOS 把前一轮掩膜与点击距离图作为额外通道，逐轮细化 <a href="#source-s20">S20</a>；② RITM——用掩膜引导的迭代训练策略，无需在线生成交互轨迹即可训练，显著简化训练管线 <a href="#source-s21">S21</a>；③ FocalClick——把交互拆成"局部裁剪 + 目标裁剪"两个尺度，先粗后细，兼顾效率与精度 <a href="#source-s22">S22</a>。</li>
+<li><strong>必报指标</strong>：<strong>IoU-vs-点击数曲线</strong>、NoC@85 / NoC@90、单次点击推理延迟（交互是实时的，延迟 &gt;200ms 就影响体验）、首点 IoU。</li>
+<li><strong>该主题特有的坑</strong>：① 训练时的交互模拟策略（如何从 GT 生成点击序列）直接决定测试表现，很多论文的"提升"来自更好的模拟器而非更好的网络，模拟器必须写清；② 单点 IoU 高但后面的点几乎不涨（NoC 高），说明模型只是"猜得准"而非"会听提示"；③ 3D 场景下点击数应按"交互轮数"计而非"体素点"，否则数字被切片数放大。</li>
+<li><strong>最小可复现实验</strong>：数据 公开交互分割集（如 Berkeley 交互分割集 ⚠️待核获取方式）或把 AMOS 切片化为交互任务；基线 RITM / FocalClick 官方权重；主指标 NoC@85/90 + 首点 IoU；单卡即可，约 1 GPU-day（微调）。</li>
+<li><strong>来源</strong>：<a href="#source-s20">S20</a> <a href="#source-s21">S21</a> <a href="#source-s22">S22</a></li>
+</ul>
+<h3 id="section-1-5-2">1.5.2 提示式基础模型的零样本 / 少样本迁移</h3>
+<ul>
+<li><strong>核心方法族</strong>：① SAM——可提示分割大模型，点/框/掩膜提示，训练数据以自然图像为主 <a href="#source-s23">S23</a>；② MedSAM——在 11 种模态、百万级医学掩膜上微调 SAM 的编码器-解码器，做通用医学提示分割 <a href="#source-s24">S24</a>；③ SAM-Med2D / SAM-Med3D——面向 2D 与 3D 体数据的重训与提示适配（3D 版本把体积当"视频"或改为 3D 提示编码）<a href="#source-s25">S25</a> <a href="#source-s26">S26</a>。</li>
+<li><strong>必报指标</strong>：点提示下 IoU、<strong>框提示下 IoU</strong>、零样本与少样本（1/5 shot）分别报、NoC、以及"提示敏感度"（同一目标 perturbations 下的 IoU 方差）。</li>
+<li><strong>该主题特有的坑</strong>：① 自然图像上训练出的 SAM 在低对比度医学图像（CT 软组织、超声）上零样本表现经常不如一个小 nnU-Net；② 医学基础模型的评测集常与训练集同源，"零样本"其实是"同分布"，必须报外部中心结果；③ 3D 场景逐层提示会累积漂移（每层独立提示 → 层间不一致），volume 提示能力是 SAM-Med3D/nnInteractive 这类工作的核心差异点。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 或 BraTS 的外部中心子集；基线 零样本 MedSAM（框提示）+ nnU-Net 全监督对照；主指标 框提示 IoU + 少样本（5 例微调后）IoU；A100 40GB 约 1–2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s23">S23</a> <a href="#source-s24">S24</a> <a href="#source-s25">S25</a> <a href="#source-s26">S26</a></li>
+</ul>
+<h3 id="section-1-5-3">1.5.3 3D 稀疏标注传播与体积交互</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 3D 可提示分割模型——nnInteractive 把点/涂鸦/框/3D 掩膜提示统一成 3D 交互，并面向临床"从稀疏标注起步"的流程 <a href="#source-s27">S27</a>；② 稀疏切片标注 + 层间传播（少量关键帧标注，模型补全整个体积）；③ 提示复用（把上轮掩膜作为下轮提示，实现体积级迭代）。</li>
+<li><strong>必报指标</strong>：<strong>达到目标准确率所需的交互轮数</strong>、传播后的体积级 Dice、层间一致性、标注工时（分钟/例）。</li>
+<li><strong>该主题特有的坑</strong>：① 体积传播的最大风险是"漂移放大"——关键帧错一点，中间层全错，且 Dice 只在体积上显现；② 交互轮数与标注时间的换算关系必须写清（一轮 = 一次点击 vs 一次切开修正，成本差一个数量级）；③ 3D 交互模型显存占用高，实时性在临床机器上往往不达标，必须报实际延迟。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 或 BraTS，用"每例 3 个关键帧涂鸦"模拟稀疏标注；基线 nnInteractive 官方权重；主指标 体积 Dice vs 交互轮数 + 层间一致性；A100 40GB 约 1 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s27">S27</a> <a href="#source-s26">S26</a></li>
+</ul>
+<h3 id="section-1-5-4">1.5.4 交互式评价口径（人机协同的度量）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 标准交互指标族（IoU-vs-clicks、NoC）；② 时间-精度权衡分析（把用户操作时间换算成成本，见 1.1.4 的延迟分解）；③ 用户研究设计（同一批病例、同几位标注者、随机顺序、交叉设计）⚠️待核（无统一标准）。</li>
+<li><strong>必报指标</strong>：NoC@85/90、单轮延迟、<strong>标注者间差异</strong>（不同医生用同一工具的方差）、以及"人机合计时间" vs "纯人工时间"。</li>
+<li><strong>该主题特有的坑</strong>：① 论文里的"交互次数"是模拟器生成的，与真实医生点击分布差异很大，不能直接当临床成本；② 只看 NoC 会奖励"过度贴合提示"的模型，实际医生更需要在模型错的地方能纠正——评估集必须包含难例；③ 交互实验的样本量通常极小（几位医生、几十例），结论常落在置信区间内，必须报方差。</li>
+<li><strong>最小可复现实验</strong>：数据 30–50 例 AMOS 病例；基线 两个交互模型 + 纯人工勾画；主指标 NoC@90 + 人机合计时间；无需训练，1 天可完成。</li>
+<li><strong>来源</strong>：<a href="#source-s20">S20</a> <a href="#source-s21">S21</a> <a href="#source-s22">S22</a>（指标定义的实践来源）</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.5.1 点击式迭代细化（经典交互分割）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.5.4 交互式评价口径（人机协同的度量）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s20">[S20] <a href="https://arxiv.org/abs/1603.04042" target="_blank" rel="noopener">Xu 等, Deep Interactive Object Selection</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s21">[S21] <a href="https://arxiv.org/abs/2102.06583" target="_blank" rel="noopener">Sofiiuk 等, Reviving Iterative Training with Mask Guidance for Interactive Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://doi.org/10.1109/CVPR52688.2022.00136" target="_blank" rel="noopener">Chen 等, FocalClick: Towards Practical Interactive Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s23">[S23] <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener">Kirillov 等, Segment Anything</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1038/s41467-024-44824-z" target="_blank" rel="noopener">Ma 等, Segment Anything in Medical Images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s25">[S25] <a href="https://arxiv.org/abs/2308.16184" target="_blank" rel="noopener">Cheng 等, SAM-Med2D</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s26">[S26] <a href="https://arxiv.org/abs/2310.15161" target="_blank" rel="noopener">Wang 等, SAM-Med3D: Towards General-purpose Segmentation Models for Volumetric Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2503.08373" target="_blank" rel="noopener">Isensee 等, nnInteractive: Redefining 3D Promptable Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-4.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-6.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

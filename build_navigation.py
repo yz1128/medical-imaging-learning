@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 
 NAV_ITEMS = (
     ('index.html', '总览'), ('panorama.html', '科研全景'),
+    ('direction-courses.html', '研究方向'),
     ('evolution.html', '算法演进'), ('roadmap.html', '学习路线'),
     ('viewer.html', '真实影像浏览'), ('glossary.html', '术语词典'),
     ('library.html', '学习库'),
@@ -139,10 +140,12 @@ for alias, target in ALIASES.items():
 )
 
 index = []
-for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html", "glossary.html", "direction-segmentation.html", "direction-classification.html", "direction-radiomics.html", "direction-prognosis.html", "direction-domain-generalization.html"):
+for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html", "glossary.html", "direction-courses.html") + tuple(path.name for path in sorted(ROOT.glob("direction-*.html")) if path.name != "direction-courses.html"):
     soup = BeautifulSoup((ROOT / name).read_text(encoding="utf-8"), "html.parser")
     page_title = soup.title.get_text(" ", strip=True)
     for section in soup.select("main section[id]"):
+        if section["id"] == "lesson-sources":
+            continue
         heading = section.find("h2") or section.find("h1")
         if not heading:
             continue

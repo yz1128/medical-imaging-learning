@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.2 多病种多标签 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.2</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.2 课 / 9</span><h1>多病种多标签</h1><p class="lesson-scope">范围提示：标签共现、部分标注缺失、正标签不完整</p><div class="lesson-summary"><p><strong>一句话定位</strong>：一张图同时判多个病种，缺失标签怎么算。</p>
+<p><strong>必报指标</strong>：每标签 AUPRC + macro-AUPRC、每标签阈值。</p>
+<p><strong>典型实现</strong>：multi-label ResNet-50 + u-Ones 软标签 [S1]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-2-0">2.2.0 写死项</a><a href="#section-2-2-1">2.2.1 标签体系与层级结构</a><a href="#section-2-2-2">2.2.2 部分标注 / 缺失标签的处置（本方向第一坑）</a><a href="#section-2-2-3">2.2.3 每标签阈值：不得共用一个 0.5</a><a href="#section-2-2-4">2.2.4 多标签校准与标签相关性的双重麻烦</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-2">从问题到复现</h2><p><strong>这个子方向回答</strong>：一张图上同时判多个病种，标签体系怎么定、缺失怎么处理、阈值怎么给。</p>
+<h3 id="section-2-2-0">2.2.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>多标签（每标签独立二分类），标签间不互斥；检查级</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>全报告式描述（作为下游分诊/报告的输入）</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>报告文本抽取（NLML）为主；金标准子集为专家标注</td>
+</tr>
+<tr>
+<td>标签体系</td>
+<td>必须附标签定义表（含同义词、否定、不确定表达的处理规则）</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>每标签 AUPRC + macro-AUPRC；AUC 仅作辅助</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>每标签患病率、每标签阈值、缺失率、共现矩阵</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-2-1">2.2.1 标签体系与层级结构</h3>
+<ul>
+<li><strong>方法</strong>：把标签组织成层级（如 <code>肺部异常 → 实变 / 浸润 / 结节</code>），用层级一致性约束（子标签阳性则父标签阳性）；对同义/近义标签做合并或"一族标签"处理，避免同一病理被拆成两个标签互相稀释。层级多标签的通用处理在 <a href="#source-s21">S21</a> 之外的分类学文献里可查 ⚠️（本文未核到专门的方法学出处，标待核）。</li>
+<li><strong>必报</strong>：标签树（图或表）、每标签患病率、标签间 phi/co-occurrence 矩阵、合并规则（哪些标签被合成一个）。</li>
+<li><strong>坑</strong>：
+  1. 标签定义漂移：不同年份/不同标注者的规则不同，等于标签版本变了却没升版本号（对照 04 的 <code>endpoint_version</code> 做法）。
+  2. 把"肺不张"与"实变"当独立标签，但报告里两者常同时出现且互替，导致两个标签的 AUPRC 都被拉低且互相纠缠。
+  3. 层级不一致（子阳性父阴性）在训练集里普遍存在，直接当噪声丢掉会删掉大量真阳性。</li>
+<li><strong>最小可复现实验</strong>：NIH ChestX-ray14 <a href="#source-s3">S3</a> 的 14 标签 + 报告抽取标签；基线 = multi-label ResNet-50 (BCE)；主指标 = 每标签 AUPRC 与 macro-AUPRC；附加层级一致性检查（若自建层级）。</li>
+<li><strong>来源</strong>：<a href="#source-s3">S3</a><a href="#source-s21">S21</a></li>
+</ul>
+<h3 id="section-2-2-2">2.2.2 部分标注 / 缺失标签的处置（本方向第一坑）</h3>
+<ul>
+<li><strong>方法</strong>：三态表示（正/负/未知）+ 三种处置：① 丢弃未知（报丢弃率）；② soft label（u-Ones/u-Zeros/u-Soft）<a href="#source-s1">S1</a> ⚠️；③ 掩码损失（未知位不反传）。对比实验必须把"未知当负"作为一个被明确标注的<strong>错误基线</strong>纳入。</li>
+<li><strong>必报</strong>：每标签的缺失率、处置方式、以及"未知当负 vs 掩码"的对照结果（ΔAUC/ΔAUPRC）。</li>
+<li><strong>坑</strong>：
+  1. <strong>部分标注被当成负标签</strong>：这是本方向最贵的错误。缺失率高的标签（如 "Fracture"）会被系统性低估，AUPRC 看起来很差，其实是标签问题而不是模型问题。
+  2. 用 NLP 抽取的标签本身带假阴（报告没提 ≠ 没有），假阴率不报就没法解释性能天花板。
+  3. soft label 的 u-Soft 先验取自训练集患病率，测试集患病率不同时引入偏差。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a>（自带 uncertainty 标签 + 专家标注测试集）；基线 = DenseNet-121 + BCE；三组对照：未知丢弃 / u-Ones / 掩码；主指标 = 5 个竞争标签的 AUROC 与每标签 AUPRC，测试集用专家标注子集。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s2">S2</a></li>
+</ul>
+<h3 id="section-2-2-3">2.2.3 每标签阈值：不得共用一个 0.5</h3>
+<ul>
+<li><strong>方法</strong>：每标签独立选阈值（R2/R3/R4 任选其一，但必须写明），因为各标签患病率差一到两个数量级；可用"每标签固定敏感度"或"每标签固定特异度"。多标签的阈值选择本质是多目标优化，常用做法是固定一组运营约束后逐标签反解 ⚠️。</li>
+<li><strong>必报</strong>：阈值表（每标签一行）、该阈值在验证集的表现、测试集上"阈值冻结后"的表现。</li>
+<li><strong>坑</strong>：
+  1. 全局 0.5 会让稀有标签几乎永不触发（召回 0），但 AUC 仍然好看——这是"判别力与可用性脱钩"的典型。
+  2. 在测试集上按 F1 逐标签调阈值 = 乐观偏倚（约定 D4）。
+  3. 阈值未随患病率更新，部署后阳性率异常（与 <a href="direction-classification-2-1.html#section-2-1-3">§2.1.3</a> 同源）。</li>
+<li><strong>最小可复现实验</strong>：MIMIC-CXR <a href="#source-s4">S4</a> 或 CheXpert <a href="#source-s1">S1</a>；基线同 2.2.2；比较"全局 0.5" vs "每标签 Spec=0.95 反解"两种阈值策略下的 macro-F1 与每标签召回。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s4">S4</a></li>
+</ul>
+<h3 id="section-2-2-4">2.2.4 多标签校准与标签相关性的双重麻烦</h3>
+<ul>
+<li><strong>方法</strong>：每标签单独做后处理校准（温度缩放/等渗）<a href="#source-s22">S22</a>，并检查校准与判别力是否同时改善；标签相关性可用标签共现做结构化建模，但<strong>先证明它有增益</strong>再上复杂结构。</li>
+<li><strong>必报</strong>：每标签 ECE（分箱表）、macro-ECE、校准前后的 AUC 变化（校准不应损害排序，温度缩放理论上不改变排序 ⚠️）、标签共现矩阵。</li>
+<li><strong>坑</strong>：
+  1. "整体校准好"掩盖单标签严重失准：report macro-ECE 时必须附最差 3 个标签的 ECE。
+  2. 校准集与测试集标签分布不同 → 校准参数失效（<a href="direction-classification-2-7.html#section-2-7-1">§2.7.1</a>）。
+  3. 用多标签相关性结构提升 AUROC 的同时，概率不再可解释为边际概率。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 5 个竞争标签；基线 = DenseNet-121；加温度缩放（在验证集拟合 T），报每标签 ECE 与 AUC 前后对照。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s22">S22</a><a href="#source-s24">S24</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.2.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.2.4 多标签校准与标签相关性的双重麻烦”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s2">[S2] <a href="https://arxiv.org/abs/2004.09167" target="_blank" rel="noopener">Smit 等，CheXbert: Combining Automatic Labelers and Expert Annotations for Accurate Radiology Report Labeling Using BERT，2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等，On Calibration of Modern Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1186/s12916-019-1466-7" target="_blank" rel="noopener">Van Calster 等，Calibration: the Achilles heel of predictive analytics，BMC Med 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-1.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-3.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 0 课：共享基础 · 域泛化 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page"><nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html">域泛化概览</a> / <a href="direction-domain-generalization-topics.html">九课目录</a> / 第 0 课：共享基础</nav><section class="deep-lesson"><span class="kicker">域泛化</span><h1>第 0 课：共享基础</h1><p>按章节阅读；课内引用可跳转到对应的课程或附录。</p><ol><li><a href="#section-0">0. 怎么读这份文档</a></li><li><a href="#section-5-0">5.0 九个方向共用的骨架（写死）</a></li></ol></section><section id="section-0" class="lesson-content"><h2>0. 怎么读这份文档</h2><h3 id="section-0-1">0.1 状态标记（全文统一）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>已核实：标识符经 Crossref（DOI）或 arXiv API（id_list）返回，题名/年份/载体对得上</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>待核：来源身份已核实，但<strong>文献内的数值/结论</strong>未逐字读原文；或来源是综述/二次文献</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>未找到：查过但没有可引用来源，不用常识补</td>
+</tr>
+<tr>
+<td>⚡</td>
+<td>冲突：多来源结论不一致，并列呈现，不替读者裁决</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-2">0.2 本文的强制协议（不是文献结论，是本项目的写死项）</h3>
+<p>来源标 <code>项目约定</code>，不接受"某篇论文没这么做"来推翻——要改就改这份文档的版本号。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>协议</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P1</strong></td>
+<td><strong>先建不微调的外部基线</strong></td>
+<td>源域训练 → 目标域<strong>直接测</strong>：权重、预处理、阈值、后处理全部冻结，先出这一组数，再谈任何适配方法</td>
+<td>没有这个锚点，"适配有效"不可判定；它是 Δ_adapt 的参照零点（<a href="direction-domain-generalization-foundation.html#section-5-0-3">§5.0.3</a>）。指南层面只要求"外部验证要报告"，<strong>没有</strong>任何指南写死"必须先报不微调基线"（❌ 见 <a href="direction-domain-generalization-appendix.html#section-9-1">§9.1</a>），所以这条只能是项目约定</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td>源域调参隔离</td>
+<td>超参、早停轮次、阈值、模型选择只用源域（源域内嵌套 CV）；<strong>目标域任何样本（含无标签）不得进入调参/选型</strong>；TTA 的更新步数与学习率上限必须预先写死，不得按目标域表现回退</td>
+<td>目标域无标签数据一旦进调参，"无监督"就成了弱监督；按目标域指标挑 TTA 步数等于自欺</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td>划分到患者级、域级</td>
+<td>同一患者所有检查只在一侧；域（中心/设备/人群）之间不混训，除非明确声明 D3/D3F</td>
+<td>study-level 划分会让同一患者跨域，Δ 变成身份泄漏的副产品</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td>分域报数，禁止只报平均</td>
+<td>每个域单独一行：n、阳性数、主指标、95% CI</td>
+<td>平均掉 3 个点可能意味着某中心掉 15 个点</td>
+</tr>
+<tr>
+<td><strong>P5</strong></td>
+<td>Δ 必须带置信区间</td>
+<td>Δ 用<strong>配对</strong> bootstrap（患者级重采样 ≥1000 次）给 95% CI；同时报校准斜率/截距与<strong>阈值冻结后</strong>的 sens/spec 变化</td>
+<td>只报点估计的 Δ 无法区分"真掉点"与"抽样噪声"；校准漂移与判别力漂移是两件事</td>
+</tr>
+<tr>
+<td><strong>P6</strong></td>
+<td>资源账必须写</td>
+<td>可训练参数占比、GPU 小时、TTA 每样本前向/反传次数、联邦通信轮次、目标域数据使用量（0 / k 无标签 / k 标签）</td>
+<td>同等 Δ 下开销差一个数量级的方法不是同一档方法</td>
+</tr>
+<tr>
+<td><strong>P7</strong></td>
+<td>亚组预先指定</td>
+<td>亚组（性别/年龄段/厂商/协议/中心）实验前写死；亚组 n&lt;30 只进附录</td>
+<td>事后切亚组等于无限次假设检验</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>P1 的算例（教学演算，非文献值，Python 复算见 <a href="direction-domain-generalization-appendix.html#section-9-4">§9.4</a>）</strong>：同一模型固定 sens=0.80、spec=0.90，只换人群患病率 —</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目标域患病率</th>
+<th>PPV</th>
+<th>NPV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30%</td>
+<td>0.774</td>
+<td>0.913</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>0.471</td>
+<td>0.976</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>0.296</td>
+<td>0.988</td>
+</tr>
+</tbody>
+</table></div>
+<p>模型没变、sens/spec 没变，PPV 从 0.77 掉到 0.30。所以"性能衰减"必须先分清：是<strong>判别力掉</strong>（AUC/sens/spec 掉），还是<strong>只有患病率变</strong>导致 PPV 掉。不先建 P1 基线、不按 P4 分域报数，这两件事永远混在一起。</p>
+<h3 id="section-0-3">0.3 文献来源索引</h3>
+<p>正文用 <code>[S#]</code> 引用，完整书目（含 DOI / arXiv id 与核实方式）见 <a href="direction-domain-generalization-appendix.html#section-10">§10</a>。</p>
+<hr/></section><section id="section-5-0" class="lesson-content"><h2>5.0 九个方向共用的骨架（写死）</h2><h3 id="section-5-0-1">5.0.1 四类域偏移来源与可核查字段</h3>
+<p>"域"必须先定义成<strong>可核查的字段集合</strong>，否则不可复现、不可比。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>偏移类型</th>
+<th>具体表现</th>
+<th>必须记录的字段（本项目）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>设备</strong></td>
+<td>厂商、机型、探测器、重建核、层厚、管电压</td>
+<td>DICOM <code>Manufacturer</code>、<code>ManufacturerModelName</code>、<code>SliceThickness</code>、<code>ConvolutionKernel</code>、<code>KVP</code>、<code>ReconstructionDiameter</code></td>
+</tr>
+<tr>
+<td><strong>协议</strong></td>
+<td>序列/期相、呼吸指令、重建算法版本、对比剂</td>
+<td><code>SeriesDescription</code>、<code>ProtocolName</code>、<code>ContrastBolusAgent</code>、<code>AcquisitionTime</code>、重建迭代次数与版本</td>
+</tr>
+<tr>
+<td><strong>人群</strong></td>
+<td>年龄/性别构成、BMI、合并症谱、<strong>患病率</strong>、就诊层级（三甲 vs 筛查）</td>
+<td>目标域人口学分布表 + 患病率（<a href="direction-domain-generalization-foundation.html#section-0-2">§0.2</a> 算例说明为什么患病率是偏移源而非噪声）</td>
+</tr>
+<tr>
+<td><strong>标注规范</strong></td>
+<td>标注者层级、是否双读、边界约定、病灶最小尺寸、分割工具</td>
+<td><code>reader_count</code>、<code>adjudication</code>、<code>mask_version</code>、<code>min_lesion_size</code>、<code>label_convention</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>依据：同一模型在不同医院胸片上性能显著变化，且差异可定位到设备与流程差异 <a href="#source-s52">S52</a>（⚠️ 分域具体数值未逐字核对）；数据集漂移的临床综述 <a href="#source-s53">S53</a>。</p>
+<h3 id="section-5-0-2">5.0.2 数据条件编码（全文统一用 D0–D3）</h3>
+<p>写论文时必须在方法第一段写明编码，例："本研究属 D1a：目标域 1 840 例无标签 CT，不参与任何调参。"</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>编码</th>
+<th>条件</th>
+<th>允许的方法族</th>
+<th>主要章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D0</strong></td>
+<td>只有源域（有标签），目标域<strong>一个样本都没有</strong></td>
+<td>域泛化 DG、鲁棒预训练</td>
+<td><a href="direction-domain-generalization-5-3.html#section-5-3">§5.3</a></td>
+</tr>
+<tr>
+<td><strong>D1a</strong></td>
+<td>目标域<strong>有图像、无标签</strong>，且<strong>可离线</strong>看全量</td>
+<td>无监督域适应 UDA、统计 harmonization</td>
+<td><a href="direction-domain-generalization-5-2.html#section-5-2">§5.2</a>、<a href="direction-domain-generalization-5-6.html#section-5-6">§5.6</a></td>
+</tr>
+<tr>
+<td><strong>D1b</strong></td>
+<td>目标域<strong>只能在线逐样本</strong>处理（部署期，不可回看、不可攒批）</td>
+<td>测试时适应 TTA</td>
+<td><a href="direction-domain-generalization-5-4.html#section-5-4">§5.4</a></td>
+</tr>
+<tr>
+<td><strong>D2</strong></td>
+<td>目标域有<strong>少量标签</strong>（k = 1–50/类 量级）</td>
+<td>少样本微调、线性探针、adapter/prompt</td>
+<td><a href="direction-domain-generalization-5-1.html#section-5-1">§5.1</a>、<a href="direction-domain-generalization-5-9.html#section-5-9">§5.9</a></td>
+</tr>
+<tr>
+<td><strong>D3</strong></td>
+<td><strong>多个源域</strong>均有标签，目标域不可见</td>
+<td>多源 DG</td>
+<td><a href="direction-domain-generalization-5-3.html#section-5-3">§5.3</a></td>
+</tr>
+<tr>
+<td><strong>D3F</strong></td>
+<td>多中心各有数据且<strong>不能集中</strong>（合规约束）</td>
+<td>联邦学习</td>
+<td><a href="direction-domain-generalization-5-5.html#section-5-5">§5.5</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-0-3">5.0.3 三个量：Δ_ext / Δ_adapt / 残余差距</h3>
+<p>设源域内部验证指标为 <code>M_int</code>（源域 CV 均值）、目标域不微调基线为 <code>M_ext0</code>（P1）、适配后目标域指标为 <code>M_adapt</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>定义</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Δ_ext</strong> = <code>M_int − M_ext0</code></td>
+<td>域偏移的<strong>总代价</strong></td>
+<td>"换个场景掉多少"（Zech 类实证的口径 <a href="#source-s52">S52</a>）</td>
+</tr>
+<tr>
+<td><strong>Δ_adapt</strong> = <code>M_adapt − M_ext0</code></td>
+<td>适配带来的<strong>净收益</strong></td>
+<td>"这个方法值不值"</td>
+</tr>
+<tr>
+<td><strong>残余差距</strong> = <code>M_int − M_adapt</code></td>
+<td>适配后还剩多少代价</td>
+<td>"还差多少才追平"</td>
+</tr>
+</tbody>
+</table></div>
+<p>三个量缺任何一个，"方法有效"都不成立。全部要带 95% CI（P5）；CI 方法：配对 bootstrap（同一批目标域患者重采样）或 DeLong 检验（AUC 场景）<a href="#source-s56">S56</a>。<strong>注意符号约定</strong>：本文所有 Δ 都用"后减前"，正文出现 Δ 必须紧跟定义式，禁止只写数字。</p>
+<h3 id="section-5-0-4">5.0.4 为什么"不微调"是强制项</h3>
+<ul>
+<li>若只报适配后目标域指标，读者无法判断提升来自适配方法，还是来自"在目标域多训了几个 epoch"。</li>
+<li>若用目标域标签调过任何超参（违 P2），Δ_adapt 会被系统性高估，且高估幅度事后无法估计。</li>
+<li>DG 文献主要争议之一正是<strong>模型选择规则</strong>改变方法排名：在统一评测协议下，多个自称 SOTA 的 DG 方法相对 ERM 的优势明显缩水 <a href="#source-s20">S20</a>（⚠️ 排名变化的具体幅度未逐字核对）。这条直接支持 P1+P2：先有不微调基线 + 固定选择规则，再比方法。</li>
+</ul>
+<hr/></section><section id="lesson-sources" class="deep-lesson"><h2>章节引用来源</h2><ol class="sources"><li id="source-s20">[S20] <a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani &amp; Lopez-Paz，In Search of Lost Domain Generalization（DomainBed），2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s53">[S53] <a href="https://doi.org/10.1056/NEJMc2104626" target="_blank" rel="noopener">Finlayson 等，The Clinician and Dataset Shift in Artificial Intelligence，NEJM 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s56">[S56] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach，Biometrics 1988</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section><nav class="lesson-pagination"><a href="direction-domain-generalization-topics.html">九课目录</a></nav></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.1 生存分析 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.1</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.1 课 / 9</span><h1>生存分析</h1><p class="lesson-scope">范围提示：Cox、DeepSurv、RSF；C-index、时间依赖 AUC、时间点校准</p><div class="lesson-summary"><p><strong>一句话定位</strong>：用基线信息预测「活多久」，并说明预测有多可信。</p>
+<p><strong>必报指标</strong>：C-index（Harrell + Uno）、时间依赖 AUC、校准。</p>
+<p><strong>典型实现</strong>：Cox [S9]；DeepSurv [S10]；RSF [S11]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-1-0">4.1.0 写死项</a><a href="#section-4-1-1">4.1.1 基线放射组学 + 临床的 Cox 预后模型</a><a href="#section-4-1-2">4.1.2 深度生存模型（DeepSurv / DeepHit / RSF）</a><a href="#section-4-1-3">4.1.3 时间依赖变量与 landmark 分析（防 immortal time）</a><a href="#section-4-1-4">4.1.4 非比例风险下的效应量（RMST 与平均因果效应）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-4-1">从问题到复现</h2><p><strong>这个子方向回答</strong>：给定基线（或某时间点前）信息，预测"什么时候死/活多久"，以及这个预测有多可信。</p>
+<h3 id="section-4-1-0">4.1.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主结局</td>
+<td>OS（全因死亡）；次要 CSS（OS/PFS 作为注册终点的官方定位见 FDA 2018 终点指南 <a href="#source-s8">S8</a>）</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>死亡日期；无需影像标准，但需与 <a href="direction-prognosis-foundation.html#section-4-0">§4.0</a> 的 OS 行一致</td>
+</tr>
+<tr>
+<td>时间原点</td>
+<td>随机化日（RCT）/ 治疗首日（回顾队列）；<strong>禁止</strong>用"影像检查日"与"治疗首日"混用</td>
+</tr>
+<tr>
+<td>删失</td>
+<td>末次接触日期；失访、研究截止均删失；删失原因必须分类记录（失访 / 行政删失 / 退出）</td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>存活状态：每 3 个月（0–2 年）→ 每 6 个月（2–5 年）；必须附实际间隔统计</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>C-index（说明 Harrell 还是 Uno）、时间依赖 AUC、校准曲线、KM 分层图、事件数/变量数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-1-1">4.1.1 基线放射组学 + 临床的 Cox 预后模型</h3>
+<ul>
+<li><strong>方法</strong>：Cox 比例风险模型 <a href="#source-s9">S9</a>；连续变量用限制立方样条；交互项限于预注册的少量假设；变量数受 EPV 约束 <a href="#source-s42">S42</a>。</li>
+<li><strong>必报</strong>：C-index（Harrell <a href="#source-s31">S31</a> 与 Uno 校正 <a href="#source-s32">S32</a> 并列报，两者删失依赖不同）、时间依赖 AUC [S33, S35]、时间点校准曲线与校准斜率/ICI <a href="#source-s36">S36</a>、Schoenfeld 残差 PH 检验、每变量事件数。</li>
+<li><strong>坑</strong>：
+  1. 只报 Harrell C。删失比例高时 Harrell C 有偏，Uno 的 IPCW 版本才是"删失下可比"的那个 <a href="#source-s32">S32</a>。
+  2. 训练集 C 当验证集 C（见 <a href="direction-prognosis-4-7.html#section-4-7">§4.7</a>）。
+  3. PH 假设不检验就报单一 HR。
+  4. 特征筛选在全数据上做完再进 CV（见 <a href="direction-prognosis-appendix.html#section-5-3">§5.3</a>）。</li>
+<li><strong>来源</strong>：<a href="#source-s9">S9</a><a href="#source-s31">S31</a><a href="#source-s32">S32</a><a href="#source-s33">S33</a><a href="#source-s36">S36</a><a href="#source-s42">S42</a></li>
+</ul>
+<h3 id="section-4-1-2">4.1.2 深度生存模型（DeepSurv / DeepHit / RSF）</h3>
+<ul>
+<li><strong>方法</strong>：DeepSurv（Cox 部分似然的神经网络版）<a href="#source-s10">S10</a>、随机生存森林 RSF <a href="#source-s11">S11</a>、DeepHit（离散时间 + 竞争风险，直接学 CIF）<a href="#source-s12">S12</a>。</li>
+<li><strong>必报</strong>：与 Cox 基线<strong>同一划分、同一指标</strong>的对照表；Uno C <a href="#source-s32">S32</a>；时间依赖 AUC <a href="#source-s33">S33</a>；校准；模型参数量与训练轮次；随机种子重复 ≥5 次的均值±SD。</li>
+<li><strong>坑</strong>：
+  1. 用不同划分/不同指标和 Cox 比，然后宣称"深度模型更好"——不可比。
+  2. 深度模型天然能拟合非线性，样本量小（n&lt;500、事件&lt;100）时几乎必然过拟合，且 C-index 提升常小于 0.02 ⚠️（量级判断，需本文献级证据，标待核）。
+  3. DeepHit 输出的 CIF 与 Fine-Gray 的 CIF 定义要一致，混用会让"竞争风险"这一节白做 <a href="#source-s12">S12</a><a href="#source-s15">S15</a>。</li>
+<li><strong>来源</strong>：<a href="#source-s10">S10</a><a href="#source-s11">S11</a><a href="#source-s12">S12</a><a href="#source-s32">S32</a></li>
+</ul>
+<h3 id="section-4-1-3">4.1.3 时间依赖变量与 landmark 分析（防 immortal time）</h3>
+<ul>
+<li><strong>方法</strong>：landmark 分析（固定 landmark 时点，只用 ≤ landmark 的信息分组）<a href="#source-s20">S20</a>；时间依赖 Cox（把"是否应答/是否接受了治疗 X"写成 (start, stop] 区间的协变量）；或直接用 <a href="direction-prognosis-4-4.html#section-4-4">§4.4</a> 的 joint model。</li>
+<li><strong>必报</strong>：landmark 时点选择依据、landmark 前被排除的人数、时间依赖 Cox 的区间构造方式。</li>
+<li><strong>坑</strong>：
+  1. <strong>immortal time bias</strong>：按"是否完成某疗程/是否成为应答者"分组，却从治疗首日起算生存——分组本身需要活到那一刻才算数 <a href="#source-s19">S19</a>。
+  2. landmark 时点事后挑选（试几个到显著为止）。
+  3. 时间依赖 Cox 里同时放入与结局同一时刻测量的变量（等于看了答案）。</li>
+<li><strong>来源</strong>：<a href="#source-s19">S19</a><a href="#source-s20">S20</a></li>
+</ul>
+<h3 id="section-4-1-4">4.1.4 非比例风险下的效应量（RMST 与平均因果效应）</h3>
+<ul>
+<li><strong>方法</strong>：限制平均生存时间（RMST，τ 内 KM 曲线下面积）及组间差 <a href="#source-s55">S55</a>；也可报 τ 内两组生存率差、加权 log-rank。Uno 等主张在非比例风险下把「τ 内 RMST 差」作为主要效应量，而不是只报 HR <a href="#source-s56">S56</a>。</li>
+<li><strong>必报</strong>：τ 选择依据（必须预先指定，常用随访可覆盖的最长时点或临床决定时点）、KM 积分法 vs 模型法的选择、RMST 差的 95% CI、τ 内仍在险人数、与 HR 并列报 <a href="#source-s55">S55</a><a href="#source-s56">S56</a>。</li>
+<li><strong>坑</strong>：免疫治疗等延迟效应场景下 HR 会「稀释」真实效应；只报 HR 会掩盖曲线交叉。τ 超过随访上限时 RMST 全靠外推，必须报「τ 处仍在险人数」。</li>
+<li><strong>来源</strong>：<a href="#source-s55">S55</a><a href="#source-s56">S56</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.1.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“4.1.4 非比例风险下的效应量（RMST 与平均因果效应）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s8">[S8] <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-trial-endpoints-approval-cancer-drugs-and-biologics" target="_blank" rel="noopener">FDA，Clinical Trial Endpoints for the Approval of Cancer Drugs and Biologics（Guidance for Industry, Dec 2018）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面已抓取核对">已核</span></li>
+<li id="source-s9">[S9] <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" target="_blank" rel="noopener">Cox，Regression Models and Life-Tables，JRSS-B 1972</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1186/s12874-018-0482-1" target="_blank" rel="noopener">Katzman 等，DeepSurv，BMC Med Res Methodol 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://doi.org/10.1214/08-AOAS169" target="_blank" rel="noopener">Ishwaran 等，Random survival forests，Ann Appl Stat 2008</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s12">[S12] <a href="https://doi.org/10.1609/aaai.v32i1.11842" target="_blank" rel="noopener">Lee 等，DeepHit，AAAI 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1080/01621459.1999.10474144" target="_blank" rel="noopener">Fine &amp; Gray，A Proportional Hazards Model for the Subdistribution of a Competing Risk，JASA 1999</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s19">[S19] <a href="https://doi.org/10.1093/aje/kwm324" target="_blank" rel="noopener">Suissa，Immortal Time Bias in Pharmacoepidemiology，Am J Epidemiol 2008</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：常见的 (kwn324) 写法是错的）">已核</span></li>
+<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s31">[S31] <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819960229%2915%3A4%3C361%3A%3AAID-SIM168%3E3.0.CO%3B2-4" target="_blank" rel="noopener">Harrell 等，Multivariable prognostic models，Stat Med 1996</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s32">[S32] <a href="https://doi.org/10.1002/sim.4154" target="_blank" rel="noopener">Uno 等，On the C-statistics ... with censored survival data，Stat Med 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s33">[S33] <a href="https://doi.org/10.1198/016214507000000149" target="_blank" rel="noopener">Uno 等，Evaluating Prediction Rules for t-Year Survivors with Censored Regression Models，JASA 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s36">[S36] <a href="https://doi.org/10.1002/1097-0258%2820001230%2919%3A24%3C3401%3A%3AAID-SIM554%3E3.0.CO%3B2-2" target="_blank" rel="noopener">van Houwelingen，Validation, calibration, revision and combination of prognostic survival models，Stat Med 2000</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s42">[S42] <a href="https://doi.org/10.1016/S0895-4356%2896%2900236-3" target="_blank" rel="noopener">Peduzzi 等，A simulation study of the number of events per variable，J Clin Epidemiol 1996</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s55">[S55] <a href="https://doi.org/10.1186/1471-2288-13-152" target="_blank" rel="noopener">Royston &amp; Parmar，Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome，BMC Med Res Methodol 2013</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.1.4）">已核</span></li>
+<li id="source-s56">[S56] <a href="https://doi.org/10.1200/JCO.2014.55.2208" target="_blank" rel="noopener">Uno 等，Moving Beyond the Hazard Ratio in Quantifying the Between-Group Difference in Survival Analysis，J Clin Oncol 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.1.4）">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><span></span><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><a href="direction-prognosis-4-2.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -2,3 +2,5 @@ numpy==2.5.4
 nibabel==5.4.2
 Pillow==13.0.0
 pydicom==3.0.2
+beautifulsoup4==4.15.0
+Markdown==3.11.3

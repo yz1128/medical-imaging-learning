@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迁移学习与域泛化：换个医院还准不准 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section class="deep-lesson"><p><a href="direction-domain-generalization.html#subdirections">← 返回迁移学习与域泛化：换个医院还准不准</a></p><h1>迁移学习与域泛化：换个医院还准不准：九个细分方向</h1></section>
+<section id="subdirections" class="deep-lesson">
+<h2>九个细分方向</h2>
+<p>「换个场景还准不准」不是一种方法，是九个能各自动手的子方向。定义与必报指标见下表，动手前先看原文档那一节的「写死项」和「坑」。</p>
+<h3>先记住三件事</h3>
+<ul>
+<li><strong>先建不微调的外部基线（P1）</strong>：源域训好的模型拿到目标域<strong>直接测</strong>，权重、预处理、阈值、后处理全冻结，先出这组数 <code>M_ext0</code>。指南只要求报告外部验证，没写死这条，所以它是项目约定、不是文献结论；缺这个零点，「适配有效」不可判定。</li>
+<li><strong>三个量缺一不可</strong>：Δ_ext 是域偏移的总代价（内部减不微调外部），Δ_adapt 是适配的净收益，残余差距是适配后还差多少。三个都要 95% 置信区间，患者级配对 bootstrap ≥1000 次 [S56]。</li>
+<li><strong>先认数据条件再选方法</strong>：目标域 0 样本 → 域泛化；有图像无标签、可离线看全量 → 无监督域适应；只能逐样本在线 → 测试时适应；有少量标签 → 少样本微调；多中心不能集中 → 联邦。</li>
+</ul>
+<h3>九个子方向一览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>子方向</th><th>一句话定义</th><th>必报指标</th><th>代表方法</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>预训练与微调</td><td>源域的「底子」怎么来，从底子到任务怎么调</td><td>预训练语料与规模、可训练参数占比、k 值、三个 Δ</td><td>ImageNet 预训练 vs 医学自监督 [S3][S5]</td><td>[S3][S5]</td></tr>
+<tr><td>无监督域适应</td><td>目标域有图像没标签，靠对齐把它搬过去</td><td>无标签数据量、transductive 声明、源域是否回退</td><td>域对抗 [S9]、MMD/CORAL 对齐 [S10]</td><td>[S9][S10]</td></tr>
+<tr><td>域泛化</td><td>目标域一个样本都看不到，靠多源训练让模型天生更稳</td><td>留出域划分方案、模型选择规则、逐域 Δ、训练成本</td><td>IRM [S18]、MixStyle 风格增广 [S21]</td><td>[S18][S21]</td></tr>
+<tr><td>测试时适应</td><td>部署后逐样本推理时顺手改模型，不能回看全量</td><td>batch size、每样本前向次数、步数上限、顺序敏感性</td><td>Tent 熵最小化 [S27]、SAR 稳定化 [S30]</td><td>[S27][S30]</td></tr>
+<tr><td>联邦与分布式</td><td>数据不出院，各中心只交换参数联合训练</td><td>参与方数、类别分布表、通信轮次与 GB、最差中心</td><td>FedAvg [S33]、FedBN 本地 BN [S36]</td><td>[S33][S36]</td></tr>
+<tr><td>跨设备与协议</td><td>换厂商、重建核、扫描协议后让数值与外观可比</td><td>设备协议清单、估参所用数据、Δ_ext 与 Δ_adapt</td><td>ComBat 校正 [S42]、CycleGAN 翻译 [S45]</td><td>[S42][S45]</td></tr>
+<tr><td>跨人群与公平性</td><td>设备协议不变只换人，性能是否系统性偏向某群体</td><td>各亚组 n 与指标 + CI、亚组间差值、患病率</td><td>Bayes 重算 PPV [S52]、分亚组复核 [S47]</td><td>[S47][S52]</td></tr>
+<tr><td>性能衰减量化</td><td>掉点怎么算、算得准不准、掉的是哪一部分</td><td>三个 Δ 及 CI、校准斜率/截距、阈值 sens/spec</td><td>配对 bootstrap / DeLong [S56]</td><td>[S46][S56]</td></tr>
+<tr><td>基础模型少样本</td><td>基础模型零样本或给几个例子就用，比传统迁移强在哪</td><td>权重版本、提示构造规则、k 值、参数占比、推理延迟</td><td>SAM 可提示分割 [S61]、CLIP 零样本 [S63]</td><td>[S61][S63]</td></tr>
+</tbody>
+</table></div>
+<h3>最容易踩的坑</h3>
+<ul>
+<li>用目标域数据（哪怕无标签）挑超参或挑 TTA 步数：无监督变成弱监督，Δ_adapt 被系统性高估。</li>
+<li>只报平均不按域拆开：平均掉几个点，可能是某个中心掉得很狠（P4 的理由，项目约定）。</li>
+<li>把「换更大模型」当解法：同一模型跨院胸片性能显著变化，差异可定位到设备与流程 [S52]（⚠️ 分域数值待核）。</li>
+<li>用留出域挑 λ 或 epoch 后仍称这是域泛化结果：统一协议下多数域泛化方法相对最朴素基线（ERM）的优势明显缩水 [S20]（⚠️ 缩水幅度待核）。</li>
+<li>把阳性预测值下降当判别力退化：sens 0.80、spec 0.90 固定，患病率从 30% 降到 5%，PPV 从 0.774 掉到 0.296，模型没变（§0.2 教学演算，非文献值）。</li>
+</ul>
+<p>本表数值与结论来自项目分类文档 docs/taxonomy/05-generalization.md，标 ⚠️ 的为待核项。</p>
+</section>
+<section id="subdir-details" class="deep-lesson">
+<div class="section-head">
+<span class="kicker">SUB-DIRECTIONS</span>
+<h2>细分方向：本方向下的 9 条主线</h2>
+<p>本节把「迁移学习与域泛化」拆成 9 条可独立开题的主线，每条给一句话定位、必报指标与典型实现；文中 <code>[S#]</code> 均可点到本页末尾「参考来源」的对应条目。</p>
+</div>
+<nav class="subdir-index" aria-label="细分方向索引">
+<a href="#sub-5-1">5.1 预训练与微调</a>
+<a href="#sub-5-2">5.2 无监督域适应 UDA</a>
+<a href="#sub-5-3">5.3 域泛化 DG</a>
+<a href="#sub-5-4">5.4 测试时适应 TTA</a>
+<a href="#sub-5-5">5.5 联邦与分布式多中心</a>
+<a href="#sub-5-6">5.6 跨设备与跨协议</a>
+<a href="#sub-5-7">5.7 跨人群（亚组与公平性）</a>
+<a href="#sub-5-8">5.8 性能衰减量化</a>
+<a href="#sub-5-9">5.9 基础模型 few-shot / 零样本</a>
+</nav>
+<div class="subdir-grid">
+<article class="subdir" id="sub-5-1">
+<span class="number">5.1 · SUB-DIRECTION</span>
+<h3>预训练与微调</h3>
+<p class="subdir-scope">范围提示：ImageNet vs 医学自监督；冻结层数、学习率策略</p>
+<p><strong>一句话定位</strong>：源域的「底子」怎么来，从底子到任务怎么调。</p>
+<p><strong>必报指标</strong>：预训练语料与规模、可训练参数占比、k 值、三个 Δ。</p>
+<p><strong>典型实现</strong>：ImageNet 预训练 vs 医学自监督 [S3][S5]。</p>
+<p><strong>特有坑</strong>：把预训练加更长训练日程算成预训练功劳，须同 epoch 预算对照；SSL 语料若与目标域同中心即为域内适应 [S3][S5]</p>
+<p><strong>最小复现</strong>：同一主干跑 from-scratch/ImageNet/医学 SSL 三条曲线、同预算，目标域先测 P1 基线 [S3][S5]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s3">[S3]</a>、<a href="direction-domain-generalization.html#ref-s5">[S5]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-1.html">完整学习 5.1 →</a></p>
+</article>
+<article class="subdir" id="sub-5-2">
+<span class="number">5.2 · SUB-DIRECTION</span>
+<h3>无监督域适应 UDA</h3>
+<p class="subdir-scope">范围提示：对抗对齐、自训练、风格归一化</p>
+<p><strong>一句话定位</strong>：目标域有图像没标签，靠对齐把它搬过去。</p>
+<p><strong>必报指标</strong>：无标签数据量、transductive 声明、源域是否回退。</p>
+<p><strong>典型实现</strong>：域对抗 [S9]、MMD/CORAL 对齐 [S10]。</p>
+<p><strong>特有坑</strong>：对齐过度会连类别判别信息一起抹掉，目标域涨源域塌；判别器收敛到 50% 不等于类别边界对齐 [S9][S17]</p>
+<p><strong>最小复现</strong>：三组并列：P1 不微调、仅重估目标域 BN 统计、一个显式对齐法（DANN/MMD）[S9][S10]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s9">[S9]</a>、<a href="direction-domain-generalization.html#ref-s10">[S10]</a>、<a href="direction-domain-generalization.html#ref-s17">[S17]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-2.html">完整学习 5.2 →</a></p>
+</article>
+<article class="subdir" id="sub-5-3">
+<span class="number">5.3 · SUB-DIRECTION</span>
+<h3>域泛化 DG</h3>
+<p class="subdir-scope">范围提示：多源训练、IRM/因果不变性、元学习、强增强</p>
+<p><strong>一句话定位</strong>：目标域一个样本都看不到，靠多源训练让模型天生更稳。</p>
+<p><strong>必报指标</strong>：留出域划分方案、模型选择规则、逐域 Δ、训练成本。</p>
+<p><strong>典型实现</strong>：IRM [S18]、MixStyle 风格增广 [S21]。</p>
+<p><strong>特有坑</strong>：用留出域挑 λ 或 epoch 后仍称 DG，是最普遍的选择泄漏；统一协议下多数 DG 方法优势相对 ERM 明显缩水 [S20]</p>
+<p><strong>最小复现</strong>：DomainBed 协议下逐域留出跑 ERM 与一个 DG 法，同预算、只用源域选模型 [S20][S21]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s18">[S18]</a>、<a href="direction-domain-generalization.html#ref-s21">[S21]</a>、<a href="direction-domain-generalization.html#ref-s20">[S20]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-3.html">完整学习 5.3 →</a></p>
+</article>
+<article class="subdir" id="sub-5-4">
+<span class="number">5.4 · SUB-DIRECTION</span>
+<h3>测试时适应 TTA</h3>
+<p class="subdir-scope">范围提示：BN 统计更新、熵最小化、TENT 系</p>
+<p><strong>一句话定位</strong>：部署后逐样本推理时顺手改模型，不能回看全量。</p>
+<p><strong>必报指标</strong>：batch size、每样本前向次数、步数上限、顺序敏感性。</p>
+<p><strong>典型实现</strong>：Tent 熵最小化 [S27]、SAR 稳定化 [S30]。</p>
+<p><strong>特有坑</strong>：batch=1 时 BN 统计方差噪声极大，重估反而更差，须冻结与重估两组并列；熵最小化在标签偏移下推向单类 [S27][S30]</p>
+<p><strong>最小复现</strong>：batch∈{1,2,8,32} 跑四组：冻结基线、仅重估 BN、Tent、冻结加温度缩放 [S27][S1]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s27">[S27]</a>、<a href="direction-domain-generalization.html#ref-s30">[S30]</a>、<a href="direction-domain-generalization.html#ref-s1">[S1]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-4.html">完整学习 5.4 →</a></p>
+</article>
+<article class="subdir" id="sub-5-5">
+<span class="number">5.5 · SUB-DIRECTION</span>
+<h3>联邦与分布式多中心</h3>
+<p class="subdir-scope">范围提示：数据不出院、异构标签</p>
+<p><strong>一句话定位</strong>：数据不出院，各中心只交换参数联合训练。</p>
+<p><strong>必报指标</strong>：参与方数、类别分布表、通信轮次与 GB、最差中心。</p>
+<p><strong>典型实现</strong>：FedAvg [S33]、FedBN 本地 BN [S36]。</p>
+<p><strong>特有坑</strong>：标签异构下只报全局平均会掩盖小中心崩塌；本地 epoch 越多客户端漂移越重，必须报最差中心 [S38]</p>
+<p><strong>最小复现</strong>：四对照：单中心、集中式模拟上界、FedAvg、一个异构法（FedProx/FedBN），逐中心报 [S33][S36]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s33">[S33]</a>、<a href="direction-domain-generalization.html#ref-s36">[S36]</a>、<a href="direction-domain-generalization.html#ref-s38">[S38]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-5.html">完整学习 5.5 →</a></p>
+</article>
+<article class="subdir" id="sub-5-6">
+<span class="number">5.6 · SUB-DIRECTION</span>
+<h3>跨设备与跨协议</h3>
+<p class="subdir-scope">范围提示：扫描仪、序列参数、重建核</p>
+<p><strong>一句话定位</strong>：换厂商、重建核、扫描协议后让数值与外观可比。</p>
+<p><strong>必报指标</strong>：设备协议清单、估参所用数据、Δ_ext 与 Δ_adapt。</p>
+<p><strong>典型实现</strong>：ComBat 校正 [S42]、CycleGAN 翻译 [S45]。</p>
+<p><strong>特有坑</strong>：ComBat 不把疾病状态放进保护协变量，会把真实组间差异当批次效应抹掉；全数据估参即泄漏 [S42][S43]</p>
+<p><strong>最小复现</strong>：四对照：原始影像 P1、仅重采样标准化、ComBat（训练折估参）、两者组合 [S42][S44]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s42">[S42]</a>、<a href="direction-domain-generalization.html#ref-s45">[S45]</a>、<a href="direction-domain-generalization.html#ref-s43">[S43]</a>、<a href="direction-domain-generalization.html#ref-s44">[S44]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-6.html">完整学习 5.6 →</a></p>
+</article>
+<article class="subdir" id="sub-5-7">
+<span class="number">5.7 · SUB-DIRECTION</span>
+<h3>跨人群（亚组与公平性）</h3>
+<p class="subdir-scope">范围提示：儿童 vs 成人、罕见病、亚组公平性审计</p>
+<p><strong>一句话定位</strong>：设备协议不变只换人，性能是否系统性偏向某群体。</p>
+<p><strong>必报指标</strong>：各亚组 n 与指标 + CI、亚组间差值、患病率。</p>
+<p><strong>典型实现</strong>：Bayes 重算 PPV [S52]、分亚组复核 [S47]。</p>
+<p><strong>特有坑</strong>：只报总体掩盖亚组下降（总体 AUC 0.90 与某亚组 0.75 可并存）；单工作点差距会反向，三种公平定义不可同满足 [S47][S51]</p>
+<p><strong>最小复现</strong>：不必新数据：用源域 sens/spec 反算四档患病率 PPV/NPV，再按预设亚组逐组报 [S52][S47]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s52">[S52]</a>、<a href="direction-domain-generalization.html#ref-s47">[S47]</a>、<a href="direction-domain-generalization.html#ref-s51">[S51]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-7.html">完整学习 5.7 →</a></p>
+</article>
+<article class="subdir" id="sub-5-8">
+<span class="number">5.8 · SUB-DIRECTION</span>
+<h3>性能衰减量化</h3>
+<p class="subdir-scope">范围提示：先建「不微调的外部基线」，再谈提升</p>
+<p><strong>一句话定位</strong>：掉点怎么算、算得准不准、掉的是哪一部分。</p>
+<p><strong>必报指标</strong>：三个 Δ 及 CI、校准斜率/截距、阈值 sens/spec。</p>
+<p><strong>典型实现</strong>：配对 bootstrap / DeLong [S56]。</p>
+<p><strong>特有坑</strong>：按切片重采样会让 CI 偏窄、两模型各自 bootstrap 会偏宽；只报 Δ 点估计不报 n 与 CI 无法判断最小可检测差异 [S56]</p>
+<p><strong>最小复现</strong>：同一批目标域患者上配对 bootstrap≥1000 次出三个 Δ 的 95% CI，先算 CI 半宽 [S56]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s56">[S56]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-8.html">完整学习 5.8 →</a></p>
+</article>
+<article class="subdir" id="sub-5-9">
+<span class="number">5.9 · SUB-DIRECTION</span>
+<h3>基础模型 few-shot / 零样本</h3>
+<p class="subdir-scope">范围提示：提示、线性探针、轻量 adapter</p>
+<p><strong>一句话定位</strong>：基础模型零样本或给几个例子就用，比传统迁移强在哪。</p>
+<p><strong>必报指标</strong>：权重版本、提示构造规则、k 值、参数占比、推理延迟。</p>
+<p><strong>典型实现</strong>：SAM 可提示分割 [S61]、CLIP 零样本 [S63]。</p>
+<p><strong>特有坑</strong>：用真值掩膜生成提示（oracle prompt）不算零样本；只报最好一组支持集是选择性报告，5-shot 方差极大 [S61][S65]</p>
+<p><strong>最小复现</strong>：三档并列：零样本（oracle/自动提示分开）、同 k 传统预训练全监督、基础模型轻量适配 [S61][S64]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-domain-generalization.html#ref-s61">[S61]</a>、<a href="direction-domain-generalization.html#ref-s63">[S63]</a>、<a href="direction-domain-generalization.html#ref-s65">[S65]</a>、<a href="direction-domain-generalization.html#ref-s64">[S64]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-domain-generalization-5-9.html">完整学习 5.9 →</a></p>
+</article>
+</div>
+</section>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

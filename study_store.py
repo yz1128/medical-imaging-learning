@@ -1,6 +1,7 @@
 """Persistent learning notes and reviewed articles; no third-party dependencies."""
 import sqlite3
 import json
+import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -80,7 +81,7 @@ class Store:
             raise ValueError('blocker 只允许 concept、formula、code 或 null')
         text = self.string(data.get('text', ''), 2000, True)
         page = self.string(data.get('page', ''), 200)
-        if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','library.html'):
+        if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','library.html') and not re.fullmatch(r'direction-[a-z0-9-]+\.html', page):
             raise ValueError('未知来源页面')
         section = self.string(data.get('section', ''), 200)
         context = self.string(data.get('context', ''), 4000)

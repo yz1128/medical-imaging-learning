@@ -1,0 +1,301 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 0 课：共享基础 · 疾病分类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page"><nav class="lesson-breadcrumb"><a href="direction-classification.html">疾病分类概览</a> / <a href="direction-classification-topics.html">九课目录</a> / 第 0 课：共享基础</nav><section class="deep-lesson"><span class="kicker">疾病分类</span><h1>第 0 课：共享基础</h1><p>按章节阅读；课内引用可跳转到对应的课程或附录。</p><ol><li><a href="#section-0">0. 怎么读这份文档</a></li><li><a href="#section-2-0">2.0 九个方向共用的评估基线（写死）</a></li></ol></section><section id="section-0" class="lesson-content"><h2>0. 怎么读这份文档</h2><h3 id="section-0-1">0.1 状态标记（全文统一）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>已核实：文献在 Crossref / arXiv 上<strong>存在且题录（标题、年份、期刊）与本文引用一致</strong></td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>待核：来源存在，但对<strong>论文内部机制/数值的转述</strong>未逐字核对原文（只按题录、摘要或通用认知写）</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>未找到：查过但没有可引用来源，不拿常识补</td>
+</tr>
+<tr>
+<td>⚡</td>
+<td>冲突：多来源结论不一致，两者并列，不替读者裁决</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>重要边界</strong>：本文的 ✅ 只保证"这条引用不是编的"，<strong>不保证</strong>"我们对它的机制描述逐字正确"。
+凡是涉及论文内部的实现细节（池化算子、损失形式、实验数值），句尾都带 ⚠️。要写进论文的数值，必须回去读原文表格。
+本文所有 DOI / arXiv 号均经 <code>E:/idea/.research-cache/verify02.py</code>、<code>verify02b.py</code> 实跑核对，原始返回存于 <code>verify02.json</code>、<code>verify02b.json</code>。</p>
+</blockquote>
+<h3 id="section-0-2">0.2 本文的强制约定（项目约定，不是文献结论）</h3>
+<p>这些是工程约定，来源标 <code>项目约定</code>。文献里有别的做法不构成推翻理由——要改就升本文版本号。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>约定</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>评估层级</td>
+<td><strong>检查级（study）/ 切片级（slide or image）/ 患者级（patient）三级必须分别报</strong>；不写"我们就报一个 AUC"</td>
+<td>三级的分母不同、阈值不可移植，混报是本方向最常见的虚假提升来源（见 <a href="direction-classification-appendix.html#section-3">§3</a>）</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>划分单位</td>
+<td>划分必须以<strong>患者（subject）</strong>为单位；同一患者的不同检查、不同切片不得跨集</td>
+<td>切片级随机划分 = 泄漏，等价于把同一张图的近邻放进测试集 <a href="#source-s53">S53</a></td>
+</tr>
+<tr>
+<td>D3</td>
+<td>工作点</td>
+<td>每个二分类结论必须写死<strong>阈值规则</strong>：固定阈值 / 固定敏感度 / 固定特异度 / 目标 PPV / Youden / 由科室给定的运营点；规则只能来自训练或验证折</td>
+<td>只报 AUC 等于没交付可用模型（<a href="direction-classification-2-1.html#section-2-1-2">§2.1.2</a>、<a href="direction-classification-foundation.html#section-2-0-2">§2.0.2</a>）</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>阈值来源</td>
+<td>测试集上选阈值 = 违规；测试集上"最终只报一次"的阈值也必须在验证集选定后冻结</td>
+<td>同上，防乐观偏倚</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>未标注</td>
+<td><strong>未标注 ≠ 阴性</strong>。任何"提及缺失"必须先写成显式三态（正 / 负 / 未知），并在方法里写明未知态的处置（丢弃 / soft / 重加权）</td>
+<td>CheXpert 的 uncertainty 标签就是为此存在的 <a href="#source-s1">S1</a></td>
+</tr>
+<tr>
+<td>D6</td>
+<td>主指标</td>
+<td>患病率 &lt;10% 时，<strong>AUPRC 必报且必须带基线患病率</strong>；只报 AUC 不接受</td>
+<td>PR 曲线对少数类更敏感，AUC 在极不平衡下会给出"看起来很好"的假象 <a href="#source-s21">S21</a></td>
+</tr>
+<tr>
+<td>D7</td>
+<td>校准</td>
+<td>任何给出概率的模型，必须报校准曲线 + ECE（或可靠性图分箱表），并说明分箱数与样本量</td>
+<td>判别力与校准会脱钩 <a href="#source-s22">S22</a><a href="#source-s24">S24</a></td>
+</tr>
+<tr>
+<td>D8</td>
+<td>聚合</td>
+<td>存在"多切片 / 多病灶 → 一个结论"的场合，必须把<strong>聚合算子当超参</strong>做消融（<a href="direction-classification-appendix.html#section-5">§5</a>）</td>
+<td>max 聚合会随每个患者的切片数系统性抬高得分（<a href="direction-classification-appendix.html#section-3-2">§3.2</a>、<a href="direction-classification-appendix.html#section-5">§5</a>）</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>一致性</td>
+<td>涉及人工判读（分级、分型、读者研究）时，必须报读者间一致性（加权 kappa <a href="#source-s46">S46</a> 或 AC1），并写明"金标准"是怎么裁决出来的</td>
+<td>金标准本身有噪声时，模型上限被这个噪声封顶（<a href="direction-classification-2-3.html#section-2-3-4">§2.3.4</a>）</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>报告规范</td>
+<td>诊断准确性研究对标 STARD 2015 <a href="#source-s49">S49</a>；影像 AI 模型描述对标 CLAIM <a href="#source-s50">S50</a>；两者条目号写进附录</td>
+<td>不写条目号，审稿人会一条条问</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>统计比较</td>
+<td>两个模型/两个层级的 AUC 比较用 DeLong 检验（相关 ROC）<a href="#source-s47">S47</a>；分类器之间的正确率比较用 McNemar；置信区间用 patient-level bootstrap（按患者重采样）</td>
+<td>按切片 bootstrap 会低估 CI 宽度（同一患者切片相关）</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>检测式任务的指标</td>
+<td>有"每张图可有多处病灶"的性质时，报 <strong>FROC / 每图假阳数</strong>，不报"图级二分类 AUC"冒充定位能力</td>
+<td>图级 AUC 对"找到一个就够"与"找全"无法区分 <a href="#source-s8">S8</a><a href="#source-s48">S48</a></td>
+</tr>
+<tr>
+<td>D13</td>
+<td>缺口数值</td>
+<td>任何"提升 X 个点"的说法，必须同时给绝对值、95% CI、以及<strong>同一划分下的基线</strong>；跨论文数字不可直接比</td>
+<td>数据集/划分/预处理不同，跨论文比较是本方向的头号噪声源 ⚠️</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-3">0.3 文献来源索引</h3>
+<p>正文用 <code>[S#]</code> 引用，完整题录（DOI / arXiv / 仓库 URL + 核实方式）见 <a href="direction-classification-appendix.html#section-7">§7</a>。</p>
+<hr/></section><section id="section-2-0" class="lesson-content"><h2>2.0 九个方向共用的评估基线（写死）</h2><blockquote>
+<p>本节 2.0.1–2.0.4 是<strong>共用基线条款</strong>（表格 + 写死项），<strong>不是细分主题</strong>。
+细分主题从 2.1.1 开始，每个都按"方法 / 必报 / 坑 / 最小可复现实验 / 来源"五段写。</p>
+</blockquote>
+<p>这一节是 2.1–2.9 的地基。任何子方向的实验，只能从这里取评估口径，或新增一条并写明理由。</p>
+<h3 id="section-2-0-1">2.0.1 三级评估层级的定义</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>单位</th>
+<th>标签来源</th>
+<th>典型分母</th>
+<th>常见误用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>检查级（study / image）</strong></td>
+<td>一次影像检查（一张 CXR、一个 3D 序列）</td>
+<td>报告、专家标注</td>
+<td>检查数</td>
+<td>把同一患者的复查当独立样本</td>
+</tr>
+<tr>
+<td><strong>切片级（slide / patch-level）</strong></td>
+<td>一张 WSI、或从中裁出的 patch/tile</td>
+<td>切片诊断（弱）或 patch 标注（强）</td>
+<td>切片数 / patch 数</td>
+<td>用 patch 数当分母算"准确率"，个体被重复计数数百次</td>
+</tr>
+<tr>
+<td><strong>病灶级（lesion）</strong></td>
+<td>单个病灶框/掩膜</td>
+<td>专家勾画</td>
+<td>病灶数</td>
+<td>与检查级混用（FROC 的前提） <a href="#source-s8">S8</a><a href="#source-s48">S48</a></td>
+</tr>
+<tr>
+<td><strong>患者级（patient）</strong></td>
+<td>一个患者（可含多次检查、多张切片）</td>
+<td>患者级诊断/结局</td>
+<td>患者数</td>
+<td>聚合算子不写，结论不可复现（<a href="direction-classification-appendix.html#section-5">§5</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>写死</strong>：报告里凡是出现"敏感度/特异度/AUC"，必须紧跟一个括号写清层级，例如 <code>AUC=0.91（切片级，n=12,483 patch）</code>。没有层级标注的指标视为无效。</p>
+<h3 id="section-2-0-2">2.0.2 工作点（阈值）选择规则枚举</h3>
+<p>只允许下列六种，必须写死其中一种，并写明在哪个集合上选定：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>定义</th>
+<th>适用</th>
+<th>坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1 固定阈值</strong></td>
+<td>先验指定（如 0.5）</td>
+<td>概率已校准、且标签患病率与部署一致</td>
+<td>未校准模型的 0.5 没有意义</td>
+</tr>
+<tr>
+<td><strong>R2 固定敏感度</strong></td>
+<td>在验证集上取使 Sens = 目标值（如 0.90）的阈值</td>
+<td>筛查、漏诊代价高</td>
+<td>报告必须同时给该点的特异度与 PPV</td>
+</tr>
+<tr>
+<td><strong>R3 固定特异度</strong></td>
+<td>取使 Spec = 目标值（如 0.95）的阈值</td>
+<td>高假阳代价（如触发有创检查）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><strong>R4 目标 PPV/NPV</strong></td>
+<td>反解阈值使 PPV 达到目标</td>
+<td>需要"阳性预测值可接受"的场景</td>
+<td>强依赖患病率，换人群即失效（<a href="direction-classification-2-1.html#section-2-1-3">§2.1.3</a>）</td>
+</tr>
+<tr>
+<td><strong>R5 Youden J</strong></td>
+<td>max(Sens+Spec−1)</td>
+<td>方法学对照，不必作为临床工作点</td>
+<td>Youden 隐含"漏诊=误诊"的代价假设 ⚠️</td>
+</tr>
+<tr>
+<td><strong>R6 运营点</strong></td>
+<td>由科室给定的产能/复核比例决定（如"每天最多 80 例转人工"）</td>
+<td>分诊/优先级排序</td>
+<td>必须写成"容量约束"，不能事后挑一个好看的</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>写死</strong>：主表至少给 <strong>R2 与 R3 两个工作点</strong>下的完整混淆矩阵；若声称"可用于筛查"，必须额外给 R4 在不同患病率下的 PPV 表（<a href="direction-classification-2-1.html#section-2-1-3">§2.1.3</a>）。</p>
+<h3 id="section-2-0-3">2.0.3 标签三态与"未标注"的处置</h3>
+<ul>
+<li>正 / 负 / 未知 三态是<strong>标签的默认表示</strong>，二态是它的特例。</li>
+<li>三种合法处置：① 丢弃未知样本（样本量损失，需报丢弃率）；② soft label（如 u-Ones: 1.0；u-Zeros: 0.0；u-Soft: 按类别先验）<a href="#source-s1">S1</a> ⚠️；③ 掩码损失（未知位不进 loss）。</li>
+<li><strong>禁止</strong>把未知当负例而不在方法里声明——这是"部分标注被当成负标签"的根源（<a href="direction-classification-2-2.html#section-2-2-2">§2.2.2</a>、<a href="direction-classification-2-4.html#section-2-4-3">§2.4.3</a>）。</li>
+</ul>
+<h3 id="section-2-0-4">2.0.4 必报指标最小集（按任务类型）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任务类型</th>
+<th>判别力</th>
+<th>校准</th>
+<th>工作点</th>
+<th>层级/一致性</th>
+<th>强制附加</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二分类筛查</td>
+<td>AUC + <strong>AUPRC（带患病率）</strong> <a href="#source-s21">S21</a></td>
+<td>ECE + 校准曲线 <a href="#source-s22">S22</a><a href="#source-s24">S24</a></td>
+<td>R2/R3 两个点的 Sens/Spec/PPV/NPV</td>
+<td>检查级 + 患者级</td>
+<td>患病率迁移下的 PPV 表</td>
+</tr>
+<tr>
+<td>多标签</td>
+<td>每标签 AUC/AUPRC + macro/micro 平均</td>
+<td>每标签 ECE</td>
+<td>每标签阈值（不得全局一个）</td>
+<td>检查级</td>
+<td>标签共现矩阵</td>
+</tr>
+<tr>
+<td>分型/分级</td>
+<td>有序：二次加权 kappa + 准确率；名义：混淆矩阵</td>
+<td>分级用累积概率校准</td>
+<td>拒识/不确定类别</td>
+<td>读者间一致性</td>
+<td>"±1 级内"比例</td>
+</tr>
+<tr>
+<td>弱监督（slide 级）</td>
+<td>AUC（slide 级）+ 患者级 AUC</td>
+<td>ECE</td>
+<td>患者级工作点</td>
+<td>slide + patient 两套</td>
+<td>实例级定位的弱评估（<a href="direction-classification-2-8.html#section-2-8-1">§2.8.1</a>）</td>
+</tr>
+<tr>
+<td>检测式</td>
+<td><strong>FROC / 每图 FP 数</strong> <a href="#source-s8">S8</a><a href="#source-s48">S48</a></td>
+<td>—</td>
+<td>每图固定 FP 下的敏感度</td>
+<td>病灶级</td>
+<td>图级 AUC 仅作参考</td>
+</tr>
+</tbody>
+</table></div>
+<hr/></section><section id="lesson-sources" class="deep-lesson"><h2>章节引用来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://doi.org/10.1001/jama.2017.14585" target="_blank" rel="noopener">Bejnordi 等，Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer（Camelyon16），JAMA 2017</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等，On Calibration of Modern Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1186/s12916-019-1466-7" target="_blank" rel="noopener">Van Calster 等，Calibration: the Achilles heel of predictive analytics，BMC Med 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s46">[S46] <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Cohen，Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit，Psychol Bull 1968</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s47">[S47] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves，Biometrics 1988</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s48">[S48] <a href="https://doi.org/10.1118/1.596358" target="_blank" rel="noopener">Maximum likelihood analysis of free-response receiver operating characteristic (FROC) data，Med Phys 1989</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅（题录级；作者与正文细节未核 ⚠️）">已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener">Bossuyt 等，STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies，BMJ 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s50">[S50] <a href="https://doi.org/10.1148/ryai.2020200029" target="_blank" rel="noopener">Mongan 等，Checklist for Artificial Intelligence in Medical Imaging (CLAIM)，Radiol Artif Intell 2020</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s53">[S53] <a href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener">Kapoor &amp; Narayanan，Leakage and the Reproducibility Crisis in ML-based Science，2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li></ol></section><nav class="lesson-pagination"><a href="direction-classification-topics.html">九课目录</a></nav></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5.2 无监督域适应 UDA · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.2</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.2 课 / 9</span><h1>无监督域适应 UDA</h1><p class="lesson-scope">范围提示：对抗对齐、自训练、风格归一化</p><div class="lesson-summary"><p><strong>一句话定位</strong>：目标域有图像没标签，靠对齐把它搬过去。</p>
+<p><strong>必报指标</strong>：无标签数据量、transductive 声明、源域是否回退。</p>
+<p><strong>典型实现</strong>：域对抗 [S9]、MMD/CORAL 对齐 [S10]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-2-0">5.2.0 写死项</a><a href="#section-5-2-1">5.2.1 分布对齐：对抗式与矩匹配</a><a href="#section-5-2-2">5.2.2 图像级翻译式对齐（像素空间）</a><a href="#section-5-2-3">5.2.3 输出空间对齐与自训练（伪标签）</a><a href="#section-5-2-4">5.2.4 单源 vs 多源 vs 部分重叠的多中心 UDA</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-5-2">从问题到复现</h2><p><strong>这个子方向回答</strong>：目标域有图像、没标签，怎么把源域模型搬过去，以及"对齐"到底对齐了什么。</p>
+<h3 id="section-5-2-0">5.2.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>强制起点（P1）</strong></td>
+<td>先在目标域直接测源域模型得 <code>M_ext0</code>，再上任何对齐方法；UDA 的收益 = Δ_adapt，且必须同时报源域指标是否回退</td>
+</tr>
+<tr>
+<td>域偏移来源</td>
+<td>设备+协议为主（跨模态、跨厂商），人群次之</td>
+</tr>
+<tr>
+<td>数据条件</td>
+<td><strong>D1a</strong>（目标域无标签但可离线看全量）。D1b 请走 <a href="direction-domain-generalization-5-4.html#section-5-4">§5.4</a></td>
+</tr>
+<tr>
+<td>必报</td>
+<td>目标域无标签数据量、是否使用目标域测试图像（transductive 声明）、对齐损失权重、Δ_adapt + CI、源域性能是否回退（见坑 1）</td>
+</tr>
+<tr>
+<td>强制对照</td>
+<td>① 不微调外部基线（P1）；② 只在源域训 + 目标域 BN 统计重估（最便宜的"对齐"）；③ 至少一个显式对齐方法</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>只报目标域指标不报源域指标——UDA 的常见失败模式是"目标域涨、源域塌"</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-2-1">5.2.1 分布对齐：对抗式与矩匹配</h3>
+<ul>
+<li><strong>域偏移来源</strong>：特征边缘分布漂移（P(x) 变，P(y|x) 近似不变）。</li>
+<li><strong>数据条件</strong>：D1a。</li>
+<li><strong>代表方法</strong>：域对抗（梯度反转 + 域判别器）<a href="#source-s9">S9</a><a href="#source-s17">S17</a>；多核 MMD 对齐 <a href="#source-s10">S10</a>；二阶统计（CORAL）对齐 <a href="#source-s11">S11</a>；高阶矩（CMD）对齐 <a href="#source-s13">S13</a>；对抗式生成式对齐（ADDA，先重建再判别）<a href="#source-s12">S12</a>。</li>
+<li><strong>必报</strong>：对齐前后目标域主指标、<strong>源域指标变化</strong>、域判别器准确率（对齐强度的可观测代理）、Δ_adapt + CI。</li>
+<li><strong>坑</strong>：
+  1. <strong>对齐过度</strong>：把类别判别信息一起抹掉，目标域涨一点、源域塌更多；必须报源域指标 <a href="#source-s9">S9</a><a href="#source-s17">S17</a>（⚠️ 机制描述未逐字核对）。
+  2. 域判别器收敛到 50% 被当成"对齐成功"，但这只说明分不出域，不说明类别边界对齐了。
+  3. 单源→单目标的对齐在<strong>多中心</strong>（域数&gt;2）时直接退化，需要多源方法（<a href="direction-domain-generalization-5-2.html#section-5-2-4">§5.2.4</a>）。
+  4. 目标域类别先验与源域不同（label shift）时，边缘对齐在原理上就有偏。</li>
+<li><strong>来源</strong>：<a href="#source-s9">S9</a><a href="#source-s10">S10</a><a href="#source-s11">S11</a><a href="#source-s12">S12</a><a href="#source-s13">S13</a><a href="#source-s17">S17</a></li>
+<li><strong>状态</strong>：方法 ✅；提升量级 ⚠️。</li>
+</ul>
+<h3 id="section-5-2-2">5.2.2 图像级翻译式对齐（像素空间）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：成像物理差异（灰度映射、噪声谱、层厚），即设备+协议。</li>
+<li><strong>数据条件</strong>：D1a（需要目标域无标签图像做非配对翻译）。</li>
+<li><strong>代表方法</strong>：循环一致性非配对翻译（CycleGAN 类）<a href="#source-s45">S45</a>；在翻译后图像上做语义一致的适应（CyCADA）<a href="#source-s14">S14</a>。</li>
+<li><strong>必报</strong>：翻译前后的<strong>病灶保留率</strong>（关键！）、下游分割 Dice/检测敏感度、翻译模型本身的训练成本（P6）、以及"仅翻译不做适应"的对照。</li>
+<li><strong>坑</strong>：
+  1. <strong>翻译会改病灶</strong>：循环一致性不保证病理结构保真；必须用"翻译后再人工/半自动核对病灶"或"合成病灶注入"的检出率实验来证明病灶没被抹掉。这是本方向最容易被审稿人打穿的一点。
+  2. 用目标域测试图像的翻译结果训练 → transductive，必须声明。
+  3. 只报翻译的视觉质量（FID）不报下游任务指标——FID 好看与病灶保真是两件事。</li>
+<li><strong>来源</strong>：<a href="#source-s14">S14</a><a href="#source-s45">S45</a></li>
+<li><strong>状态</strong>：方法 ✅；病灶保真的定量证据 ⚠️。</li>
+</ul>
+<h3 id="section-5-2-3">5.2.3 输出空间对齐与自训练（伪标签）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：同上；此处关注<strong>决策边界</strong>偏移而非特征分布偏移。</li>
+<li><strong>数据条件</strong>：D1a。</li>
+<li><strong>代表方法</strong>：输出空间对抗（在分割 logits 上做判别）<a href="#source-s15">S15</a>；伪标签 + 不确定性加权/自集成（半监督 + 域适应联合，UA-MT 类）<a href="#source-s16">S16</a>。</li>
+<li><strong>必报</strong>：伪标签的生成规则与阈值、每轮伪标签的比例与置信度分布、<strong>确认偏倚的检查</strong>（伪标签错误率随轮次的变化，用小的目标域标注子集估计）、Δ_adapt + CI。</li>
+<li><strong>坑</strong>：
+  1. <strong>确认偏倚</strong>：伪标签把模型的错误固化成"真值"，指标在无标签数据上越来越好、在有标签子集上不涨。必须留一个小的目标域标注子集（哪怕 20 例）专门做这项检查——这属于 P5 的一部分。
+  2. 自训练的类别不平衡放大：少数类几乎永远过不了阈值，需要按类阈值或类平衡采样。
+  3. 半监督（同域有标签+无标签）与域适应（跨域）常被混为一谈，导致"我们的方法提升了 10 个点"其实是利用了同域无标签数据。</li>
+<li><strong>来源</strong>：<a href="#source-s15">S15</a><a href="#source-s16">S16</a><a href="#source-s17">S17</a></li>
+<li><strong>状态</strong>：方法 ✅；伪标签错误率量级 ⚠️。</li>
+</ul>
+<h3 id="section-5-2-4">5.2.4 单源 vs 多源 vs 部分重叠的多中心 UDA</h3>
+<ul>
+<li><strong>域偏移来源</strong>：多中心（多个设备/协议/人群同时偏移）。</li>
+<li><strong>数据条件</strong>：D1a（一个目标域）或 D3F 的离线版本（多个源域可同时访问）。</li>
+<li><strong>代表方法</strong>：多源联合对齐、按域分别对齐后聚合、源域选择/加权（不是所有源域都有正贡献）。</li>
+<li><strong>必报</strong>：每个源域的单独 Δ（P4）；源域数量从 1 增到 N 的曲线；源域与目标域"距离"的可观测代理（如域判别器可分性、特征 MMD）；负迁移的显式检查。</li>
+<li><strong>坑</strong>：
+  1. <strong>负迁移</strong>：加入一个"远"的源域后目标域变差，只报平均会掩盖。
+  2. 源域之间的<strong>标签规范不一致</strong>（同一病灶在两个中心定义不同）被当成噪声，实际是概念偏移（P(y|x) 变），任何分布对齐都修不好。
+  3. 多源数据"可同时训练"这个前提在合规上常常不成立 → 应改用 <a href="direction-domain-generalization-5-5.html#section-5-5">§5.5</a> 联邦。</li>
+<li><strong>来源</strong>：<a href="#source-s17">S17</a><a href="#source-s20">S20</a></li>
+<li><strong>状态</strong>：方法 ✅；负迁移的定量证据 ⚠️。</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.2.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.2.4 单源 vs 多源 vs 部分重叠的多中心 UDA”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s9">[S9] <a href="https://arxiv.org/abs/1409.7495" target="_blank" rel="noopener">Ganin &amp; Lempitsky，Unsupervised Domain Adaptation by Backpropagation，2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s10">[S10] <a href="https://arxiv.org/abs/1502.02791" target="_blank" rel="noopener">Long 等，Learning Transferable Features with Deep Adaptation Networks，2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/1607.01719" target="_blank" rel="noopener">Sun &amp; Saenko，Deep CORAL: Correlation Alignment for Deep Domain Adaptation，2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s12">[S12] <a href="https://arxiv.org/abs/1702.05464" target="_blank" rel="noopener">Tzeng 等，Adversarial Discriminative Domain Adaptation，2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s13">[S13] <a href="https://arxiv.org/abs/1702.08811" target="_blank" rel="noopener">Zellinger 等，Central Moment Discrepancy (CMD) for Domain-Invariant Representation Learning，ICLR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 含 journal_ref（ICLR）">已核</span></li>
+<li id="source-s14">[S14] <a href="https://arxiv.org/abs/1711.03213" target="_blank" rel="noopener">Hoffman 等，CyCADA: Cycle-Consistent Adversarial Domain Adaptation，2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://arxiv.org/abs/1802.10349" target="_blank" rel="noopener">Tsai 等，Learning to Adapt Structured Output Space for Semantic Segmentation，2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s16">[S16] <a href="https://arxiv.org/abs/1907.07034" target="_blank" rel="noopener">Yu 等，Uncertainty-aware Self-ensembling Model for Semi-supervised 3D Left Atrium Segmentation，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1109/TBME.2021.3117407" target="_blank" rel="noopener">Guan &amp; Liu，Domain Adaptation for Medical Image Analysis: A Survey，IEEE TBME 2022</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref（综述 → 正文用量级处标 ⚠️）">已核</span></li>
+<li id="source-s20">[S20] <a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani &amp; Lopez-Paz，In Search of Lost Domain Generalization（DomainBed），2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s45">[S45] <a href="https://arxiv.org/abs/1703.10593" target="_blank" rel="noopener">Zhu 等，Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks（CycleGAN），2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-1.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-3.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

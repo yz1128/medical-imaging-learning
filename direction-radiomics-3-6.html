@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3.6 深度影像组学 DLR · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-radiomics.html#subdirections">影像组学概览</a> / <a href="direction-radiomics-topics.html#subdir-details">九课目录</a> / 3.6</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 3.6 课 / 9</span><h1>深度影像组学 DLR</h1><p class="lesson-scope">范围提示：CNN 特征与手工特征拼接、可解释性折中</p><div class="lesson-summary"><p><strong>一句话定位</strong>：让网络自学表征，再与手工特征同划分同指标比。</p>
+<p><strong>必报指标</strong>：网络结构、输入与预训练来源、每折 AUC±SD。</p>
+<p><strong>典型实现</strong>：端到端 CNN [S40]；冻结主干 + 线性探针 [S43]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-3-6-0">3.6.0 写死项</a><a href="#section-3-6-1">3.6.1 端到端 CNN 特征 vs 手工特征</a><a href="#section-3-6-2">3.6.2 自监督/预训练表征 + 线性探针（可解释性折中）</a><a href="#section-3-6-3">3.6.3 DLR 与手工特征拼接后的可解释性</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-3-6">从问题到复现</h2><p><strong>这个子方向回答</strong>：让网络自己学表征，比手工特征（<a href="direction-radiomics-foundation.html#section-3-0-1">§3.0.1</a> 的 11 族，逐族计数之和 172）强多少？代价（可解释性、可复现性、样本量）能不能接受？</p>
+<h3 id="section-3-6-0">3.6.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主产出</td>
+<td>DLR 表征 + 与手工特征的<strong>同划分、同指标</strong>对照表</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>性能必须与手工特征基线在同一外层 CV 划分下比较；分类报 AUC+校准，生存报 C-index（Harrell 与 Uno 并列，见 <a href="direction-prognosis-appendix.html#section-10">04 §10</a>）</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>网络结构、输入（是否含掩膜）、预训练权重的来源与是否用过本数据集、增强策略、早停规则、种子与重复次数、参数量、每折 AUC/C-index 的均值±SD</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-3-6-1">3.6.1 端到端 CNN 特征 vs 手工特征</h3>
+<ul>
+<li><strong>方法</strong>：整幅/roi 裁剪 → CNN（ResNet 类）→ 全连接输出；或"网络提特征 + 线性/惩罚回归头"。Hosny 等在肺 CT 上用多队列端到端深度学习做预后，并明确以"跨队列可迁移"为设计目标 <a href="#source-s40">S40</a>。</li>
+<li><strong>必报</strong>：与手工特征基线（<a href="direction-radiomics-appendix.html#section-3-12">§3.12</a> 那条流水线）在同一划分下的对照；样本量 vs 参数量的比例；输入尺寸与重采样（新采样间距本身就是超参，必须报告）。</li>
+<li><strong>坑</strong>：
+  1. 用不同划分/不同指标与手工特征比较，然后宣称"DLR 更好"——不可比。
+  2. 网络输入用原始不等间距体素 → 网络自己"学会"层厚差异，等于把批次效应当信号。
+  3. 数据量小（n&lt;300）时端到端训练基本在记数据，性能优势常见于"划分运气" ⚠️（量级判断，需本文献级证据）。</li>
+<li><strong>来源</strong>：<a href="#source-s40">S40</a></li>
+</ul>
+<h3 id="section-3-6-2">3.6.2 自监督/预训练表征 + 线性探针（可解释性折中）</h3>
+<ul>
+<li><strong>方法</strong>：公开大数据预训练（或自监督）→ 冻结主干 → 线性探针/浅层模型；与全量微调对照。优点：小样本更稳、可复现性更好。</li>
+<li><strong>必报</strong>：预训练数据与本任务数据的<strong>重叠审计</strong>（同机构/同机型/同一批病人算泄漏）；冻结层数；探针的校准。</li>
+<li><strong>坑</strong>：把"公开数据集上的预训练权重"当无污染——若预训练集含本任务病人（TCIA/TCGA 公开数据的常见情形 <a href="#source-s43">S43</a>），外部验证即失效（<a href="direction-prognosis-appendix.html#section-5-6">04 §5.6</a> L5 同一条）。</li>
+<li><strong>来源</strong>：<a href="#source-s40">S40</a><a href="#source-s43">S43</a></li>
+</ul>
+<h3 id="section-3-6-3">3.6.3 DLR 与手工特征拼接后的可解释性</h3>
+<ul>
+<li><strong>方法</strong>：拼接前先各自建基线 → 报增量（ΔAUC/ΔC-index + 校准变化）→ 用归因方法（Grad-CAM、遮挡、SHAP on tabular part）分别看影像深度特征与手工特征的贡献；CLEAR 条目 43 明确要求报告可解释性与可解释性方法 <a href="#source-s45">S45</a>。</li>
+<li><strong>必报</strong>：增量指标 + CI、归因图与归因一致性（不同起点/不同种子下归因是否稳定）、拼接模型的校准（拼接常导致过拟合→校准变差）。</li>
+<li><strong>坑</strong>：
+  1. <strong>拼接后不可解释</strong>：手工特征有 IBSI 定义可查，深度特征只有权重；拼接模型一旦变好，无法判断是深度部分抓到了生物学还是抓到了扫描仪。
+  2. Grad-CAM 类归因在无掩膜输入时会把背景当依据；报归因必须同时报"归因落在 ROI 内的比例"。
+  3. 深度特征维数远大于样本数时，任何归因都不稳定；必须报重复次数下的归因一致性。</li>
+<li><strong>来源</strong>：<a href="#source-s40">S40</a><a href="#source-s45">S45</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“3.6.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“3.6.3 DLR 与手工特征拼接后的可解释性”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s40">[S40] <a href="https://doi.org/10.1371/journal.pmed.1002711" target="_blank" rel="noopener">Hosny 等，Deep learning for lung cancer prognostication: A retrospective multi-cohort radiomics study，PLoS Med 2018;15:e1002711</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.1007/s10278-013-9622-7" target="_blank" rel="noopener">Clark 等，The Cancer Imaging Archive (TCIA)，J Digit Imaging 2013;26:1045-1057</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1186/s13244-023-01415-8" target="_blank" rel="noopener">Kocak 等，CheckList for EvaluAtion of Radiomics research (CLEAR)，Insights Imaging 2023;14</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 58 条条目编号经 Europe PMC 全文 XML 逐条核对">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-prognosis-4-4.html">纵向特征接轨迹建模 →</a></p><nav class="lesson-pagination"><a href="direction-radiomics-3-5.html">← 上一课</a><a href="direction-radiomics-topics.html#subdir-details">九课目录</a><a href="direction-radiomics-3-7.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

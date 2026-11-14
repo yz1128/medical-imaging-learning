@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.9 跨中心稳健分割 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.9</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.9 课 / 9</span><h1>跨中心稳健分割</h1><p class="lesson-scope">范围提示：与 05 交叉，是独立子方向而非附注</p><div class="lesson-summary"><p><strong>一句话定位</strong>：多中心多协议输入，未见中心性能可预期。</p>
+<p><strong>必报指标</strong>：逐中心 Dice、最差中心 Dice、ΔDice。</p>
+<p><strong>典型实现</strong>：TENT [S42]、FedDG [S41]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-9-1">1.9.1 域泛化（不微调外部基线）</a><a href="#section-1-9-2">1.9.2 测试时自适应（TTA）</a><a href="#section-1-9-3">1.9.3 联邦学习下的跨中心分割</a><a href="#section-1-9-4">1.9.4 站点效应归一化（图像层与特征层）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-9">从问题到复现</h2><p><strong>输入/输出</strong>：输入多中心/多协议图像；输出掩膜，且要求<strong>在未见中心上性能可预期</strong>。
+<strong>任务设定</strong>：2D/3D、全监督（源域）+ 无标注目标域；无交互；核心变量是"采集协议/人群/标注规范"的偏移。
+<strong>临床动机</strong>：任何要上线的分割模型都会遇到本院之外的数据；只在单中心验证的模型在外部中心掉 10 个点以上是常态，而"掉多少"必须有量化协议。</p>
+<blockquote>
+<p><strong>与 05 的分工</strong>：本节只定义"任务 + 指标口径 + 最小实验"，域偏移分类学、方法族清单、衰减报告模板以 <code>docs/taxonomy/05-generalization.md</code> 为准，两处冲突时以 05 的方法部分为准，指标口径以本节为准。</p>
+</blockquote>
+<h3 id="section-1-9-1">1.9.1 域泛化（不微调外部基线）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 风格/强度增广（随机窗宽窗位、噪声、模糊、模拟低剂量）⚠️待核；② 跨客户端风格迁移（FedDG 用"跨客户端风格银行"在联邦设置下做域泛化）<a href="#source-s41">S41</a>；③ 结构先验约束（形状/解剖约束降低对强度分布的依赖）⚠️待核。</li>
+<li><strong>必报指标</strong>：<strong>每个中心单独报 Dice</strong>（不是合并平均）、最差中心 Dice、源域→目标域 <strong>ΔDice</strong>、跨中心方差、以及"不微调"基线（no-adaptation）作为强制对照。</li>
+<li><strong>该主题特有的坑</strong>：① 合并所有中心报一个平均 Dice 会掩盖最差中心，直接违反本文 <a href="direction-segmentation-foundation.html#section-0-2">§0.2</a> 的报法约定；② 增广强度是隐性超参，过度增广在源域掉点、在目标域又未必涨，"目标域 +1、源域 −3"必须同时报；③ 缺少 no-adaptation 基线时，任何"提升"都可能只是训练配方差异。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS（多中心来源）+ 一个完全外部中心集；基线 nnU-Net 直接迁移（no-adaptation）；方法位 + 强度增广；主指标 逐中心 Dice + 最差中心 + ΔDice；24GB 单卡约 3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s41">S41</a> <a href="#source-s2">S2</a></li>
+</ul>
+<h3 id="section-1-9-2">1.9.2 测试时自适应（TTA）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① TENT——在测试时用熵最小化在线更新 BN 统计/仿射参数，无需目标域标签 <a href="#source-s42">S42</a>；② 医学分割的持续测试时自适应（SicTTA 类：单图、持续、防遗忘）<a href="#source-s43">S43</a>；③ 测试时增广一致性（同一输入多增广，取一致预测）⚠️待核；④ 不确定性与形状感知的持续测试时域自适应——把不确定性度量与形状先验一起用于在线更新 <a href="#source-s44">S44</a>。</li>
+<li><strong>必报指标</strong>：自适应前后 ΔDice（逐中心）、适应所需样本数（1 例 vs 一整个中心）、在线稳定性（多例序列上的性能方差）、以及<strong>是否伤害源域</strong>（回源域测试）。</li>
+<li><strong>该主题特有的坑</strong>：① 熵最小化在目标域严重退化时会让模型"自信地错"，在线自适应的崩溃是静默的；② 逐例自适应（test-time training）与整中心自适应（transductive）报告不可比，必须写清设定；③ 只报目标域提升、不报源域回测，是最常见的误导。</li>
+<li><strong>最小可复现实验</strong>：数据 源 AMOS → 目标外部中心；基线 直接推理 vs TENT 在线更新；主指标 逐中心 ΔDice + 源域回测；24GB 单卡约 1 GPU-day（只推理）。</li>
+<li><strong>来源</strong>：<a href="#source-s42">S42</a> <a href="#source-s43">S43</a></li>
+</ul>
+<h3 id="section-1-9-3">1.9.3 联邦学习下的跨中心分割</h3>
+<ul>
+<li><strong>核心方法族</strong>：① FedAvg 类参数聚合（各中心数据不出院）⚠️待核；② 联邦域泛化（FedDG 的跨客户端风格共享）<a href="#source-s41">S41</a>；③ 个性化联邦（共享特征层 + 本地个性化头）⚠️待核。</li>
+<li><strong>必报指标</strong>：全局模型在各中心 Dice、<strong>中心间方差</strong>、与"集中式训练上界"和"各中心本地训练"的双向对照、通信轮数/成本。</li>
+<li><strong>该主题特有的坑</strong>：① 报告"联邦 ≈ 集中式"时必须给集中式上界，否则看不出差距；② 各中心标注规范不同（同一器官边界定义不同），聚合后的模型可能学到"平均边界"，在任一中心都不最优——这是标注偏移而非数据偏移；③ 通信轮数与本地 epoch 的设定对结果影响极大，缺省参数下的比较没有意义。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 按来源中心切分为 3–5 个虚拟客户端；基线 本地训练 / 集中式 / FedAvg；主指标 各客户端 Dice + 方差；24GB 单卡模拟（串行）约 3–4 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s41">S41</a></li>
+</ul>
+<h3 id="section-1-9-4">1.9.4 站点效应归一化（图像层与特征层）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 统计 harmonization——ComBat 类方法在特征层按站点估计位置/尺度效应并校正 <a href="#source-s45">S45</a>；② 图像层强度标准化（直方图匹配、Nyúl 类分段线性映射）⚠️待核；③ 重采样/分辨率统一作为预处理（与 1.1.2 重叠）。</li>
+<li><strong>必报指标</strong>：校正前后逐中心 Dice、中心间方差缩减量、以及"是否把真实生物学差异一起抹掉"的检验（如器官体积分布的组间差异是否被压平）。</li>
+<li><strong>该主题特有的坑</strong>：① ComBat 需要站点标签与小样本估计，站点样本极少时估计不稳定，可能引入新偏倚；② 特征层 harmonization 与下游模型耦合，校正后 Dice 上升但可解释性下降；③ 直方图匹配要求存在参考模板，参考模板选错会把目标中心"匹配成"错误分布。</li>
+<li><strong>最小可复现实验</strong>：数据 两个以上中心的腹部 CT；基线 无校正 nnU-Net；方法位 图像层直方图匹配 + 特征层 ComBat；主指标 逐中心 Dice + 中心间方差；24GB 单卡约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s45">S45</a> <a href="#source-s2">S2</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.9.1 域泛化（不微调外部基线）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.9.4 站点效应归一化（图像层与特征层）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s41">[S41] <a href="https://doi.org/10.1109/WACV56688.2023.00044" target="_blank" rel="noopener">Chen 等, Federated Domain Generalization for Image Recognition via Cross-Client Style Transfer</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s42">[S42] <a href="https://arxiv.org/abs/2006.10726" target="_blank" rel="noopener">Wang 等, Tent: Fully Test-time Adaptation by Entropy Minimization</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.1016/j.media.2025.103859" target="_blank" rel="noopener">Wu 等, SicTTA: Single image continual test time adaptation for medical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.1016/j.media.2024.103422" target="_blank" rel="noopener">Zhu 等, Improving cross-domain generalizability of medical image segmentation using uncertainty and shape-aware continual test-time domain adaptation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1016/j.neuroimage.2017.11.024" target="_blank" rel="noopener">Fortin 等, Harmonization of cortical thickness measurements across scanners and sites</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-8.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><span></span></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

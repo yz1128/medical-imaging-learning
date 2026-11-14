@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5.5 联邦与分布式多中心 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.5</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.5 课 / 9</span><h1>联邦与分布式多中心</h1><p class="lesson-scope">范围提示：数据不出院、异构标签</p><div class="lesson-summary"><p><strong>一句话定位</strong>：数据不出院，各中心只交换参数联合训练。</p>
+<p><strong>必报指标</strong>：参与方数、类别分布表、通信轮次与 GB、最差中心。</p>
+<p><strong>典型实现</strong>：FedAvg [S33]、FedBN 本地 BN [S36]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-5-0">5.5.0 写死项</a><a href="#section-5-5-1">5.5.1 FedAvg / FedProx / SCAFFOLD：非 i.i.d. 下的收敛与精度</a><a href="#section-5-5-2">5.5.2 特征异构（扫描仪效应）与个性化联邦</a><a href="#section-5-5-3">5.5.3 通信/算力预算与参与方不一致（部分参与、掉线、数据量差异）</a><a href="#section-5-5-4">5.5.4 &quot;联邦 ≠ 无泄漏&quot;：隐私与效用的取舍（必须写进讨论）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-5-5">从问题到复现</h2><p><strong>这个子方向回答</strong>：数据不能出院，模型怎么在多中心之间联合训练，以及在<strong>标签异构</strong>下 FedAvg 到底还剩多少。</p>
+<h3 id="section-5-5-0">5.5.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>强制起点（P1）</strong></td>
+<td>先报单中心模型在其余中心不微调直接测的结果（<code>M_ext0</code>），再报 FedAvg 与个性化联邦；否则无法判断联邦本身贡献了什么</td>
+</tr>
+<tr>
+<td>域偏移来源</td>
+<td>设备+协议+人群+标注规范，四类全有；其中<strong>标注规范差异</strong>在联邦里最难处理</td>
+</tr>
+<tr>
+<td>数据条件</td>
+<td><strong>D3F</strong>（多中心各有数据，不可集中）；是否允许验证集集中共享必须写明</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>参与方数、每方样本量与<strong>类别分布表</strong>（异构程度）、通信轮次、每轮本地 epoch、总通信量（GB）、是否用差分隐私、Δ_adapt + CI</td>
+</tr>
+<tr>
+<td>强制对照</td>
+<td>① 单中心训练（最弱基线）；② 集中式训练（上界，合规允许时用模拟）；③ FedAvg；④ 至少一个异构处理方法</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>只报"联邦接近集中式"而不报<strong>最差中心</strong>的表现；只报平均不报方差</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-5-1">5.5.1 FedAvg / FedProx / SCAFFOLD：非 i.i.d. 下的收敛与精度</h3>
+<ul>
+<li><strong>域偏移来源</strong>：标签分布异构（各中心病种构成不同）+ 样本量不均衡。</li>
+<li><strong>数据条件</strong>：D3F。</li>
+<li><strong>代表方法</strong>：FedAvg（本地多步 SGD 后参数平均）<a href="#source-s33">S33</a>；FedProx（本地目标加近端项，容忍系统异构）<a href="#source-s34">S34</a>；SCAFFOLD（控制变量校正"客户端漂移"）<a href="#source-s35">S35</a>；非 i.i.d. 数据下 FedAvg 精度下降的实证 <a href="#source-s38">S38</a>。</li>
+<li><strong>必报</strong>：每中心单独指标（P4）、<strong>最差中心</strong>指标、收敛所需通信轮次、本地 epoch 数（本地步数越多，客户端漂移越严重）、与集中式上界的差距。</li>
+<li><strong>坑</strong>：
+  1. <strong>标签异构被忽略</strong>：只报全局平均精度，掩盖"样本量大的中心主导了模型、小中心精度崩塌" <a href="#source-s38">S38</a>（⚠️）。
+  2. 本地 epoch 数当成无关超参：它直接决定客户端漂移强度，必须扫描并报。
+  3. 用各中心的测试集做超参选择 = 联邦版的 P2 违规。
+  4. 把"通信轮次"当唯一成本，漏报本地算力（P6）。</li>
+<li><strong>来源</strong>：<a href="#source-s33">S33</a><a href="#source-s34">S34</a><a href="#source-s35">S35</a><a href="#source-s38">S38</a></li>
+<li><strong>状态</strong>：方法 ✅；精度差距量级 ⚠️。</li>
+</ul>
+<h3 id="section-5-5-2">5.5.2 特征异构（扫描仪效应）与个性化联邦</h3>
+<ul>
+<li><strong>域偏移来源</strong>：设备/协议的协变量偏移，表现为各中心特征分布不同（"特征异构"），与标签异构是两件不同的事。</li>
+<li><strong>数据条件</strong>：D3F。</li>
+<li><strong>代表方法</strong>：本地保留 BN 统计/仿射参数（其余全局共享）<a href="#source-s36">S36</a>；模型对比式本地正则（拉近本地表征与全局表征）<a href="#source-s37">S37</a>；个性化联邦的一般框架与理论开放问题 <a href="#source-s41">S41</a>。</li>
+<li><strong>必报</strong>：全局模型 vs 个性化模型在每个中心的指标对照、共享/个性化的参数清单、通信量差异、Δ_adapt + CI。</li>
+<li><strong>坑</strong>：
+  1. 把特征异构与标签异构混为一谈，用错方法（前者用本地 BN/个性化，后者用重加权/控制变量）。
+  2. 个性化程度越高，越接近"各中心自己训"，需要明确回答"联邦到底贡献了什么"（对照 <a href="direction-domain-generalization-5-5.html#section-5-5-0">§5.5.0</a> 的对照 ①）。
+  3. 共享 BN 参数与否会显著改变结论，必须单列消融。</li>
+<li><strong>来源</strong>：<a href="#source-s36">S36</a><a href="#source-s37">S37</a><a href="#source-s41">S41</a></li>
+<li><strong>状态</strong>：方法 ✅；相对收益 ⚠️。</li>
+</ul>
+<h3 id="section-5-5-3">5.5.3 通信/算力预算与参与方不一致（部分参与、掉线、数据量差异）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：系统异构（算力/网络/参与意愿），不是数据偏移，但直接改变结果。</li>
+<li><strong>数据条件</strong>：D3F。</li>
+<li><strong>代表方法</strong>：容忍系统异构的近端项 <a href="#source-s34">S34</a>；部分参与下的收敛分析（综述见 <a href="#source-s41">S41</a>）；按样本量/不确定性加权聚合。</li>
+<li><strong>必报</strong>：每轮参与方比例、掉线率、通信量（GB）与本地 GPU 小时（P6）、"通信轮次 × 精度"曲线而非单点精度。</li>
+<li><strong>坑</strong>：
+  1. 只报"XX 轮达到 YY 精度"却不报每轮本地算力，两个方案的比较无意义。
+  2. 部分参与在<strong>关键中心掉线</strong>时精度骤降，必须报最差情况。
+  3. 加权方式（按样本量加权 vs 等权）会系统性偏向大中心，必须在方法里写死并做敏感性分析。</li>
+<li><strong>来源</strong>：<a href="#source-s34">S34</a><a href="#source-s41">S41</a></li>
+<li><strong>状态</strong>：方法 ✅；具体数值 ⚠️。</li>
+</ul>
+<h3 id="section-5-5-4">5.5.4 "联邦 ≠ 无泄漏"：隐私与效用的取舍（必须写进讨论）</h3>
+<ul>
+<li><strong>问题</strong>：联邦只保证原始数据不出院，不保证梯度/模型参数不泄漏信息。</li>
+<li><strong>代表方法/依据</strong>：医疗联邦学习的可行性与边界的立场性综述 <a href="#source-s40">S40</a>；数字健康中联邦学习的定位与开放问题 <a href="#source-s39">S39</a>；开放问题总览（含隐私攻击与防御方向）<a href="#source-s41">S41</a>。</li>
+<li><strong>必报</strong>：是否加差分隐私（DP）、隐私预算 ε、加 DP 后的精度损失、威胁模型（诚实但好奇的服务器 / 恶意参与方）。</li>
+<li><strong>坑</strong>：
+  1. 声称"联邦学习保护隐私"却不给威胁模型与 ε，等于没做隐私论证 <a href="#source-s39">S39</a><a href="#source-s41">S41</a>（⚠️）。
+  2. 加 DP 后的 Δ 常被漏报，导致"联邦效果接近集中式"的结论不成立。</li>
+<li><strong>来源</strong>：<a href="#source-s39">S39</a><a href="#source-s40">S40</a><a href="#source-s41">S41</a></li>
+<li><strong>状态</strong>：立场 ✅；攻击成功率数值 ⚠️（本轮未核）。</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.5.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.5.4 &quot;联邦 ≠ 无泄漏&quot;：隐私与效用的取舍（必须写进讨论）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s33">[S33] <a href="https://arxiv.org/abs/1602.05629" target="_blank" rel="noopener">McMahan 等，Communication-Efficient Learning of Deep Networks from Decentralized Data（FedAvg），2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 含 journal_ref（AISTATS）">已核</span></li>
+<li id="source-s34">[S34] <a href="https://arxiv.org/abs/1812.06127" target="_blank" rel="noopener">Li 等，Federated Optimization in Heterogeneous Networks（FedProx），2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s35">[S35] <a href="https://arxiv.org/abs/1910.06378" target="_blank" rel="noopener">Karimireddy 等，SCAFFOLD: Stochastic Controlled Averaging for Federated Learning，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s36">[S36] <a href="https://arxiv.org/abs/2102.07623" target="_blank" rel="noopener">Li 等，FedBN: Federated Learning on Non-IID Features via Local Batch Normalization，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s37">[S37] <a href="https://arxiv.org/abs/2103.16257" target="_blank" rel="noopener">Li 等，Model-Contrastive Federated Learning（MOON），2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s38">[S38] <a href="https://arxiv.org/abs/1806.00582" target="_blank" rel="noopener">Zhao 等，Federated Learning with Non-IID Data，2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1038/s41746-020-00323-1" target="_blank" rel="noopener">Rieke 等，The future of digital health with federated learning，npj Digit Med 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s40">[S40] <a href="https://doi.org/10.1038/s41598-020-69250-1" target="_blank" rel="noopener">Sheller 等，Federated learning in medicine: facilitating multi-institutional collaborations without sharing patient data，Sci Rep 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s41">[S41] <a href="https://doi.org/10.1561/2200000083" target="_blank" rel="noopener">Kairouz 等，Advances and Open Problems in Federated Learning，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-4.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-6.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

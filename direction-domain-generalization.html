@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迁移学习与域泛化：换个医院还准不准 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
-<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
 <main class="shell">
 <section id="overview" class="deep-lesson">
 <h1>迁移学习与域泛化：换个医院还准不准</h1>
@@ -27,6 +27,16 @@
 </table></div>
 <p>读法：这条线的主线不是「更强的模型」，而是<strong>先把掉点量化出来，再谈方法</strong>。没有分域报数的外部测试，任何域泛化结论都不成立。</p>
 </section>
+<section id="subdirections" class="deep-lesson"><h2>九个细分方向</h2><p>按任务与评价口径浏览子方向；每项的定义、方法、指标和来源见专题页。</p><ol><li id="sub-5-1"><a href="direction-domain-generalization-5-1.html">预训练与微调</a></li>
+<li id="sub-5-2"><a href="direction-domain-generalization-5-2.html">无监督域适应 UDA</a></li>
+<li id="sub-5-3"><a href="direction-domain-generalization-5-3.html">域泛化 DG</a></li>
+<li id="sub-5-4"><a href="direction-domain-generalization-5-4.html">测试时适应 TTA</a></li>
+<li id="sub-5-5"><a href="direction-domain-generalization-5-5.html">联邦与分布式多中心</a></li>
+<li id="sub-5-6"><a href="direction-domain-generalization-5-6.html">跨设备与跨协议</a></li>
+<li id="sub-5-7"><a href="direction-domain-generalization-5-7.html">跨人群（亚组与公平性）</a></li>
+<li id="sub-5-8"><a href="direction-domain-generalization-5-8.html">性能衰减量化</a></li>
+<li id="sub-5-9"><a href="direction-domain-generalization-5-9.html">基础模型 few-shot / 零样本</a></li></ol><p><a href="direction-domain-generalization-topics.html#subdirections">查看九个细分方向的对照表 →</a></p></section>
+
 <section id="workflow" class="deep-lesson">
 <h2>现在怎么做（五步）</h2>
 <h3>1. 先把「域」定义清楚</h3>
@@ -65,21 +75,10 @@
 <p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：同一个模型，灵敏度固定 <code>0.80</code>、特异度固定 <code>0.90</code>，换到阳性率更低的场景会发生什么？阳性率 30% 时，阳性预测值 <code>0.24 / (0.24 + 0.07) ≈ 0.77</code>；阳性率降到 10% 时，<code>0.08 / (0.08 + 0.09) ≈ 0.47</code>。模型没变、灵敏度特异度没变，阳性预测值掉了一半。这就是只换人群构成、不换设备也会发生的「域偏移」，两个乘除法而已，不需要任何论文。</p>
 </blockquote>
 </section>
-<section id="next" class="deep-lesson">
-<h2>下一步衔接</h2>
-<p>按这个顺序走，不要跳：</p>
-<ol>
-<li><a href="roadmap.html#case-leakage">泄漏与划分</a></li>
-<li><a href="roadmap.html#case-training">训练、早停与过拟合</a></li>
-<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
-<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
-<li><a href="viewer.html">影像本身长什么样、换设备差别在哪</a></li>
-<li>词条依赖关系：<a href="glossary.html#domain">域泛化</a> 展开的图谱面板</li>
-</ol>
-</section>
+<section id="next" class="deep-lesson"><h2>建议学习顺序</h2><p>从共享基础开始，逐课学习方法与评价，最后完成一个项目。</p><ol><li><a href="direction-domain-generalization-foundation.html">第 0 课：共享基础</a></li><li><a href="direction-domain-generalization-5-1.html">第 5.1 课</a></li><li><a href="direction-domain-generalization-5-2.html">第 5.2 课</a></li><li><a href="direction-domain-generalization-5-3.html">第 5.3 课</a></li><li><a href="direction-domain-generalization-5-4.html">第 5.4 课</a></li><li><a href="direction-domain-generalization-5-5.html">第 5.5 课</a></li><li><a href="direction-domain-generalization-5-6.html">第 5.6 课</a></li><li><a href="direction-domain-generalization-5-7.html">第 5.7 课</a></li><li><a href="direction-domain-generalization-5-8.html">第 5.8 课</a></li><li><a href="direction-domain-generalization-5-9.html">第 5.9 课</a></li><li><a href="direction-domain-generalization-appendix.html">附录、清单与来源</a></li><li><a href="roadmap.html#first-project">实践项目与复现报告</a></li></ol></section>
 <section id="combinations" class="deep-lesson">
-<h2>可组合方向</h2>
-<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>domain</code> 与 <code>transfer</code> 两个节点在边表里各有 1 条边，<code>pretraining</code> 有 2 条。下面四条都能追溯到边表：</p>
+<h2>可组合方向</h2><p class="related-course">跨方向课程：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p>
+<p>以下组合对应 <code>glossary-graph.json</code> 的关系边；每条问题都需在固定数据划分与终点定义下验证。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
@@ -89,10 +88,12 @@
 <tr><td>域泛化 × 外部验证</td><td><code>domain</code> —[contrast]→ <code>external</code>（域偏移是问题来源，外部验证是检验方式）</td><td>同批数据内部交叉验证与真正外部验证的差距有多大？这个差距就是域偏移的量。</td></tr>
 <tr><td>域泛化 × 过拟合</td><td><code>overfit</code> —[risk]→ <code>external</code></td><td>继续加训练轮数，内部指标还在涨、外部指标从哪一轮开始掉？</td></tr>
 <tr><td>域泛化 ← 预训练</td><td><code>pretraining</code> —[derive]→ <code>foundation</code>、<code>pretraining</code> —[pipeline]→ <code>finetuning</code></td><td>换更大规模预训练权重，外部掉点是否缩小？微调层数多少最划算？</td></tr>
+<tr><td>分割 + 域泛化</td><td><code>segmentation —[used_in]→ domain</code></td><td>在未参与开发的中心分别报告分割 Dice 与 HD95。</td></tr>
+<tr><td>组学 + 域泛化</td><td><code>radiomics —[used_in]→ domain</code></td><td>按中心比较组学特征稳定性和模型校准。</td></tr>
 </tbody>
 </table></div>
 <p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里问的是<strong>同一套流程换到另一个场景</strong>还成不成立，属于验证层面的问题，不是新的任务类型。</p>
-<p><strong>暂时不能写</strong>：分割 + 域泛化、组学 + 域泛化。图谱里 <code>segmentation → domain</code>、<code>radiomics → domain</code> 两条边还不存在——而方向卡上「创新可落在跨中心稳健性」正是这两种组合的落地方式，缺口已记录在案，需先补边。</p>
+
 </section>
 <section id="first-reproduction" class="deep-lesson">
 <h2>入门第一份复现</h2>
@@ -110,18 +111,46 @@
 <hr />
 <h3>本页待核 / 缺口</h3>
 <ul>
-<li>两个公开数据集的样本量、类别数与许可条款：以各自下载页与论文为准，本页未写数字。</li>
-<li><code>segmentation → domain</code>、<code>radiomics → domain</code> 两条图谱边缺失，「分割/组学 + 域泛化」的组合因此写不成，需先补边。</li>
-<li>域适应方法的系统分类（对抗式、重建式、归一化式）本站词典尚未收录，本页只用文字概括。</li>
+<li>已核：<a href="https://stanfordmlgroup.github.io/competitions/chexpert/">CheXpert</a> 为 224,316 张 / 65,240 名患者；<a href="https://arxiv.org/abs/1705.02315">ChestX-ray14 论文</a>列 112,120 张。实验仍须核对两库的标签映射、许可及最终纳入人数。</li>
+<li>已补：分割/组学与域泛化的图谱边及组合示例见上节。</li>
+<li>已补：词典新增<a href="glossary.html#uda">域适应</a>，区分“目标域无标签数据可用”和“未见目标域”的实验设定；对抗式、重建式和归一化式的具体方法见<a href="direction-domain-generalization-5-2.html">细分方向</a>。</li>
 </ul>
 </section>
-<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<section id="sources"><h2>参考来源</h2><ol class="sources">
 <li><a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe S, Szegedy C. Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift (2015)</a></li>
 <li><a href="https://arxiv.org/abs/1505.07818" target="_blank" rel="noopener">Ganin Y, et al. Domain-Adversarial Training of Neural Networks (2015; JMLR 2016)</a></li>
 <li><a href="https://europepmc.org/article/MED/30399157" target="_blank" rel="noopener">Zech JR, et al. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study. PLoS Med 2018;15(11):e1002683</a></li>
 <li><a href="https://europepmc.org/article/MED/33288961" target="_blank" rel="noopener">Isensee F, et al. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nat Methods 2021;18(2):203-211</a></li>
 <li><a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin J, et al. CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison (2019)</a></li>
 <li><a href="https://arxiv.org/abs/1705.02315" target="_blank" rel="noopener">Wang X, et al. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks (2017)</a></li>
-</ol></section></main>
+<li id="ref-s3">[S3] <a href="https://arxiv.org/abs/1811.08883" target="_blank" rel="noopener">He 等. Rethinking ImageNet Pre-training. arXiv 2018</a></li>
+<li id="ref-s5">[S5] <a href="https://arxiv.org/abs/2101.05224" target="_blank" rel="noopener">Sowrirajan 等. Big Self-Supervised Models Advance Medical Image Classification. arXiv 2021</a></li>
+<li id="ref-s9">[S9] <a href="https://arxiv.org/abs/1409.7495" target="_blank" rel="noopener">Ganin &amp; Lempitsky. Unsupervised Domain Adaptation by Backpropagation. arXiv 2014</a></li>
+<li id="ref-s10">[S10] <a href="https://arxiv.org/abs/1502.02791" target="_blank" rel="noopener">Long 等. Learning Transferable Features with Deep Adaptation Networks. arXiv 2015</a></li>
+<li id="ref-s18">[S18] <a href="https://arxiv.org/abs/1907.02893" target="_blank" rel="noopener">Arjovsky 等. Invariant Risk Minimization. arXiv 2019</a></li>
+<li id="ref-s20">[S20] <a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani &amp; Lopez-Paz. In Search of Lost Domain Generalization (DomainBed). arXiv 2020</a></li>
+<li id="ref-s21">[S21] <a href="https://arxiv.org/abs/2104.02008" target="_blank" rel="noopener">Zhou 等. Domain Generalization with MixStyle. arXiv 2021</a></li>
+<li id="ref-s27">[S27] <a href="https://arxiv.org/abs/2006.10726" target="_blank" rel="noopener">Wang 等. Tent: Fully Test-time Adaptation by Entropy Minimization. arXiv 2020</a></li>
+<li id="ref-s30">[S30] <a href="https://arxiv.org/abs/2302.12400" target="_blank" rel="noopener">Niu 等. Towards Stable Test-Time Adaptation in Dynamic Wild World (SAR). arXiv 2023</a></li>
+<li id="ref-s33">[S33] <a href="https://arxiv.org/abs/1602.05629" target="_blank" rel="noopener">McMahan 等. Communication-Efficient Learning of Deep Networks from Decentralized Data (FedAvg). arXiv 2016</a></li>
+<li id="ref-s36">[S36] <a href="https://arxiv.org/abs/2102.07623" target="_blank" rel="noopener">Li 等. FedBN: Federated Learning on Non-IID Features via Local Batch Normalization. arXiv 2021</a></li>
+<li id="ref-s42">[S42] <a href="https://doi.org/10.1093/biostatistics/kxj037" target="_blank" rel="noopener">Johnson 等. Adjusting batch effects in microarray expression data using empirical Bayes methods (ComBat). Biostatistics 2007</a></li>
+<li id="ref-s45">[S45] <a href="https://arxiv.org/abs/1703.10593" target="_blank" rel="noopener">Zhu 等. Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks (CycleGAN). arXiv 2017</a></li>
+<li id="ref-s46">[S46] <a href="https://doi.org/10.1016/j.acra.2019.10.006" target="_blank" rel="noopener">Oakden-Rayner 等. Exploring Large-scale Public Medical Image Datasets (hidden stratification). Acad Radiol 2020</a></li>
+<li id="ref-s47">[S47] <a href="https://doi.org/10.1038/s41591-021-01595-0" target="_blank" rel="noopener">Seyyed-Kalantari 等. Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations. Nat Med 2021</a></li>
+<li id="ref-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs. PLOS Med 2018</a></li>
+<li id="ref-s56">[S56] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等. Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics 1988</a></li>
+<li id="ref-s61">[S61] <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener">Kirillov 等. Segment Anything (SAM). arXiv 2023</a></li>
+<li id="ref-s63">[S63] <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Radford 等. Learning Transferable Visual Models From Natural Language Supervision (CLIP). arXiv 2021</a></li>
+<li id="ref-s1">[S1] <a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe &amp; Szegedy，Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift，2015（arXiv 1502.03167）</a></li>
+<li id="ref-s17">[S17] <a href="https://doi.org/10.1109/TBME.2021.3117407" target="_blank" rel="noopener">Guan &amp; Liu，Domain Adaptation for Medical Image Analysis: A Survey，IEEE TBME 2022（DOI 10.1109/TBME.2021.3117407）</a></li>
+<li id="ref-s38">[S38] <a href="https://arxiv.org/abs/1806.00582" target="_blank" rel="noopener">Zhao 等，Federated Learning with Non-IID Data，2018（arXiv 1806.00582）</a></li>
+<li id="ref-s43">[S43] <a href="https://doi.org/10.1016/j.neuroimage.2017.08.047" target="_blank" rel="noopener">Fortin 等，Harmonization of multi-site diffusion tensor imaging data，NeuroImage 2017（DOI 10.1016/j.neuroimage.2017.08.047）</a></li>
+<li id="ref-s44">[S44] <a href="https://doi.org/10.1148/radiol.2020191145" target="_blank" rel="noopener">Zwanenburg 等，The Image Biomarker Standardization Initiative（IBSI），Radiology 2020（DOI 10.1148/radiol.2020191145）</a></li>
+<li id="ref-s51">[S51] <a href="https://doi.org/10.1145/3433949" target="_blank" rel="noopener">Friedler 等，The (Im)possibility of fairness，Commun ACM 2021（DOI 10.1145/3433949）</a></li>
+<li id="ref-s64">[S64] <a href="https://arxiv.org/abs/2304.12620" target="_blank" rel="noopener">Wu 等，Medical SAM Adapter: Adapting Segment Anything Model for Medical Image Segmentation，2023（arXiv 2304.12620）</a></li>
+<li id="ref-s65">[S65] <a href="https://doi.org/10.1109/iccv51070.2023.01960" target="_blank" rel="noopener">Butoi 等，UniverSeg: Universal Medical Image Segmentation，ICCV 2023（DOI 10.1109/iccv51070.2023.01960）</a></li>
+</ol></section>
+</main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
 <script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,0 +1,256 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 0 课：共享基础 · 影像组学 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page"><nav class="lesson-breadcrumb"><a href="direction-radiomics.html">影像组学概览</a> / <a href="direction-radiomics-topics.html">九课目录</a> / 第 0 课：共享基础</nav><section class="deep-lesson"><span class="kicker">影像组学</span><h1>第 0 课：共享基础</h1><p>按章节阅读；课内引用可跳转到对应的课程或附录。</p><ol><li><a href="#section-0">0. 怎么读这份文档</a></li><li><a href="#section-3-0">3.0 骨架：IBSI 的标准术语、特征族编号与处理链</a></li></ol></section><section id="section-0" class="lesson-content"><h2>0. 怎么读这份文档</h2><h3 id="section-0-1">0.1 状态标记（与 04 一致，全文统一）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>已核实：指南原文 / 官方手册章节 / 源码行号 / Crossref 校验过的文献</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>待核：来源存在但细节未逐字核对，或数值取自二次文献</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>未找到：查过但没有可引用来源，不用常识补</td>
+</tr>
+<tr>
+<td>⚡</td>
+<td>冲突：多来源给的建议不一致，两者并列，不替读者裁决</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-2">0.2 本文的强制约定（工程写死项，来源标"项目约定"）</h3>
+<p>这些不是文献结论。文献里另有做法的，可以改这份表并升版本号，但不允许在具体实验里悄悄换。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>约定</th>
+<th>值</th>
+<th>理由 / 出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>特征命名</td>
+<td>必须用 IBSI 命名语法（族缩写 + 参数下标），并注明 IBSI 族永久 ID</td>
+<td>同名特征在不同参数下完全不同；语法见 <a href="#source-s4">S4</a> 章 04 <code>#feature-nomenclature</code></td>
+</tr>
+<tr>
+<td>特征版本</td>
+<td><code>feature_spec_version</code> = 参数清单（重采样/插值/重分割/离散化/滤波/软件版本）的 hash；改任一参数即升版本</td>
+<td>参数一改数值不可比；IBSI 报告项 50a–56c、61 要求逐项写出 <a href="#source-s4">S4</a></td>
+</tr>
+<tr>
+<td>离散化</td>
+<td>校准强度单位（CT 的 HU、PET 的 SUV）用 <strong>FBS</strong>，起始值 = 重分割下界；任意强度单位（原始 MRI、多数滤波图）用 <strong>FBN</strong></td>
+<td>IBSI 推荐表：任意单位下 FBS 标 ✕ <a href="#source-s2">S2</a> Table 1</td>
+</tr>
+<tr>
+<td>重采样</td>
+<td>各向同性 1×1×1 mm；图像用 B-spline；<strong>掩膜用最近邻</strong>（若用三线性须按 δ=0.5 二值化并报告）</td>
+<td>各向同性是纹理特征旋转不变的前提 <a href="#source-s2">S2</a> <code>#interpolation</code>；掩膜插值规则 <a href="#source-s2">S2</a> <code>#roi-interpolation</code></td>
+</tr>
+<tr>
+<td>ICC 口径</td>
+<td>主模型特征必须报 ICC(2,1) 与 CCC，且只能用<strong>重复扫描 / 重复分割</strong>这类不含结局的数据算</td>
+<td>用结局做稳定性筛选等于标签泄漏 <a href="#source-s30">S30</a>；ICC 模型选择见 <a href="#source-s17">S17</a><a href="#source-s18">S18</a>，CCC 见 <a href="#source-s19">S19</a></td>
+</tr>
+<tr>
+<td>交付前 QC 门</td>
+<td>零方差特征、缺失率 &gt;5% 的特征、ICC(2,1) &lt; 0.75 的特征默认不进主模型（只进敏感性分析）</td>
+<td>项目约定；阈值 0.75 是可执行的工程门槛，不是文献强制值</td>
+</tr>
+<tr>
+<td>参数清单随模型版本化</td>
+<td>模型文件旁必须存 <code>radiomics_params.yaml</code> + 软件版本 + 提交号</td>
+<td>CLEAR 22/23/55 条要求参数与脚本可获取 <a href="#source-s45">S45</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-3">0.3 文献与规范来源索引</h3>
+<p>正文用 <code>[S#]</code> 引用，完整清单（含 DOI/URL 与核实方式）见 <a href="direction-radiomics-appendix.html#section-3-14">§3.14</a>。规范类来源（IBSI 手册、CLEAR）用<strong>章节锚点</strong>引用，可直接点开复查。</p>
+<hr/></section><section id="section-3-0" class="lesson-content"><h2>3.0 骨架：IBSI 的标准术语、特征族编号与处理链</h2><p>这一节是 3.1–3.9 的地基。任何子方向说"特征"时，指的是下表里的族 + <a href="direction-radiomics-foundation.html#section-3-0-2">§3.0.2</a> 的参数下标。</p>
+<h3 id="section-3-0-1">3.0.1 特征族清单（族名、永久 ID、处理需求与逐族特征数）</h3>
+<p>IBSI 手册第 03 章表 2 给出 11 个族、每族的特征数、是否需要形态掩膜（morph.）、是否需要强度掩膜（int.）、是否需要离散化（discr.）<a href="#source-s3">S3</a>。下表「特征数」列<strong>逐格照抄表 2</strong>，口径与统计范围见本表下方注（<strong>本表不给跨族合计</strong>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>特征族</th>
+<th>缩写</th>
+<th>IBSI 永久 ID</th>
+<th>特征数</th>
+<th>需形态掩膜</th>
+<th>需强度掩膜</th>
+<th>需离散化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>morphology 形态学</td>
+<td>MORPH</td>
+<td><code>HCUG</code></td>
+<td>29</td>
+<td>✔</td>
+<td>✔</td>
+<td>✕</td>
+</tr>
+<tr>
+<td>2</td>
+<td>local intensity 局部强度</td>
+<td>LI</td>
+<td><code>9ST6</code></td>
+<td>2</td>
+<td>✕</td>
+<td>✔</td>
+<td>✕</td>
+</tr>
+<tr>
+<td>3</td>
+<td>intensity-based statistics 强度统计</td>
+<td>IS, STAT</td>
+<td><code>UHIW</code></td>
+<td>18</td>
+<td>✕</td>
+<td>✔</td>
+<td>✕</td>
+</tr>
+<tr>
+<td>4</td>
+<td>intensity histogram 强度直方图</td>
+<td>IH</td>
+<td><code>ZVCW</code></td>
+<td>23</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>5</td>
+<td>intensity-volume histogram 强度-体积直方图</td>
+<td>IVH</td>
+<td><code>P88C</code></td>
+<td>5</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔（更细）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>grey level co-occurrence matrix</td>
+<td>GLCM, CM</td>
+<td><code>LFYI</code></td>
+<td>25</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>7</td>
+<td>grey level run length matrix</td>
+<td>GLRLM, RLM</td>
+<td><code>TP0I</code></td>
+<td>16</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>8</td>
+<td>grey level size zone matrix</td>
+<td>GLSZM, SZM</td>
+<td><code>9SAK</code></td>
+<td>16</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>9</td>
+<td>grey level distance zone matrix</td>
+<td>GLDZM, DZM</td>
+<td><code>VMDZ</code></td>
+<td>16</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>10</td>
+<td>neighbourhood grey tone difference matrix</td>
+<td>NGTDM</td>
+<td><code>IPET</code></td>
+<td>5</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>11</td>
+<td>neighbouring grey level dependence matrix</td>
+<td>NGLDM</td>
+<td><code>REK0</code></td>
+<td>17</td>
+<td>✕</td>
+<td>✔</td>
+<td>✔</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>特征数口径（⚠️ v1.2 修订：原正文的跨族合计无来源，已删除）</strong></p>
+<ul>
+<li>上表「特征数」列逐格取自 <strong><a href="#source-s3">S3</a> 表 2</strong>（IBSI 手册第 03 章；本次抓取自 <code>ibsi.readthedocs.io/en/latest/03_Image_features.html</code>，2026-11-13，Read the Docs 上该手册只有 <code>latest</code> 一个版本标签，没有打数字版本号）。表 2 的列定义原文是 <em>"the number of features in the document"</em>，即<strong>该章载明的特征数</strong>——不是软件实现数，也不是派生特征数。</li>
+<li>逐族之和 = 29+2+18+23+5+25+16+16+16+5+17 = <strong>172</strong>（<strong>这是本文的算术，不是手册原文的数字</strong>）。对该页做全文检索（<code>in total</code>、<code>total of</code>、<code>number of features</code>，以及"总特征数"类表述）均无「跨族合计数」语境命中——<strong>手册没有给出合计数</strong>（检索记录见 <code>.research-cache/taxonomy-rework-evidence.json</code> 的 <code>ibsi_page_search</code>）。</li>
+<li>另一处常被引用的口径是论文摘要：<a href="#source-s1">S1</a>（Radiology 2020，PMID 32154773）摘要称 <em>"standardize a set of 174 radiomic features"</em>（174 为原文数字），phase I 由这 174 个基础特征派生 487 个。它与表 2 的 172 属<strong>不同统计范围</strong>（论文「基础特征集」 vs 手册「章内载明数」），两者差异的原因本次<strong>未核实</strong> ⚠️。</li>
+<li>结论：<strong>本项目不写「IBSI 共 N 个特征」这类单一总数</strong>。引用时按族名 + 上表逐格数字，并注明手册版本；<strong>精确计数待按指定版本核实</strong> ⚠️（若期刊要求钉 IBSI 版本，须在下一次修订时按该版本手册逐族重核后写入）。</li>
+<li>另记一条方法差：用正则从该章各族的特征小节标签（<code>F_{族.特征}</code>）去重计数得 171，与表 2 之和 172 不一致——这是「标签计数」与「表 2 声明数」两种口径的差别，<strong>两者都不能单独充当权威总数</strong>，故本文不采用其中任何一个作为总数。3.1–3.9 的主题划分不依赖精确特征数量。</li>
+<li>族缩写与永久 ID 取自 <a href="#source-s4">S4</a> <code>#abbreviating-feature-families</code>；掩膜/离散化需求取自 <a href="#source-s3">S3</a> 表 2。</li>
+</ul>
+<p>IVH 一族的脚注：其离散化比纹理族更细，不能与 IH/纹理共用同一套 bin <a href="#source-s3">S3</a> 表 2 脚注 b。</p>
+<p>各族的<strong>原始定义</strong>在 IBSI 章首被逐一指明，且 IBSI 在部分族里<strong>修正了原始定义的错误</strong>（例：NGLDM 的 dependence count entropy/energy 原文用计数而非概率，IBSI 改为概率归一化 <a href="#source-s3">S3</a>）：
+GLCM ← Haralick 1973 <a href="#source-s10">S10</a>；GLRLM ← Galloway 1975 <a href="#source-s11">S11</a>；NGTDM ← Amadasun &amp; King 1989 <a href="#source-s12">S12</a>；NGLDM ← Sun &amp; Wee 1983 <a href="#source-s13">S13</a>。整份特征集本身建立在 Aerts 等的影像表型特征集之上 <a href="#source-s3">S3</a><a href="#source-s51">S51</a>。
+含义：<strong>引用"原始文献的定义"时必须同时说明是原文版还是 IBSI 修正版</strong>，两者数值不同。</p>
+<h3 id="section-3-0-2">3.0.2 命名语法（写死，避免"entropy"歧义）</h3>
+<p>IBSI 命名 = 特征名 + 下标；下标<strong>只写会引起歧义的部分</strong>，按固定顺序：① 族缩写（必填）② 聚合方式 ③ 模态/数据来源/转换/ROI ④ 空间滤波器及参数 ⑤ 插值算法与各向同性间距 ⑥ 重分割范围/离群值过滤 ⑦ 离散化方法与参数 ⑧ 特征自身参数（如 distance）<a href="#source-s4">S4</a> <code>#feature-nomenclature</code>。</p>
+<p>手册给的规范示例（原文照抄）：同一"entropy"在两种设置下应写作 <em>entropy</em><sub>IH, CT, FBS:25HU</sub> 与 <em>entropy</em><sub>RLM, PET, FBN:32</sub> <a href="#source-s4">S4</a>。
+聚合方式也有固定缩写码，例如 <code>2D:avg</code>=<code>BTW3</code>、<code>3D:avg</code>=<code>ITBB</code>、<code>3D:mrg</code>=<code>IAZD</code>、<code>2.5D</code>=<code>62GR</code>、<code>3D</code>=<code>KOBO</code> <a href="#source-s4">S4</a> <code>#abbreviating-feature-aggregation</code>。</p>
+<p><strong>本项目写死</strong>：特征表里存三段——<code>ibsify_name</code>（按上语法拼出的完整名）、<code>parameter_hash</code>、<code>feature_spec_version</code>。只有 <code>ibsify_name</code> 可读，<code>parameter_hash</code> 用来判断两次实验能否合并。</p>
+<h3 id="section-3-0-3">3.0.3 影像处理链（顺序不能改）</h3>
+<p>IBSI 图 1 的固定顺序：数据转换（SUV/ADC 等）→ 采集后处理（去噪、非均匀性校正、抗锯齿）→ 分割 → <strong>插值</strong> → 重分割 → ROI 提取 → <strong>强度离散化</strong> → 特征计算 <a href="#source-s2">S2</a>。每一环都有对应的必报条目（50a–56c、62–71），见 <a href="direction-radiomics-3-9.html#section-3-9-1">§3.9.1</a>。</p>
+<p>三条<strong>必须固定</strong>的参数轴（不固定则特征不可复现，这是 03 全部子方向的共同前提）：</p>
+<ol>
+<li><strong>插值</strong>：目标间距 + 算法（+ 网格对齐方式：fit-to-grid / align origins <code>SBKJ</code> / align centers <code>3WE3</code>）。IBSI 明说"目前没有明确证据表明上采样还是下采样更好"，且算法选择<strong>无共识</strong>；三线性是保守选择，最近邻会产生块状伪影并偏置局部纹理，三线性/三次样条在陡峭强度过渡处可能超范围 <a href="#source-s2">S2</a> <code>#interpolation-algorithms</code>。</li>
+<li><strong>重分割</strong>：范围法或 σ 法，边界值必须写 <a href="#source-s4">S4</a> 条目 55、56c。重分割改变的不只是像素集合，还改变 FBS 的起点。</li>
+<li><strong>离散化</strong>：FBN（固定 bin 数）vs FBS（固定 bin 宽度），公式见 <a href="#source-s2">S2</a> <code>#fixed-bin-number</code> / <code>#fixed-bin-size</code>。IBSI 推荐表：校准单位 + 有重分割范围 → FBN ✔ FBS ✔；无重分割范围 → FBS ✕；任意单位 → 只有 FBN ✔ <a href="#source-s2">S2</a> Table 1。PET 上的实证：同一个"纹理"在不同 SUV 离散化下差异足以改变预后结论 <a href="#source-s14">S14</a>。</li>
+</ol>
+<p>⚠️ <strong>实现差异（最容易踩）</strong>：PyRadiomics 的 FBS 与 IBSI 的 FBS <strong>不是同一个算法</strong>——PyRadiomics 用 floor 除法（IBSI 用 ceil 语义的等价形式），并且<strong>bin 边界从 0 起等距</strong>（IBSI 从 ROI 最小强度起算）<a href="#source-s8">S8</a> <code>imageoperations.py:96-104</code> 的 note 原文承认这两点差异。含义：同一个 <code>binWidth=25</code> 在两套实现下特征值不同，跨工具合并特征前必须先在对齐的数字体模上核对。</p>
+<h3 id="section-3-0-4">3.0.4 "IBSI 合规"的判定标准（不要自封）</h3>
+<p>IBSI 手册对"软件合规"的定义：<strong>当且仅当</strong>能复现数字体模（digital phantom）的全部特征基准值，并且在 CT 体模的<strong>至少一种</strong>处理配置下复现基准值；审稿人可以要求提供该软件的 compliance spreadsheet <a href="#source-s4">S4</a> 脚注 11。
+含义：写"使用 PyRadiomics，因此符合 IBSI"是错的；正确写法是"软件 X v Y，IBSI 数字体模复现结果见附件"（条目 59）。</p>
+<hr/></section><section id="lesson-sources" class="deep-lesson"><h2>章节引用来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1148/radiol.2020191145" target="_blank" rel="noopener">Zwanenburg 等，The Image Biomarker Standardization Initiative: Standardized Quantitative Radiomics for High-Throughput Image-based Phenotyping，Radiology 2020;295:328-338</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s2">[S2] <a href="https://ibsi.readthedocs.io/en/latest/02_Image_processing.html" target="_blank" rel="noopener">IBSI 在线参考手册 第 02 章 Image processing（插值 / 重分割 / 离散化）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对">已核</span></li>
+<li id="source-s3">[S3] <a href="https://ibsi.readthedocs.io/en/latest/03_Image_features.html" target="_blank" rel="noopener">IBSI 手册 第 03 章 Image features（11 族 × 特征数、参考值、grid distances）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对">已核</span></li>
+<li id="source-s4">[S4] <a href="https://ibsi.readthedocs.io/en/latest/04_Radiomics_reporting_guidelines_and_nomenclature.html" target="_blank" rel="noopener">IBSI 手册 第 04 章 Radiomics reporting guidelines and nomenclature（76 条报告条目 + 命名语法 + 族缩写与永久 ID）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对（含脚注 11 的合规定义）">已核</span></li>
+<li id="source-s8">[S8] <a href="https://github.com/AIM-Harvard/pyradiomics/blob/master/radiomics/imageoperations.py" target="_blank" rel="noopener">PyRadiomics 源码 `radiomics/imageoperations.py`（离散化、插值、LoG、小波、图像类型）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 源码逐行核对">已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick 等，Textural Features for Image Classification，IEEE Trans SMC 1973;SMC-3:610-621</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s11">[S11] <a href="https://doi.org/10.1016/S0146-664X%2875%2980008-6" target="_blank" rel="noopener">Galloway，Texture analysis using gray level run lengths，CGIP 1975;4:172-179</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验（初稿猜测的 `…(75)90008-8` 实为&quot;Author index&quot;，已替换）">已核</span></li>
+<li id="source-s12">[S12] <a href="https://doi.org/10.1109/21.44046" target="_blank" rel="noopener">Amadasun &amp; King，Textural features corresponding to textural properties，IEEE Trans SMC 1989;19:1264-1274</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验（初稿猜测的 `10.1016/0031-3203(89)90066-6` 实为 c-means 论文，已替换）">已核</span></li>
+<li id="source-s13">[S13] <a href="https://doi.org/10.1016/0734-189X%2883%2990032-4" target="_blank" rel="noopener">Sun &amp; Wee，Neighboring gray level dependence matrix for texture classification，CVGIP 1983;23:341-352</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s14">[S14] <a href="https://doi.org/10.1038/srep11075" target="_blank" rel="noopener">Leijenaar 等，The effect of SUV discretization in quantitative FDG-PET Radiomics，Sci Rep 2015;5:11075</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1016/j.jcm.2016.02.012" target="_blank" rel="noopener">Koo &amp; Li，A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research，J Chiropr Med 2016;15:155-163</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验（非开放获取，分级阈值 ⚠️ 待核）">已核</span></li>
+<li id="source-s18">[S18] <a href="https://doi.org/10.1037/1082-989X.1.1.30" target="_blank" rel="noopener">McGraw &amp; Wong，Forming inferences about some intraclass correlation coefficients，Psychol Methods 1996;1:30-46</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s19">[S19] <a href="https://doi.org/10.2307/2532051" target="_blank" rel="noopener">Lin，A Concordance Correlation Coefficient to Evaluate Reproducibility，Biometrics 1989;45:255-268</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s30">[S30] <a href="https://doi.org/10.1186/1471-2105-7-91" target="_blank" rel="noopener">Varma &amp; Simon，Bias in error estimation when using cross-validation for model selection，BMC Bioinformatics 2006;7:91</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1186/s13244-023-01415-8" target="_blank" rel="noopener">Kocak 等，CheckList for EvaluAtion of Radiomics research (CLEAR)，Insights Imaging 2023;14</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 58 条条目编号经 Europe PMC 全文 XML 逐条核对">已核</span></li>
+<li id="source-s51">[S51] <a href="https://doi.org/10.1038/ncomms5006" target="_blank" rel="noopener">Aerts 等，Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach，Nat Commun 2014;5:4006</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li></ol></section><nav class="lesson-pagination"><a href="direction-radiomics-topics.html">九课目录</a></nav></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

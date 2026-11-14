@@ -22,6 +22,19 @@ class StudyTests(unittest.TestCase):
         self.assertTrue(duplicate);self.assertEqual(note['id'],again['id'])
         self.assertEqual(Store(self.path).get(note['id'])['context'],'上下文')
         self.assertNotEqual(self.note('deep')['id'],note['id'])
+
+    def test_direction_lesson_selection_is_saved_with_section(self):
+        for page in ('direction-segmentation.html', 'direction-segmentation-topics.html',
+                     'direction-segmentation-1-1.html'):
+            note, duplicate = self.store.create({
+                'kind': 'confused', 'text': '边界误差', 'page': page,
+                'section': 'lesson-content', 'context': 'HD95 的评价口径',
+            })
+            self.assertFalse(duplicate)
+            self.assertEqual(Store(self.path).get(note['id'])['section'], 'lesson-content')
+        with self.assertRaises(ValueError):
+            self.store.create({'kind': 'confused', 'text': '非法路径',
+                               'page': 'direction-../secret.html'})
     def test_publication_is_transactional_and_idempotent(self):
         note=self.note();bad=self.publication();bad['sources']=[]
         with self.assertRaises(ValueError): self.store.update(note['id'],bad,True)

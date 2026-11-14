@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5.7 跨人群（亚组与公平性） · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.7</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.7 课 / 9</span><h1>跨人群（亚组与公平性）</h1><p class="lesson-scope">范围提示：儿童 vs 成人、罕见病、亚组公平性审计</p><div class="lesson-summary"><p><strong>一句话定位</strong>：设备协议不变只换人，性能是否系统性偏向某群体。</p>
+<p><strong>必报指标</strong>：各亚组 n 与指标 + CI、亚组间差值、患病率。</p>
+<p><strong>典型实现</strong>：Bayes 重算 PPV [S52]、分亚组复核 [S47]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-7-0">5.7.0 写死项</a><a href="#section-5-7-1">5.7.1 人群构成漂移：患病率与谱偏倚（最常被漏掉的&quot;域&quot;）</a><a href="#section-5-7-2">5.7.2 亚组性能差距：欠诊断与服务不足人群</a><a href="#section-5-7-3">5.7.3 受保护属性可推断性与&quot;去偏即删信息&quot;的风险</a><a href="#section-5-7-4">5.7.4 公平性约束的不可兼容性（写进讨论，不写进方法）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-5-7">从问题到复现</h2><p><strong>这个子方向回答</strong>：设备没换、协议没换，只换了人（年龄/性别/患病率/就诊层级），性能会不会系统性偏向某一群体。</p>
+<h3 id="section-5-7-0">5.7.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>强制起点（P1）</strong></td>
+<td>总体与每个预先指定的亚组都要先报"源域阈值冻结、不重标定"的基线，再报重标定/去偏后的结果；两个顺序不得颠倒</td>
+</tr>
+<tr>
+<td>域偏移来源</td>
+<td>人群：人口学构成、患病率、合并症谱、疾病严重度分布</td>
+</tr>
+<tr>
+<td>数据条件</td>
+<td>不限；关键是<strong>亚组标签必须可得</strong>（性别/年龄必得，种族/保险/收入常缺 → 写明缺失）</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>每个亚组的 n、事件数、主指标 + CI（P4/P7）、<strong>亚组间的指标差</strong>（不是只报各组值）、患病率差异</td>
+</tr>
+<tr>
+<td>强制对照</td>
+<td>① 总体指标；② 每个亚组指标；③ 患病率重标定后的 PPV 表（<a href="direction-domain-generalization-foundation.html#section-0-2">§0.2</a> 算例）；④ 至少一个"去偏"操作的前后对照（若声称做了公平性改进）</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>亚组 n&lt;30 却下"该群体性能差"的结论；事后挑选表现最差的亚组作为主要发现（P7）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-7-1">5.7.1 人群构成漂移：患病率与谱偏倚（最常被漏掉的"域"）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：患病率与疾病严重度分布不同（筛查人群 vs 转诊人群）。</li>
+<li><strong>数据条件</strong>：D0/D1/D2 皆可；不需要新数据也能算（用 Bayes 重算）。</li>
+<li><strong>代表方法</strong>：用源域 sens/spec 反算目标人群 PPV/NPV（<a href="direction-domain-generalization-foundation.html#section-0-2">§0.2</a> 算例）；按严重度分层重估敏感度以暴露谱偏倚。</li>
+<li><strong>必报</strong>：目标人群患病率来源、四档患病率下的 PPV/NPV 表、按严重度分层的敏感度。</li>
+<li><strong>坑</strong>：
+  1. 把病例-对照设计（患病率≈50%）下的 PPV 当真实世界 PPV，虚高一个量级（<a href="direction-domain-generalization-foundation.html#section-0-2">§0.2</a>）。
+  2. 只报 AUC：AUC 对患病率不敏感，掩盖了工作点上的真实崩塌。
+  3. 患病率变化被误诊为"模型退化了"。</li>
+<li><strong>来源</strong>：<a href="#source-s52">S52</a><a href="#source-s53">S53</a></li>
+<li><strong>状态</strong>：机制 ✅（Bayes 重算属数学恒等式，已复算）；具体人群数值 ⚠️。</li>
+</ul>
+<h3 id="section-5-7-2">5.7.2 亚组性能差距：欠诊断与服务不足人群</h3>
+<ul>
+<li><strong>域偏移来源</strong>：训练数据中某群体样本少 + 标注实践对该群体更粗糙。</li>
+<li><strong>数据条件</strong>：D0–D3 皆可，只要有亚组标签。</li>
+<li><strong>代表方法</strong>：分亚组重算指标并给差距及 CI <a href="#source-s47">S47</a>；把"服务不足人群"定义为分析单位而非事后切片 <a href="#source-s49">S49</a>。</li>
+<li><strong>必报</strong>：亚组间指标差（含 CI）、差距的<strong>方向一致性</strong>（多个阈值/多个工作点下是否同向）、亚组的标注质量代理（如报告长度、标注者数）。</li>
+<li><strong>坑</strong>：
+  1. 只在单一工作点比亚组 → 差距可能随阈值反向变化，必须报 sens/spec 两个方向 <a href="#source-s47">S47</a>（⚠️）。
+  2. 亚组差距被"总体指标好"掩盖；总体 AUC 0.90 与某亚组 0.75 可以同时存在。
+  3. 用不平衡数据训练后做后处理阈值调整"消除差距"，但代价是总体敏感度下降，必须报取舍。</li>
+<li><strong>来源</strong>：<a href="#source-s47">S47</a><a href="#source-s49">S49</a></li>
+<li><strong>状态</strong>：现象 ✅；本项目数据上的量级 ⚠️。</li>
+</ul>
+<h3 id="section-5-7-3">5.7.3 受保护属性可推断性与"去偏即删信息"的风险</h3>
+<ul>
+<li><strong>域偏移来源</strong>：影像本身编码了人群信息（骨骼形态、体型、设备使用习惯），模型可能隐式利用它。</li>
+<li><strong>代表方法</strong>：检验影像是否可被训练来预测受保护属性（如种族），以此评估"标签不可得 ≠ 属性不可推断" <a href="#source-s48">S48</a>；在算法层面识别种族偏倚的来源（以健康成本为代理变量的经典案例）<a href="#source-s50">S50</a>。</li>
+<li><strong>必报</strong>：受保护属性的可预测性（AUC）、模型内部表征对该属性的可解码性、移除该信息后主任务指标的损失。</li>
+<li><strong>坑</strong>：
+  1. 以"我们没有收集种族字段"论证无偏 —— 属性可由影像推断，字段缺失不构成免责 <a href="#source-s48">S48</a>（⚠️）。
+  2. 直接用代理变量（如保险类型、就诊次数）替代社会经济地位，会把代理本身的偏差带入 <a href="#source-s50">S50</a>（⚠️）。
+  3. 为"去偏"而删除与受保护属性相关的特征，可能同时删掉与疾病相关的真实信号。</li>
+<li><strong>来源</strong>：<a href="#source-s48">S48</a><a href="#source-s50">S50</a></li>
+<li><strong>状态</strong>：现象 ✅；本项目量级 ⚠️。</li>
+</ul>
+<h3 id="section-5-7-4">5.7.4 公平性约束的不可兼容性（写进讨论，不写进方法）</h3>
+<ul>
+<li><strong>问题</strong>：常见的公平性定义（人口学平价、机会均等、校准）在基础比率不同时<strong>不能同时满足</strong>；选哪个定义是一个价值判断，不是技术选择 <a href="#source-s51">S51</a>。</li>
+<li><strong>做法</strong>：在方法里写死<strong>一个</strong>公平性指标作为主要报告口径，其余作为敏感性分析；在讨论里说明为什么选这个（如"我们优先保证同敏感度下的特异度差距最小，因为漏诊代价高"）。</li>
+<li><strong>必报</strong>：所选公平性指标的定义式、其与其他指标的冲突实测（在不同阈值下的取舍曲线）。</li>
+<li><strong>坑</strong>：
+  1. 同时宣称"满足三个公平性指标"——在基础比率不同时不可行 <a href="#source-s51">S51</a>（⚠️）。
+  2. 用未写死的公平性指标做模型选择 → 事后挑选（P7）。</li>
+<li><strong>来源</strong>：<a href="#source-s51">S51</a></li>
+<li><strong>状态</strong>：理论结论 ✅（不可能性定理）；⚠️ 具体数学表述未逐字核对原文。</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.7.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.7.4 公平性约束的不可兼容性（写进讨论，不写进方法）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s47">[S47] <a href="https://doi.org/10.1038/s41591-021-01595-0" target="_blank" rel="noopener">Seyyed-Kalantari 等，Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations，Nat Med 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s48">[S48] <a href="https://doi.org/10.1016/S2589-7500%2822%2900063-2" target="_blank" rel="noopener">Gichoya 等，AI recognition of patient race in medical imaging: a modelling study，Lancet Digit Health 2022</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1142/9789811232701_0022" target="_blank" rel="noopener">Seyyed-Kalantari 等，CheXclusion: Fairness gaps in deep chest X-ray classifiers，PSB 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s50">[S50] <a href="https://doi.org/10.1126/science.aax2342" target="_blank" rel="noopener">Obermeyer 等，Dissecting racial bias in an algorithm used to manage the health of populations，Science 2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s51">[S51] <a href="https://doi.org/10.1145/3433949" target="_blank" rel="noopener">Friedler 等，The (Im)possibility of fairness，Commun ACM 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s53">[S53] <a href="https://doi.org/10.1056/NEJMc2104626" target="_blank" rel="noopener">Finlayson 等，The Clinician and Dataset Shift in Artificial Intelligence，NEJM 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-6.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-8.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

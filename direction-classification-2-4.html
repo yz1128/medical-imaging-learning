@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.4 弱监督分类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.4</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.4 课 / 9</span><h1>弱监督分类</h1><p class="lesson-scope">范围提示：图像级标签 + MIL、注意力池化</p><div class="lesson-summary"><p><strong>一句话定位</strong>：只有粗标签（整张切片、整份报告）时怎么训。</p>
+<p><strong>必报指标</strong>：slide 级 AUC + 患者级 AUC、实例数分布。</p>
+<p><strong>典型实现</strong>：ABMIL / TransMIL 注意力池化 [S11][S13]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-4-0">2.4.0 写死项</a><a href="#section-2-4-1">2.4.1 WSI 级标签 → 切片级分类（MIL 家族）</a><a href="#section-2-4-2">2.4.2 报告文本 → 标签（NLML）的噪声结构</a><a href="#section-2-4-3">2.4.3 部分标签：只有阳性名单（PU learning 情形）</a><a href="#section-2-4-4">2.4.4 程序化弱监督（labeling function 聚合）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-4">从问题到复现</h2><p><strong>这个子方向回答</strong>：只有"粗标签"（整张切片、整份报告、只有阳性名单）时，怎么训出能用的分类器，以及这种标签带来的噪声结构是什么。</p>
+<h3 id="section-2-4-0">2.4.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>包级标签（bag-level）→ 实例级推断；切片级/报告级</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>筛查与分诊（多数），少数用于分型</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>切片诊断报告、病理号级诊断、报告文本抽取、只有阳性名单</td>
+</tr>
+<tr>
+<td>噪声结构</td>
+<td>① 包级标签正确但实例标签未知（MIL 情形）；② 文本抽取假阴/假阳；③ 只标了阳性、阴性未知（PU 情形）</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>slide 级 AUC/AUPRC <strong>+ 患者级 AUC</strong>；有定位需求时加弱定位指标（<a href="direction-classification-2-8.html#section-2-8-1">§2.8.1</a>）</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>包内实例数分布、标签来源与抽取规则、假阴抽检估计（若做过）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-4-1">2.4.1 WSI 级标签 → 切片级分类（MIL 家族）</h3>
+<ul>
+<li><strong>方法</strong>：MIL 池化算子家族——max/mean 池化（经典 MIL 综述 <a href="#source-s15">S15</a>）；注意力池化 ABMIL（把包内实例加权求和，权重可作弱定位）<a href="#source-s11">S11</a>；DSMIL（双流：实例流 + 包流，缓解 max 的不稳定）<a href="#source-s12">S12</a>；TransMIL（用 Transformer 建模实例间相关性）<a href="#source-s13">S13</a>；HIPT（层级 ViT，先 patch 再 region 再 slide，自监督预训练）<a href="#source-s14">S14</a>；CLAM（注意力 MIL + 实例级聚类约束，并用切片级标签做数据高效训练）<a href="#source-s10">S10</a> ⚠️（机制转述按摘要）。</li>
+<li><strong>必报</strong>：slide 级 AUC + 患者级 AUC（约定 D1）、AUPRC 与患病率、每张切片的实例（patch）数分布、patch 尺寸与倍率、训练/推理的采样策略（全量 vs 随机采样 k 个 patch）。</li>
+<li><strong>坑</strong>：
+  1. <strong>patch 采样策略比模型更重要</strong>：随机采样 k 个 patch 时，k 变化会直接改变 AUC，不报 k 就无法复现 ⚠️。
+  2. 注意力权重当定位证据 → 见 <a href="direction-classification-2-8.html#section-2-8-1">§2.8.1</a>，注意力不是解释 <a href="#source-s30">S30</a><a href="#source-s54">S54</a>。
+  3. 切片级标签来自"该切片是否有转移"，但一个阳性切片里阳性区域可能只占 0.1%，max 池化下模型只需学会"找到那一块"，泛化到早期微小病灶会崩。
+  4. 全切片级划分（患者级）没做 → 同一患者的相邻切片进测试集，AUC 虚高（约定 D2）<a href="#source-s53">S53</a>。</li>
+<li><strong>最小可复现实验</strong>：Camelyon16 <a href="#source-s8">S8</a>（乳腺癌淋巴结转移，slide 级标签）；基线 = 在 ImageNet 预训练 ResNet-50 上提特征 + ABMIL 池化 <a href="#source-s11">S11</a>；主指标 = slide 级 AUC + 患者级 AUC + FROC（病灶级）；对照 = max 池化 vs ABMIL vs TransMIL。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a><a href="#source-s10">S10</a><a href="#source-s11">S11</a><a href="#source-s12">S12</a><a href="#source-s13">S13</a><a href="#source-s14">S14</a><a href="#source-s15">S15</a></li>
+</ul>
+<h3 id="section-2-4-2">2.4.2 报告文本 → 标签（NLML）的噪声结构</h3>
+<ul>
+<li><strong>方法</strong>：规则式标签器（否定检测、不确定表达、解剖位置）<a href="#source-s1">S1</a> ⚠️、BERT 式有监督标签器（用专家标注的报告训练）<a href="#source-s2">S2</a>、或两者结合（自动标签器 + 专家标注精调）<a href="#source-s2">S2</a>。</li>
+<li><strong>必报</strong>：标签器的每标签 P/R（对专家标注的留出集）、不确定表达的处理规则、假阴抽样估计（抽 N 份报告人工核）。</li>
+<li><strong>坑</strong>：
+  1. 标签器把"无气胸"抽成正例（否定漏检）→ 标签反向，模型学到反向模式，AUROC 可能仍 &gt;0.5 但临床完全不可用。
+  2. 报告质量差异（不同医院模板）导致标签质量随中心变化，等价于标签侧域偏移。
+  3. 用同一标签器同时造训练与测试标签 → 测的是"与标签器一致"而不是"与真实病理一致"，这是<strong>标签泄漏</strong>的一种 <a href="#source-s53">S53</a>。</li>
+<li><strong>最小可复现实验</strong>：MIMIC-CXR <a href="#source-s4">S4</a> 报告 + CheXbert <a href="#source-s2">S2</a> 标签器；抽 200 份报告人工核，估每标签假阴/假阳；再用 CheXpert <a href="#source-s1">S1</a> 专家标注测试集评估（跨数据集评估可暴露标签器偏差）。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s2">S2</a><a href="#source-s4">S4</a><a href="#source-s53">S53</a></li>
+</ul>
+<h3 id="section-2-4-3">2.4.3 部分标签：只有阳性名单（PU learning 情形）</h3>
+<ul>
+<li><strong>方法</strong>：只有阳性被确认、其余"未标注"（不等于阴性）。三条路：① 把未标注当负例（须明确标注为错误基线）；② 从阳性中留一部分做"伪负"（naive Bayes / 两步法）⚠️；③ 用 EM/期望校正估计先验。MIL 视角下这就是"包级正、实例级未知"的退化情形 <a href="#source-s15">S15</a>。</li>
+<li><strong>必报</strong>：未标注比例、先验估计方式、选择偏倚说明（有阳性名单的人群往往已经过初筛）、以及在"真阴性确认子集"上的特异度。</li>
+<li><strong>坑</strong>：
+  1. 未标注当负例 → 模型学成"区分'被检查过的人'与'没被检查过的人'"（选择偏倚被当成信号）。
+  2. 只有阳性名单时无法估特异度，报"准确率"没有意义。
+  3. 阳性名单的定义随时间变化（登记系统扩容），等于标签规则漂移。</li>
+<li><strong>最小可复现实验</strong>：从 Camelyon16 <a href="#source-s8">S8</a> 构造 PU 场景：只保留阳性切片 + 一部分未标注（原阴性隐藏），评估模型在隐藏阴性上的特异度；主指标 = 在 Sens=0.90 下的特异度。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a><a href="#source-s15">S15</a><a href="#source-s41">S41</a></li>
+</ul>
+<h3 id="section-2-4-4">2.4.4 程序化弱监督（labeling function 聚合）</h3>
+<ul>
+<li><strong>方法</strong>：写多条 labeling function（规则、模型、知识库），用生成模型估计每条 LF 的准确率与相关性，再聚合成概率标签（Snorkel 式）<a href="#source-s43">S43</a><a href="#source-s42">S42</a> ⚠️（生成模型细节按摘要）。</li>
+<li><strong>必报</strong>：LF 数量与覆盖（每条 LF 覆盖多少样本）、估计出的 LF 准确率、标签覆盖率、与专家标注子集的一致性、聚合标签训练的模型 vs 只用专家标注子集的模型对照。</li>
+<li><strong>坑</strong>：
+  1. LF 之间高度相关（都基于同一规则），生成模型假设的"条件独立"被破坏，准确率估计被高估 <a href="#source-s43">S43</a>。
+  2. 覆盖率不均：某些子群完全没有 LF 覆盖 → 那块区域等于无标签，却被当成低置信负例。
+  3. 把弱标签模型的表现与"金标准监督"直接比，忽略标注成本差异，结论失去意义（应报"达到同等性能所需的专家标注量"）。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 上写 5–8 条规则 LF（关键词+否定+位置），用 Snorkel 聚合，与专家标注子集对比；主指标 = macro-AUROC + 达到同等 AUROC 所需的专家标注比例。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s42">S42</a><a href="#source-s43">S43</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.4.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.4.4 程序化弱监督（labeling function 聚合）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s2">[S2] <a href="https://arxiv.org/abs/2004.09167" target="_blank" rel="noopener">Smit 等，CheXbert: Combining Automatic Labelers and Expert Annotations for Accurate Radiology Report Labeling Using BERT，2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://doi.org/10.1001/jama.2017.14585" target="_blank" rel="noopener">Bejnordi 等，Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer（Camelyon16），JAMA 2017</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1038/s41551-020-00682-w" target="_blank" rel="noopener">Lu 等，Data-efficient and weakly supervised computational pathology on whole-slide images（CLAM），Nat Biomed Eng 2021</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/1802.04712" target="_blank" rel="noopener">Ilse 等，Attention-based Deep Multiple Instance Learning（ABMIL），2018</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s12">[S12] <a href="https://arxiv.org/abs/2011.08939" target="_blank" rel="noopener">Li 等，Dual-stream Multiple Instance Learning Network for Whole Slide Image Classification（DSMIL），2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s13">[S13] <a href="https://arxiv.org/abs/2106.00908" target="_blank" rel="noopener">Shao 等，TransMIL: Transformer based Correlated Multiple Instance Learning，2021</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s14">[S14] <a href="https://arxiv.org/abs/2206.02647" target="_blank" rel="noopener">Chen 等，Scaling Vision Transformers to Gigapixel Images via Hierarchical Self-Supervised Learning（HIPT），2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等，Multiple instance learning: A survey of problem characteristics and applications，Pattern Recognition 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s30">[S30] <a href="https://arxiv.org/abs/1810.03292" target="_blank" rel="noopener">Adebayo 等，Sanity Checks for Saliency Maps，2018</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s41">[S41] <a href="https://papers.nips.cc/paper_files/paper/2013/hash/3871bd64012152bfb53fdf04b401193f-Abstract.html" target="_blank" rel="noopener">Natarajan 等，Learning with Noisy Labels，NeurIPS 2013</a> <span class="source-status" aria-label="来源状态：已核" title="页面标题实测为 &quot;Learning with Noisy Labels&quot; ✅（无 DOI）">已核</span></li>
+<li id="source-s42">[S42] <a href="https://arxiv.org/abs/2202.05433" target="_blank" rel="noopener">Zhang 等，A Survey on Programmatic Weak Supervision，2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.14778/3157794.3157797" target="_blank" rel="noopener">Ratner 等，Snorkel: Rapid Training Data Creation with Weak Supervision，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（DOI 由 arXiv 元数据给出）">已核</span></li>
+<li id="source-s53">[S53] <a href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener">Kapoor &amp; Narayanan，Leakage and the Reproducibility Crisis in ML-based Science，2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s54">[S54] <a href="https://doi.org/10.1016/j.media.2025.103631" target="_blank" rel="noopener">AttriMIL: Revisiting attention-based multiple instance learning（含&quot;注意力是否可作解释&quot;的复评），Med Image Anal 2025</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅（仅题录级；结论转述 ⚠️）">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-3.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-5.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.3 分型与分级 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.3</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.3 课 / 9</span><h1>分型与分级</h1><p class="lesson-scope">范围提示：分子分型（IDH、1p/19q）、组织学分级；类间差异只有纹理级别</p><div class="lesson-summary"><p><strong>一句话定位</strong>：不是有没有，而是哪一型、第几级，错一级算不算错。</p>
+<p><strong>必报指标</strong>：QWK、±1 级内比例、相邻级混淆计数。</p>
+<p><strong>典型实现</strong>：CORAL 序数回归 vs 名义 softmax [S44]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-3-0">2.3.0 写死项</a><a href="#section-2-3-1">2.3.1 有序分级：ordinal 回归 vs 名义 softmax</a><a href="#section-2-3-2">2.3.2 一致性：金标准本身的天花板</a><a href="#section-2-3-3">2.3.3 分型：加&quot;不确定/无法判读&quot;类</a><a href="#section-2-3-4">2.3.4 分级标签噪声：观察者差异 vs 真噪声</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-3">从问题到复现</h2><p><strong>这个子方向回答</strong>：不是"有没有"，而是"是哪一型 / 第几级"，并且错一级到底算不算错。</p>
+<h3 id="section-2-3-0">2.3.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>名义多分类（分型）或<strong>有序</strong>多分类（分级）；单标签</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>分型 → 选治疗路径；分级 → 决定手术范围/随访强度</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>病理/影像专家判读，<strong>本身带观察者间差异</strong>；金标准多为多专家裁决或随访确认</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>有序：二次加权 kappa + "±1 级内"比例；名义：混淆矩阵 + macro-F1</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>每级样本数、读者间一致性、相邻级混淆矩阵、拒识率（若有）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-3-1">2.3.1 有序分级：ordinal 回归 vs 名义 softmax</h3>
+<ul>
+<li><strong>方法</strong>：三条路——① 名义 softmax + 交叉熵（忽略顺序）；② 累积链接/序数回归（如 CORAL、有序 logit，把 K 类拆成 K−1 个二分类阈值）<a href="#source-s44">S44</a>；③ 回归 + 阈值化（把等级当连续值）。序数回归的综述与实验比较见 <a href="#source-s44">S44</a> ✅（题录级）。</li>
+<li><strong>必报</strong>：二次加权 kappa（QWK）<a href="#source-s46">S46</a>、准确率、"±1 级内"准确率、每相邻级对的混淆计数、MAE（把等级当序数时的距离度量）；有序模型还要报累积概率的校准。</li>
+<li><strong>坑</strong>：
+  1. 只报准确率：5 级分级里"错一级"和"错四级"被同等惩罚，与临床完全不符。
+  2. 用名义 softmax 却拿 QWK 当主指标——模型没利用顺序，QWK 会显著吃亏，结论会被误读成"深度模型不如人"。
+  3. 序数模型输出的是累积概率，直接当"类别概率"用会得到自相矛盾的值（P(≥2) &gt; P(≥1)）。</li>
+<li><strong>最小可复现实验</strong>：ISUP 分级（前列腺癌，5 级体系，分级定义见 <a href="#source-s45">S45</a> ✅）在公开病理数据上做 3 分类（GG1 / GG2-3 / GG4-5 合并以控制样本量）；基线 = ResNet-50 + 名义 CE；对照 = CORAL 序数头；主指标 = QWK + "±1 级内"比例。</li>
+<li><strong>来源</strong>：<a href="#source-s44">S44</a><a href="#source-s45">S45</a><a href="#source-s46">S46</a></li>
+</ul>
+<h3 id="section-2-3-2">2.3.2 一致性：金标准本身的天花板</h3>
+<ul>
+<li><strong>方法</strong>：先测<strong>读者间</strong>一致性（QWK 或 Gwet AC1 <a href="#source-s46">S46</a>），把它作为模型性能的经验上限参考；模型与"单个专家"比还是与"裁决金标准"比，必须说明。</li>
+<li><strong>必报</strong>：两两读者 kappa 矩阵 + 平均、专家 vs 金标准的一致性、模型的 QWK 与"模型 vs 单专家"的 QWK（三个数并列）。</li>
+<li><strong>坑</strong>：
+  1. 模型 QWK 超过读者间 kappa 时，往往不是模型强，而是<strong>测试集标签由裁决产生</strong>、且模型学到了裁决偏好（或干脆过拟合了裁决者的习惯）。
+  2. 一致性用未加权 kappa 报有序变量，会严重低估一致性 <a href="#source-s46">S46</a>。
+  3. 只报"与金标准一致"，不报读者间一致性 → 读者会以为 0.85 已经很好了，其实人-人只有 0.6。</li>
+<li><strong>最小可复现实验</strong>：任一带多专家标注的分级数据集（若拿不到，用公开数据 + 2 名住院医重标 100 例）；主指标 = 读者间 QWK vs 模型-金标准 QWK 的并列表。</li>
+<li><strong>来源</strong>：<a href="#source-s45">S45</a><a href="#source-s46">S46</a></li>
+</ul>
+<h3 id="section-2-3-3">2.3.3 分型：加"不确定/无法判读"类</h3>
+<ul>
+<li><strong>方法</strong>：把"无法判读/需免疫组化"做成显式类别或拒识选项，而不是强行塞进某一型；拒识可用阈值+选择性预测实现（<a href="direction-classification-2-7.html#section-2-7-4">§2.7.4</a>）。</li>
+<li><strong>必报</strong>：拒识率、拒识子集的真实类别分布、非拒识子集上的准确率与 macro-F1、混淆矩阵（含拒绝类）。</li>
+<li><strong>坑</strong>：
+  1. 把"无法判读"从数据里删掉，训练集分布与真实分布不一致，部署时这些样本会被强行分到某一型（通常是最常见的型）。
+  2. 分型之间生物学上连续（同一谱系不同分化），硬边界本身是人为的，需要说明边界依据。
+  3. macro-F1 被极小类主导，与临床关心的"主要型别准确率"不是一回事，两个都报。</li>
+<li><strong>最小可复现实验</strong>：皮肤/乳腺等带公开分型标签的数据（如 HAM10000 类）⚠️（本文未核该数据集的题录，标待核）；基线 = 迁移学习 ResNet；主指标 = macro-F1 + 拒识率@固定 coverage。</li>
+<li><strong>来源</strong>：<a href="#source-s28">S28</a><a href="#source-s21">S21</a></li>
+</ul>
+<h3 id="section-2-3-4">2.3.4 分级标签噪声：观察者差异 vs 真噪声</h3>
+<ul>
+<li><strong>方法</strong>：区分两类噪声——<strong>随机性观察者差异</strong>（可用多读者投票/软标签缓解）与<strong>系统性偏倚</strong>（某中心整体偏高级别）。前者用软标签/噪声鲁棒损失 <a href="#source-s40">S40</a><a href="#source-s41">S41</a>，后者用中心分层或协调化。</li>
+<li><strong>必报</strong>：噪声结构描述（每级混淆的读者对矩阵）、软标签构造方式、噪声鲁棒方法 vs 普通 CE 的对照、按中心分层的性能。</li>
+<li><strong>坑</strong>：
+  1. 把系统性偏倚当随机噪声处理，模型学到的是"哪个中心"而不是"哪一级"（与 <a href="direction-classification-2-8.html#section-2-8-3">§2.8.3</a> 捷径同源）。
+  2. 用多数投票造金标准后，噪声并没有消失，只是被平均了，且投票规则（3 取 2 还是 5 取 3）影响结果。
+  3. 噪声标签上的"高准确率"可能只是复现了标注者的偏倚。</li>
+<li><strong>最小可复现实验</strong>：ISUP 分级任务上，用 3 名读者独立重标 300 例构造软标签；对照 = 硬标签 CE vs 软标签 KL；主指标 = QWK（对独立第 4 名读者的"干净"子集）。</li>
+<li><strong>来源</strong>：<a href="#source-s40">S40</a><a href="#source-s41">S41</a><a href="#source-s45">S45</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.3.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.3.4 分级标签噪声：观察者差异 vs 真噪声”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s40">[S40] <a href="https://arxiv.org/abs/2007.08199" target="_blank" rel="noopener">Song 等，Learning from Noisy Labels with Deep Neural Networks: A Survey，2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s41">[S41] <a href="https://papers.nips.cc/paper_files/paper/2013/hash/3871bd64012152bfb53fdf04b401193f-Abstract.html" target="_blank" rel="noopener">Natarajan 等，Learning with Noisy Labels，NeurIPS 2013</a> <span class="source-status" aria-label="来源状态：已核" title="页面标题实测为 &quot;Learning with Noisy Labels&quot; ✅（无 DOI）">已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.1109/TKDE.2015.2457911" target="_blank" rel="noopener">Gutierrez 等，Ordinal Regression Methods: Survey and Experimental Study，IEEE TKDE 2016</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1097/PAS.0000000000001678" target="_blank" rel="noopener">van der Kwast 等，The 2019 International Society of Urological Pathology (ISUP) Consensus Conference on Grading of Prostatic Carcinoma，Am J Surg Pathol 2021</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s46">[S46] <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Cohen，Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit，Psychol Bull 1968</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-2.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-4.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

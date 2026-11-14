@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.9 基础模型微调分类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.9</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.9 课 / 9</span><h1>基础模型微调分类</h1><p class="lesson-scope">范围提示：RadImageNet、BiomedCLIP 迁移，含全量微调 vs 线性探针对比</p><div class="lesson-summary"><p><strong>一句话定位</strong>：有了大预训练编码器，探针还是全量微调。</p>
+<p><strong>必报指标</strong>：同任务主指标、全监督上限、可训参数量。</p>
+<p><strong>典型实现</strong>：线性探针 / 全量微调 / LoRA [S38][S39]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-9-0">2.9.0 写死项</a><a href="#section-2-9-1">2.9.1 线性探针 vs 全量微调 vs 参数高效微调（PEFT）</a><a href="#section-2-9-2">2.9.2 预训练域匹配：选哪个编码器</a><a href="#section-2-9-3">2.9.3 微调后的校准退化与遗忘</a><a href="#section-2-9-4">2.9.4 基础模型时代的评估协议（防污染）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-9">从问题到复现</h2><p><strong>这个子方向回答</strong>：有了大规模预训练编码器，到底该线性探针、全量微调还是参数高效微调，以及怎么公平地比。</p>
+<h3 id="section-2-9-0">2.9.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>迁移学习下的分类；探针/微调二选一必须写明</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>同下游任务（筛查/分型/分级）</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>同下游；但<strong>预训练数据与评测数据的重叠</strong>必须声明</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>下游主指标（不是预训练指标），并附同任务全监督上限</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>编码器版本与权重哈希、预处理（分辨率/窗宽）、探针/微调的超参预算、GPU 小时</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-9-1">2.9.1 线性探针 vs 全量微调 vs 参数高效微调（PEFT）</h3>
+<ul>
+<li><strong>方法</strong>：① 冻结编码器 + 线性分类头（linear probe，成本最低、可比性最好）<a href="#source-s38">S38</a>；② 全量微调（性能上界，但小数据集易过拟合、易灾难性遗忘）；③ PEFT：LoRA（低秩旁路，只训少量参数）<a href="#source-s39">S39</a>、adapter、部分层解冻 ⚠️。</li>
+<li><strong>必报</strong>：三种设置在同一划分、同一预处理下的主指标；可训练参数量；训练成本（GPU 小时）；小样本区间（如 1%/10%/100% 标签）的性能曲线——<strong>单一标签比例下的比较没有信息量</strong>。</li>
+<li><strong>坑</strong>：
+  1. 微调用了不同学习率预算/不同 epoch 数，与探针比 → 不公平比较（探针也要调正则强度）<a href="#source-s38">S38</a>。
+  2. 全量微调在小数据上"更好"常常是过拟合了测试集（反复调超参），需要嵌套 CV（与 <a href="direction-prognosis-4-7.html#section-4-7">04 §4.7</a> 同源）。
+  3. 只报最佳设置，不报方差：3 个种子以下的结果不能下结论。
+  4. 忘了"从头训练"这个基线——若从头训练就能达到同水平，基础模型的价值就没被证明。</li>
+<li><strong>最小可复现实验</strong>：Camelyon16 <a href="#source-s8">S8</a> 或 CheXpert <a href="#source-s1">S1</a>；编码器 = RadImageNet 预训练 ResNet-50 <a href="#source-s38">S38</a>；三种设置 × 标签比例 {1%, 10%, 100%}；主指标 = AUC/AUPRC 曲线 + 训练成本。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s8">S8</a><a href="#source-s38">S38</a><a href="#source-s39">S39</a></li>
+</ul>
+<h3 id="section-2-9-2">2.9.2 预训练域匹配：选哪个编码器</h3>
+<ul>
+<li><strong>方法</strong>：候选族——放射学（RadImageNet <a href="#source-s38">S38</a>）、胸片图文（BiomedCLIP <a href="#source-s34">S34</a>、MedCLIP <a href="#source-s35">S35</a>）、病理图文（PLIP <a href="#source-s36">S36</a>）、病理自监督（UNI <a href="#source-s37">S37</a>）、胸片自监督（在无标注胸片上自监督预训练，见 <a href="#source-s52">S52</a>）⚠️（<a href="#source-s52">S52</a> 的具体对比学习框架未逐字核）。选择依据应是"下游模态与预训练模态的距离"，而不是参数量。</li>
+<li><strong>必报</strong>：编码器出处（论文 + 权重来源）、预训练模态与规模、下游任务的模态、两者距离的定性论证、以及在<strong>同一探针协议</strong>下的横向对照表。</li>
+<li><strong>坑</strong>：
+  1. 拿自然图像 ImageNet 预训练当唯一基线，声称"医学基础模型更好"——缺了"放射学专用但非基础模型"这一档 <a href="#source-s38">S38</a>。
+  2. 图文模型（CLIP 类）的零样本能力强，但线性探针未必强于纯视觉自监督，两者必须分开报 <a href="#source-s34">S34</a><a href="#source-s35">S35</a><a href="#source-s37">S37</a>。
+  3. 预训练数据可能包含下游测试集（胸片公开数据集高度重叠），必须查数据清单并声明 <a href="#source-s53">S53</a>。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 5 标签；四个编码器（ImageNet ResNet-50、RadImageNet <a href="#source-s38">S38</a>、BiomedCLIP 视觉塔 <a href="#source-s34">S34</a>、随机初始化）× 线性探针；主指标 = macro-AUROC + 每标签 AUPRC。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s34">S34</a><a href="#source-s35">S35</a><a href="#source-s36">S36</a><a href="#source-s37">S37</a><a href="#source-s38">S38</a><a href="#source-s52">S52</a></li>
+</ul>
+<h3 id="section-2-9-3">2.9.3 微调后的校准退化与遗忘</h3>
+<ul>
+<li><strong>方法</strong>：微调会改变输出分布 → 校准必须在下游重新做（<a href="direction-classification-2-7.html#section-2-7-1">§2.7.1</a>）；遗忘用"上游/其他下游任务上的性能回退"度量（多任务探针）⚠️。</li>
+<li><strong>必报</strong>：微调前后的 ECE、微调前后在其他任务上的性能（回退量）、以及是否使用了正则（L2-SP、LoRA 的秩约束等）<a href="#source-s39">S39</a>。</li>
+<li><strong>坑</strong>：
+  1. 微调后概率普遍过自信（小数据 + 多 epoch），AUC 没变但 ECE 从 0.05 涨到 0.20 <a href="#source-s22">S22</a>。
+  2. 用微调模型的多任务回退来论证"不该微调"，但没做重校准就下结论。
+  3. PEFT 的低秩约束本身起到隐式正则，是否因此校准更好未定 ⚠️。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 上全量微调 vs LoRA <a href="#source-s39">S39</a>；在微调前后各做一次温度缩放；主指标 = ECE + AUC + 另一个保留标签上的性能回退。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s22">S22</a><a href="#source-s39">S39</a></li>
+</ul>
+<h3 id="section-2-9-4">2.9.4 基础模型时代的评估协议（防污染）</h3>
+<ul>
+<li><strong>方法</strong>：把评估协议写成契约：① 权重与预处理版本化；② 下游划分 patient-level 且<strong>先固定</strong>再选模型；③ 报"同任务全监督上限"与"从头训练"两个锚点；④ 声明预训练语料与评测集的可能重叠 <a href="#source-s53">S53</a>。</li>
+<li><strong>必报</strong>：上述四项 + 完整的超参搜索空间与选择准则 + 失败设置（不显著/更差的那些也要报）。</li>
+<li><strong>坑</strong>：
+  1. 预训练语料包含公开测试集（如 MIMIC-CXR <a href="#source-s4">S4</a>、CheXpert <a href="#source-s1">S1</a> 被广泛用作预训练），此时"零样本很强"部分是记忆 <a href="#source-s53">S53</a>。
+  2. 只报最好的编码器/最好的提示模板，读者无法判断方差。
+  3. 用不同划分与不同指标与旧论文比，得出"基础模型 &gt; 传统方法"的跨论文结论（约定 D13）。</li>
+<li><strong>最小可复现实验</strong>：在 CheXpert <a href="#source-s1">S1</a> 上固定一份 patient-level 划分文件（发布出去），所有编码器与探针跑同一份划分；主指标 = macro-AUROC + AUPRC，附 3 个种子的均值±SD。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s4">S4</a><a href="#source-s53">S53</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.9.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.9.4 基础模型时代的评估协议（防污染）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://doi.org/10.1001/jama.2017.14585" target="_blank" rel="noopener">Bejnordi 等，Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer（Camelyon16），JAMA 2017</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等，On Calibration of Modern Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s34">[S34] <a href="https://arxiv.org/abs/2303.00915" target="_blank" rel="noopener">Zhang 等，BiomedCLIP: a multimodal biomedical foundation model pretrained from fifteen million scientific image-text pairs，2023</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s35">[S35] <a href="https://arxiv.org/abs/2010.00747" target="_blank" rel="noopener">Wang 等，Contrastive Learning of Medical Visual Representations from Paired Images and Text（MedCLIP），2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s36">[S36] <a href="https://arxiv.org/abs/2307.12914" target="_blank" rel="noopener">Huang 等，Towards a Visual-Language Foundation Model for Computational Pathology（PLIP），2023</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s37">[S37] <a href="https://doi.org/10.1038/s41591-024-02857-3" target="_blank" rel="noopener">Chen 等，Towards a general-purpose foundation model for computational pathology（UNI），Nat Med 2024</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s38">[S38] <a href="https://doi.org/10.1148/ryai.210315" target="_blank" rel="noopener">Mei 等，RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning，Radiol Artif Intell 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s39">[S39] <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu 等，LoRA: Low-Rank Adaptation of Large Language Models，2021</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1038/s41551-022-00936-9" target="_blank" rel="noopener">Tiu 等，Expert-level detection of pathologies from unannotated chest X-ray images via self-supervised learning，Nat Biomed Eng 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s53">[S53] <a href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener">Kapoor &amp; Narayanan，Leakage and the Reproducibility Crisis in ML-based Science，2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-8.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><span></span></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

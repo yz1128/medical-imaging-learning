@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5.1 预训练与微调 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.1</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.1 课 / 9</span><h1>预训练与微调</h1><p class="lesson-scope">范围提示：ImageNet vs 医学自监督；冻结层数、学习率策略</p><div class="lesson-summary"><p><strong>一句话定位</strong>：源域的「底子」怎么来，从底子到任务怎么调。</p>
+<p><strong>必报指标</strong>：预训练语料与规模、可训练参数占比、k 值、三个 Δ。</p>
+<p><strong>典型实现</strong>：ImageNet 预训练 vs 医学自监督 [S3][S5]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-1-0">5.1.0 写死项</a><a href="#section-5-1-1">5.1.1 ImageNet 预训练 vs 医学自监督/领域内预训练</a><a href="#section-5-1-2">5.1.2 冻结层数与分层学习率（discriminative fine-tuning）</a><a href="#section-5-1-3">5.1.3 全微调 vs 线性探针 vs 轻量适配的公平对照</a><a href="#section-5-1-4">5.1.4 领域内继续预训练（continued pretraining）与两阶段日程</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-5-1">从问题到复现</h2><p><strong>这个子方向回答</strong>：源域那个"底子"怎么来的（ImageNet / 医学自监督 / 领域内继续预训练），以及从底子到任务之间该怎么调（全微调 / 部分冻结 / 分层学习率 / 线性探针）。</p>
+<h3 id="section-5-1-0">5.1.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>强制起点（P1）</strong></td>
+<td>先在目标域直接测源域预训练+全监督模型（不微调、不重估统计量）得 <code>M_ext0</code>；本章所有预训练/冻结方案的收益都写成相对 <code>M_ext0</code> 的 Δ_adapt</td>
+</tr>
+<tr>
+<td>域偏移来源</td>
+<td>主体是<strong>标注规范与人群</strong>（自然图像 vs 医学图像），次要为设备</td>
+</tr>
+<tr>
+<td>数据条件</td>
+<td>D2 为主（源域全标签 + 目标域 k 少量标签）；纯 D0 时退化为 <a href="direction-domain-generalization-5-3.html#section-5-3">§5.3</a></td>
+</tr>
+<tr>
+<td>必报</td>
+<td>预训练语料与规模、可训练参数占比、收敛轮次（wall-clock 与 epoch 双报）、目标域 k 值、三个 Δ（<a href="direction-domain-generalization-foundation.html#section-5-0-3">§5.0.3</a>）</td>
+</tr>
+<tr>
+<td>强制对照</td>
+<td>① 随机初始化从头训（同 epoch 预算）；② ImageNet 预训练；③ 医学自监督/领域内预训练。三者缺一不可</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>只报"预训练 vs 没预训练"的最终指标而不报<strong>收敛速度</strong>——预训练的主要收益常常是收敛更快而不是天花板更高 <a href="#source-s3">S3</a>（⚠️）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-1-1">5.1.1 ImageNet 预训练 vs 医学自监督/领域内预训练</h3>
+<ul>
+<li><strong>域偏移来源</strong>：自然图像 → 医学图像的统计差异（灰度分布、纹理尺度、解剖结构约束），属"人群+标注规范"复合偏移。</li>
+<li><strong>数据条件</strong>：源域有大量无标签医学图像（做自监督）；目标域 D2 少量标签。</li>
+<li><strong>代表方法</strong>：</li>
+<li>从零训练 vs ImageNet 预训练的对照范式 <a href="#source-s3">S3</a>；</li>
+<li>迁移层次可解释性：浅层特征通用、深层特征任务特异，层的可迁移性随"层距离"衰减 <a href="#source-s2">S2</a>；</li>
+<li>医学迁移的收益边界分析（在小数据下迁移收益有限、模型规模与迁移收益的交互）<a href="#source-s4">S4</a>；</li>
+<li>大规模医学自监督（SSL）预训练 <a href="#source-s5">S5</a>；</li>
+<li>3D 医学自监督预训练（自学习式重建任务，解决 3D 标注稀缺）<a href="#source-s6">S6</a>。</li>
+<li><strong>必报</strong>：预训练语料（模态/部位/例数）、预训练目标（对比/重建/旋转预测）、下游 k 值、<strong>同 epoch 预算下的三条曲线</strong>（from-scratch / ImageNet / medical-SSL）、Δ_adapt 与 CI。</li>
+<li><strong>坑</strong>：
+  1. 把"预训练 + 更长的训练日程"算作预训练的功劳 → 必须等 epoch 预算对照 <a href="#source-s3">S3</a>（⚠️）。
+  2. 医学 SSL 的语料与下游目标域<strong>重叠</strong>（同中心同设备），于是"SSL 提升"其实是域内适应 → 语料清单必须写到中心级，不能写"公开数据"。
+  3. 只比最终 Dice/AUC 不比收敛轮次，会系统性低估预训练的真实价值（训练成本是 P6 的一部分）。
+  4. 3D 任务的层厚/重采样在预训练与下游不一致，等于在预训练阶段就引入了协议偏移。</li>
+<li><strong>来源</strong>：<a href="#source-s2">S2</a><a href="#source-s3">S3</a><a href="#source-s4">S4</a><a href="#source-s5">S5</a><a href="#source-s6">S6</a></li>
+<li><strong>状态</strong>：文献身份 ✅；内部数值结论 ⚠️。</li>
+</ul>
+<h3 id="section-5-1-2">5.1.2 冻结层数与分层学习率（discriminative fine-tuning）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：设备/协议（低层统计差异）与标注规范（高层语义差异）叠加，决定"该动哪几层"。</li>
+<li><strong>数据条件</strong>：D2，且目标域标签极少（k 小）→ 冻结比例应更高。</li>
+<li><strong>代表方法</strong>：逐层解冻（由深到浅）、分层学习率（浅层 lr 小、深层 lr 大）、只训分割头、BN 层是否冻结的单独消融 <a href="#source-s7">S7</a><a href="#source-s8">S8</a>。</li>
+<li><strong>必报</strong>：冻结方案表（哪些 block 可训练）、可训练参数占比（P6）、每个方案的 Δ_adapt + CI、以及<strong>冻结方案 × k 值的二维表</strong>（k ∈ {5, 20, 全量}）。</li>
+<li><strong>坑</strong>：
+  1. 冻结 BN 统计量但更新 BN 仿射参数，或不冻结统计量——两者在目标域分布偏移下的行为差别很大，必须写清是哪种（与 <a href="direction-domain-generalization-5-4.html#section-5-4-1">§5.4.1</a> 同一机制）。
+  2. 在小 k 下"全微调"必然过拟合，却常被报成"微调不如冻结"，其实是正则化没调好。
+  3. 用目标域验证集挑解冻层数 = 违 P2。</li>
+<li><strong>来源</strong>：<a href="#source-s7">S7</a><a href="#source-s8">S8</a><a href="#source-s2">S2</a></li>
+<li><strong>状态</strong>：方法存在性 ✅；"冻结比例最优值"这类定量结论 ⚠️（无统一结论，需实测）。</li>
+</ul>
+<h3 id="section-5-1-3">5.1.3 全微调 vs 线性探针 vs 轻量适配的公平对照</h3>
+<ul>
+<li><strong>域偏移来源</strong>：不限；核心是<strong>适配容量</strong>与目标域样本量的匹配问题。</li>
+<li><strong>数据条件</strong>：D2（k 从 1 到全量扫一遍）。</li>
+<li><strong>代表方法</strong>：线性探针（冻结主干只训线性头）、部分微调、全微调；基础模型场景下的 adapter/prompt 见 <a href="direction-domain-generalization-5-9.html#section-5-9-2">§5.9.2</a>。</li>
+<li><strong>必报</strong>：同一主干、同一划分下，{线性探针, 部分微调, 全微调} × k 的性能曲线；每档的参数量与训练时间。</li>
+<li><strong>坑</strong>：
+  1. 线性探针与全微调用不同学习率/不同 epoch 预算 → 对照不公平，结论无效。
+  2. 只报全微调赢了，不报"赢多少 vs 多花多少算力"（P6）。
+  3. 把"线性探针表现好"解读成"特征已经域不变"——探针只测线性可分性，不测域不变性。</li>
+<li><strong>来源</strong>：<a href="#source-s5">S5</a><a href="#source-s7">S7</a><a href="#source-s8">S8</a></li>
+<li><strong>状态</strong>：方法 ✅；相对排序 ⚠️（依数据集与 k 而变，必须实测）。</li>
+</ul>
+<h3 id="section-5-1-4">5.1.4 领域内继续预训练（continued pretraining）与两阶段日程</h3>
+<ul>
+<li><strong>域偏移来源</strong>：协议+设备（模态差异，如 CT→MRI、平扫→增强）。</li>
+<li><strong>数据条件</strong>：D1a + D2（有目标域无标签数据 + 少量标签）。</li>
+<li><strong>代表方法</strong>：先在目标域无标签数据上做自监督/重建式继续预训练，再在有标签子集上微调；与"直接在源域权重上微调"对照 <a href="#source-s5">S5</a><a href="#source-s6">S6</a>。</li>
+<li><strong>必报</strong>：继续预训练的语料量、训练步数、<strong>是否使用了目标域测试集的图像</strong>（用了就违 P2 精神，必须单独声明为"transductive"）、Δ_adapt。</li>
+<li><strong>坑</strong>：
+  1. 继续预训练用了目标域<strong>全部</strong>图像（含测试集），这在 transductive 设定下合法，但<strong>必须明示</strong>，否则与 inductive 结果不可比。
+  2. 两阶段日程的总算力常被漏报（P6）。
+  3. 领域内预训练后忘了重估校准——分布变了，概率尺度也变了（P5）。</li>
+<li><strong>来源</strong>：<a href="#source-s5">S5</a><a href="#source-s6">S6</a></li>
+<li><strong>状态</strong>：方法 ✅；收益量级 ⚠️。</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.1.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.1.4 领域内继续预训练（continued pretraining）与两阶段日程”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://arxiv.org/abs/1411.1792" target="_blank" rel="noopener">Yosinski 等，How transferable are features in deep neural networks?，NIPS 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 含 journal_ref（NIPS）">已核</span></li>
+<li id="source-s3">[S3] <a href="https://arxiv.org/abs/1811.08883" target="_blank" rel="noopener">He 等，Rethinking ImageNet Pre-training，2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://arxiv.org/abs/1902.07208" target="_blank" rel="noopener">Raghu 等，Transfusion: Understanding Transfer Learning for Medical Imaging，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s5">[S5] <a href="https://arxiv.org/abs/2101.05224" target="_blank" rel="noopener">Sowrirajan 等，Big Self-Supervised Models Advance Medical Image Classification，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://doi.org/10.1007/978-3-030-32251-9_42" target="_blank" rel="noopener">Zhou 等，Models Genesis: Generic Autodidactic Models for 3D Medical Image Analysis，MICCAI 2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s7">[S7] <a href="https://arxiv.org/abs/2102.04306" target="_blank" rel="noopener">Chen 等，TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等，nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation，Nat Methods 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref（注意：Crossref 记为 2020 在线/2021 卷期，引用时按期刊卷期写）">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><span></span><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-2.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>预后预测：从基线信息推断之后会发生什么 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
-<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
 <main class="shell">
 <section id="overview" class="deep-lesson">
 <h1>预后预测：从基线信息推断之后会发生什么</h1>
@@ -19,7 +19,7 @@
 <tr><th>节点</th><th>做法</th><th>为什么被换掉 / 留下的问题</th><th>来源</th></tr>
 </thead>
 <tbody>
-<tr><td>1. 统计生存模型</td><td>用时间到事件数据描述风险，能处理随访没到终点就被截断的病例（删失）</td><td>原始方法文献发表在统计学期刊，未被 PubMed 收录，<strong>年份待核</strong></td><td><strong>待核</strong>（本站不写具体年份）</td></tr>
+<tr><td>1. 统计生存模型</td><td>用时间到事件数据描述风险，能处理随访没到终点就被截断的病例（删失）</td><td>原始方法文献发表在统计学期刊，未被 PubMed 收录（Kaplan–Meier 1958 JASA；Cox 1972 JRSS-B）</td><td>Kaplan &amp; Meier, JASA 1958;53:457-481; Cox, JRSS-B 1972;34:187-220</td></tr>
 <tr><td>2. 2015 TRIPOD</td><td>多变量预测模型的报告规范：必须说清人群、预测因子、结局、缺失处理与验证方式</td><td>规范只约束「怎么写报告」，不保证模型本身可靠</td><td>Ann Intern Med 2015;162(1):55-63</td></tr>
 <tr><td>3. 2016 DeepSurv</td><td>把 Cox 的线性风险函数换成神经网络，仍保留比例风险假设</td><td>事件数少时神经网络不比 Cox 稳；比例风险假设本身也要检验</td><td>arXiv 1606.00931（期刊版 BMC Med Res Methodol 2018;18(1):24）</td></tr>
 <tr><td>4. 2019 多模态预后</td><td>把病理、影像、组学、临床拼成一个表示做泛癌种预后</td><td>拼接方式与缺失模态处理会主导结果；外部验证少</td><td>Bioinformatics 2019;35(14):i446-i454</td></tr>
@@ -28,6 +28,16 @@
 </table></div>
 <p>读法：这条线的关键词不是「模型更强」，而是<strong>定义更严</strong>。同一个模型，换一个起点时间、换一个事件定义，指标就完全不同。</p>
 </section>
+<section id="subdirections" class="deep-lesson"><h2>九个细分方向</h2><p>按任务与评价口径浏览子方向；每项的定义、方法、指标和来源见专题页。</p><ol><li id="sub-4-1"><a href="direction-prognosis-4-1.html">生存分析</a></li>
+<li id="sub-4-2"><a href="direction-prognosis-4-2.html">复发与进展</a></li>
+<li id="sub-4-3"><a href="direction-prognosis-4-3.html">治疗反应</a></li>
+<li id="sub-4-4"><a href="direction-prognosis-4-4.html">纵向轨迹建模</a></li>
+<li id="sub-4-5"><a href="direction-prognosis-4-5.html">竞争风险与多状态</a></li>
+<li id="sub-4-6"><a href="direction-prognosis-4-6.html">混杂与因果</a></li>
+<li id="sub-4-7"><a href="direction-prognosis-4-7.html">验证设计</a></li>
+<li id="sub-4-8"><a href="direction-prognosis-4-8.html">临床效用</a></li>
+<li id="sub-4-9"><a href="direction-prognosis-4-9.html">试验富集</a></li></ol><p><a href="direction-prognosis-topics.html#subdirections">查看九个细分方向的对照表 →</a></p></section>
+
 <section id="workflow" class="deep-lesson">
 <h2>现在怎么做（五步）</h2>
 <h3>1. 先定结局，再谈模型</h3>
@@ -67,21 +77,10 @@
 <p>教学演算（<strong>教学数值，不是文献 SOTA</strong>）：EPV 经验规则是每个自变量至少约 10 个事件（Peduzzi 等，J Clin Epidemiol 1996;49(12):1373-1379，原文针对 logistic 回归的模拟研究，预后建模中作为经验下限使用）。若你的队列只有 40 个事件，按 <code>40 / 10 = 4</code>，最多容纳约 4 个自变量；再加 10 个组学特征就明显超标了。这个除法不来自论文，是规则的直接推算。</p>
 </blockquote>
 </section>
-<section id="next" class="deep-lesson">
-<h2>下一步衔接</h2>
-<p>按这个顺序走，不要跳：</p>
-<ol>
-<li><a href="roadmap.html#case-leakage">评价口径与泄漏</a></li>
-<li><a href="roadmap.html#case-training">训练与早停、过拟合</a>的具体做法</li>
-<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
-<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
-<li><a href="viewer.html">影像本身长什么样</a></li>
-<li>词条依赖关系：<a href="glossary.html#survival">生存分析</a> 展开的图谱面板</li>
-</ol>
-</section>
+<section id="next" class="deep-lesson"><h2>建议学习顺序</h2><p>从共享基础开始，逐课学习方法与评价，最后完成一个项目。</p><ol><li><a href="direction-prognosis-foundation.html">第 0 课：共享基础</a></li><li><a href="direction-prognosis-4-1.html">第 4.1 课</a></li><li><a href="direction-prognosis-4-2.html">第 4.2 课</a></li><li><a href="direction-prognosis-4-3.html">第 4.3 课</a></li><li><a href="direction-prognosis-4-4.html">第 4.4 课</a></li><li><a href="direction-prognosis-4-5.html">第 4.5 课</a></li><li><a href="direction-prognosis-4-6.html">第 4.6 课</a></li><li><a href="direction-prognosis-4-7.html">第 4.7 课</a></li><li><a href="direction-prognosis-4-8.html">第 4.8 课</a></li><li><a href="direction-prognosis-4-9.html">第 4.9 课</a></li><li><a href="direction-prognosis-appendix.html">附录、清单与来源</a></li><li><a href="roadmap.html#first-project">实践项目与复现报告</a></li></ol></section>
 <section id="combinations" class="deep-lesson">
-<h2>可组合方向</h2>
-<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>prognosis</code> 在边表里有 2 条边（一条 <code>used_in</code> 到生存分析、一条来自混杂因素的 <code>risk</code> 边），下面三条都能追溯到边表：</p>
+<h2>可组合方向</h2><p class="related-course">跨方向课程：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p>
+<p>以下组合对应 <code>glossary-graph.json</code> 的关系边；每条问题都需在固定数据划分与终点定义下验证。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
@@ -90,15 +89,17 @@
 <tr><td>预后 ← 组学</td><td><code>radiomics</code> —[used_in]→ <code>survival</code></td><td>组学特征加临床变量，与只用临床变量相比，C-index 的提升是否超过置信区间？</td></tr>
 <tr><td>预后 → 生存分析</td><td><code>prognosis</code> —[used_in]→ <code>survival</code></td><td>同一批数据用 Cox 与机器学习生存模型，风险排序的一致性和校准各差多少？</td></tr>
 <tr><td>预后 × 混杂</td><td><code>confounding</code> —[risk]→ <code>prognosis</code></td><td>逐步加入年龄、分期、治疗方式后，影像变量的效应还剩多少？</td></tr>
+<tr><td>分割 + 预后</td><td><code>segmentation —[pipeline]→ prognosis</code></td><td>量化掩膜边界变化如何影响病灶体积与预后模型输出。</td></tr>
+<tr><td>预后 + 域泛化</td><td><code>prognosis —[used_in]→ domain</code></td><td>在独立中心按相同终点定义检验 C-index 与校准。</td></tr>
 </tbody>
 </table></div>
 <p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里的关键是<strong>同一个终点口径</strong>下，不同信息源能贡献多少增量。</p>
-<p><strong>暂时不能写</strong>：预后 + 分割、预后 + 域泛化。图谱里 <code>segmentation → prognosis</code>、<code>prognosis → domain</code> 两条边还不存在，需先补边（缺口记录在案）。</p>
+
 </section>
 <section id="first-reproduction" class="deep-lesson">
 <h2>入门第一份复现</h2>
 <p><strong>任务</strong>：用一份带随访信息的公开影像集合，做一次完整预后闭环：Cox 基线 → 加影像特征 → 校准与外部验证。</p>
-<p><strong>为什么选它</strong>：公开集合里同时有影像、病灶轮廓和生存字段的不多，TCIA 上的 NSCLC-Radiomics 是其中之一（含 CT、肿瘤轮廓与生存字段），本站组学方向页也指向同一份数据，可以先做组学、再做预后，形成一条完整链。<strong>具体病例数、字段结构与许可条款以 TCIA 下载页为准，本页不写数字。</strong></p>
+<p><strong>为什么选它</strong>：公开集合里同时有影像、病灶轮廓和生存字段的不多，TCIA 上的 NSCLC-Radiomics 是其中之一（含 CT、肿瘤轮廓与生存字段），本站组学方向页也指向同一份数据，可以先做组学、再做预后，形成一条完整链。<strong>TCIA 集合页列出 422 例，影像与临床表均为 CC BY-NC 3.0；事件数、删失数与可用病例数仍须从下载的临床表逐项核对。</strong></p>
 <p><strong>最小验收（不是刷分）</strong>：</p>
 <ol>
 <li>写清起点、事件、随访截止规则三项，落在报告开头。</li>
@@ -111,19 +112,54 @@
 <hr />
 <h3>本页待核 / 缺口</h3>
 <ul>
-<li>早期统计生存模型（Kaplan–Meier、Cox 比例风险）的原始文献年份：未被 PubMed 收录，本页写<strong>待核</strong>，不编年份。</li>
-<li>各公开预后集合的病例数、事件数、许可条款：以 TCIA 下载页为准，本页未写数字。</li>
-<li><code>segmentation → prognosis</code>、<code>prognosis → domain</code> 两条图谱边缺失，第「可组合方向」节因此只有三条。</li>
-<li>竞争风险、时间依赖 AUC 的常用实现本站词典尚未收录，本页只用文字说明。</li>
+<li>已核：<a href="https://www.cancerimagingarchive.net/collection/nsclc-radiomics/">TCIA NSCLC-Radiomics</a> 列出 422 例，影像与临床表均为 CC BY-NC 3.0。待核：实际分析的事件数、删失数和缺失值；下载 Lung1 clinical 后按终点定义统计，再写入复现报告。</li>
+<li>已补：分割与预后、预后与域泛化的图谱边及组合示例见上节。</li>
+<li>已补：<a href="glossary.html#competing-risk">竞争风险</a>与<a href="glossary.html#time-auc">时间依赖 AUC</a> 已进入词典；具体软件实现应在复现报告中注明版本和函数。</li>
 </ul>
 </section>
-<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<section id="sources"><h2>参考来源</h2><ol class="sources"><li><a href="https://doi.org/10.1080/01621459.1958.10501452" target="_blank" rel="noopener">Kaplan EL, Meier P. Nonparametric Estimation from Incomplete Observations. JASA 1958;53(282):457-481</a></li>
 <li><a href="https://europepmc.org/article/MED/25560714" target="_blank" rel="noopener">Collins GS, et al. Transparent Reporting of a multivariable prediction model for Individual Prognosis or Diagnosis (TRIPOD): the TRIPOD Statement. Ann Intern Med 2015;162(1):55-63</a></li>
 <li><a href="https://arxiv.org/abs/1606.00931" target="_blank" rel="noopener">Katzman JL, et al. DeepSurv: personalized treatment recommender system using a Cox proportional hazards deep neural network (2016; BMC Med Res Methodol 2018;18(1):24)</a></li>
 <li><a href="https://europepmc.org/article/MED/31510656" target="_blank" rel="noopener">Cheerla A, Gevaert O. Deep learning with multimodal representation for pancancer prognosis prediction. Bioinformatics 2019;35(14):i446-i454</a></li>
 <li><a href="https://europepmc.org/article/MED/38626948" target="_blank" rel="noopener">Collins GS, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. BMJ 2024;385:e078378</a></li>
 <li><a href="https://europepmc.org/article/MED/8970487" target="_blank" rel="noopener">Peduzzi P, et al. A simulation study of the number of events per variable in logistic regression analysis. J Clin Epidemiol 1996;49(12):1373-1379</a></li>
 <li><a href="https://www.cancerimagingarchive.net/collection/nsclc-radiomics/" target="_blank" rel="noopener">TCIA NSCLC-Radiomics 集合页</a></li>
-</ol></section></main>
+<li id="ref-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等. New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1). Eur J Cancer 2009</a></li>
+<li id="ref-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等. Updated Response Assessment Criteria for High-Grade Gliomas: RANO. J Clin Oncol 2010</a></li>
+<li id="ref-s4">[S4] <a href="https://doi.org/10.1016/S1470-2045(17)30074-8" target="_blank" rel="noopener">Seymour 等. iRECIST. Lancet Oncol 2017</a></li>
+<li id="ref-s6">[S6] <a href="https://doi.org/10.1016/S0140-6736(13)62422-8" target="_blank" rel="noopener">Cortazar 等. CTNeoBC pooled analysis. Lancet 2014</a></li>
+<li id="ref-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义. Ann Oncol 2015</a></li>
+<li id="ref-s9">[S9] <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" target="_blank" rel="noopener">Cox. Regression Models and Life-Tables. JRSS-B 1972</a></li>
+<li id="ref-s10">[S10] <a href="https://doi.org/10.1186/s12874-018-0482-1" target="_blank" rel="noopener">Katzman 等. DeepSurv. BMC Med Res Methodol 2018</a></li>
+<li id="ref-s11">[S11] <a href="https://doi.org/10.1214/08-AOAS169" target="_blank" rel="noopener">Ishwaran 等. Random survival forests. Ann Appl Stat 2008</a></li>
+<li id="ref-s13">[S13] <a href="https://doi.org/10.1093/biostatistics/1.4.465" target="_blank" rel="noopener">Henderson 等. Joint modelling of longitudinal measurements and event time data. Biostatistics 2000</a></li>
+<li id="ref-s14">[S14] <a href="https://doi.org/10.1201/b12208" target="_blank" rel="noopener">Rizopoulos. Joint Models for Longitudinal and Time-to-Event Data. 专著 2012</a></li>
+<li id="ref-s15">[S15] <a href="https://doi.org/10.1080/01621459.1999.10474144" target="_blank" rel="noopener">Fine &amp; Gray. A Proportional Hazards Model for the Subdistribution of a Competing Risk. JASA 1999</a></li>
+<li id="ref-s16">[S16] <a href="https://doi.org/10.1002/sim.2712" target="_blank" rel="noopener">Putter 等. Competing risks and multi-state models (tutorial). Stat Med 2007</a></li>
+<li id="ref-s17">[S17] <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719" target="_blank" rel="noopener">Austin 等. Introduction to the Analysis of Survival Data in the Presence of Competing Risks. Circulation 2016</a></li>
+<li id="ref-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni. Landmark Analysis at the 25-Year Landmark Point. Circ Cardiovasc Qual Outcomes 2011</a></li>
+<li id="ref-s23">[S23] <a href="https://doi.org/10.1186/1471-2105-7-91" target="_blank" rel="noopener">Varma &amp; Simon. Bias in error estimation when using cross-validation for model selection. BMC Bioinformatics 2006</a></li>
+<li id="ref-s25">[S25] <a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noopener">Collins 等. TRIPOD+AI 2024. BMJ</a></li>
+<li id="ref-s28">[S28] <a href="https://doi.org/10.1177/0272989X06295361" target="_blank" rel="noopener">Vickers &amp; Elkin. Decision Curve Analysis. Med Decis Making 2006</a></li>
+<li id="ref-s29">[S29] <a href="https://doi.org/10.1002/sim.2929" target="_blank" rel="noopener">Pencina 等. Evaluating the added predictive ability of a new marker (NRI/IDI). Stat Med 2008</a></li>
+<li id="ref-s30">[S30] <a href="https://doi.org/10.1093/jnci/dju041" target="_blank" rel="noopener">Pepe 等. Net Risk Reclassification P Values: Valid or Misleading? JNCI 2014</a></li>
+<li id="ref-s31">[S31] Harrell 等. Multivariable prognostic models. Stat Med 1996（该条目文档未给公开链接）</li>
+<li id="ref-s32">[S32] <a href="https://doi.org/10.1002/sim.4154" target="_blank" rel="noopener">Uno 等. On the C-statistics ... with censored survival data. Stat Med 2011</a></li>
+<li id="ref-s33">[S33] <a href="https://doi.org/10.1198/016214507000000149" target="_blank" rel="noopener">Uno 等. Evaluating Prediction Rules for t-Year Survivors with Censored Regression Models. JASA 2007</a></li>
+<li id="ref-s37">[S37] <a href="https://doi.org/10.1097/00001648-200009000-00011" target="_blank" rel="noopener">Robins 等. Marginal Structural Models and Causal Inference in Epidemiology. Epidemiology 2000</a></li>
+<li id="ref-s38">[S38] <a href="https://doi.org/10.1093/aje/kwv254" target="_blank" rel="noopener">Hernán &amp; Robins. Using Big Data to Emulate a Target Trial. Am J Epidemiol 2016</a></li>
+<li id="ref-s39">[S39] <a href="https://doi.org/10.1093/eurheartj/ehu207" target="_blank" rel="noopener">Steyerberg &amp; Vergouwe. Towards better clinical prediction models: seven steps. Eur Heart J 2014</a></li>
+<li id="ref-s40">[S40] <a href="https://doi.org/10.1186/1471-2288-13-33" target="_blank" rel="noopener">Royston &amp; Altman. External validation of a Cox prognostic model. BMC Med Res Methodol 2013</a></li>
+<li id="ref-s43">[S43] <a href="https://doi.org/10.1093/jnci/djp477" target="_blank" rel="noopener">Freidlin 等. Randomized Clinical Trials With Biomarkers: Design Issues. JNCI 2010</a></li>
+<li id="ref-s44">[S44] <a href="https://doi.org/10.2217/pme.09.49" target="_blank" rel="noopener">Simon. Clinical Trial Designs for Evaluating the Medical Utility of Prognostic and Predictive Biomarkers. Personalized Medicine 2010</a></li>
+<li id="ref-s45">[S45] <a href="https://doi.org/10.1158/1078-0432.CCR-04-0496" target="_blank" rel="noopener">Simon &amp; Maitournam. Evaluating the Efficiency of Targeted Designs. Clin Cancer Res 2004</a></li>
+<li id="ref-s54">[S54] <a href="https://doi.org/10.7326/M16-2607" target="_blank" rel="noopener">VanderWeele &amp; Ding. Sensitivity Analysis in Observational Research: Introducing the E-Value. Ann Intern Med 2017</a></li>
+<li id="ref-s58">[S58] <a href="https://doi.org/10.1201/b12290-19" target="_blank" rel="noopener">Bias Assessment in Progression-Free Survival Analysis, in Interval-Censored Time-to-Event Data（Chapman &amp; Hall/CRC，2012），章节</a></li>
+<li id="ref-s19">[S19] <a href="https://doi.org/10.1093/aje/kwm324" target="_blank" rel="noopener">Suissa，Immortal Time Bias in Pharmacoepidemiology，Am J Epidemiol 2008（DOI 10.1093/aje/kwm324）</a></li>
+<li id="ref-s41">[S41] <a href="https://doi.org/10.1136/bmj.m441" target="_blank" rel="noopener">Riley 等，Calculating the sample size required for developing a clinical prediction model，BMJ 2020（DOI 10.1136/bmj.m441）</a></li>
+<li id="ref-s46">[S46] <a href="https://doi.org/10.1002/sim.1975" target="_blank" rel="noopener">Maitournam &amp; Simon，On the efficiency of targeted clinical trials，Stat Med 2005（DOI 10.1002/sim.1975）</a></li>
+<li id="ref-s52">[S52] <a href="https://doi.org/10.1016/j.radonc.2019.08.008" target="_blank" rel="noopener">Traverso 等，Sensitivity of radiomic features to inter-observer variability and image pre-processing，Radiother Oncol 2020（DOI 10.1016/j.radonc.2019.08.008）</a></li>
+</ol></section>
+</main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
 <script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

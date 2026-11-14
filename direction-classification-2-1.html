@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.1 二分类异常筛查 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.1</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.1 课 / 9</span><h1>二分类异常筛查</h1><p class="lesson-scope">范围提示：工作点选择、FROC；临床先定「漏诊代价」</p><div class="lesson-summary"><p><strong>一句话定位</strong>：有没有异常，工作点定在哪，换人群还成不成立。</p>
+<p><strong>必报指标</strong>：R2/R3 两点 Sens/Spec、AUPRC 带患病率。</p>
+<p><strong>典型实现</strong>：ResNet-50 迁移 + 双阈值三档输出 [S3][S28]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-1-0">2.1.0 写死项</a><a href="#section-2-1-1">2.1.1 筛查口径：为什么主指标不是 AUC</a><a href="#section-2-1-2">2.1.2 工作点与&quot;三档输出&quot;（rule-out / 不确定 / rule-in）</a><a href="#section-2-1-3">2.1.3 患病率迁移下的 PPV/NPV 重算</a><a href="#section-2-1-4">2.1.4 患者级筛查：多张片子怎么合成一个结论</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-1">从问题到复现</h2><p><strong>这个子方向回答</strong>：这张图（或这个人）"有没有问题"，工作点定在哪，以及换个人群还成不成立。</p>
+<h3 id="section-2-1-0">2.1.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>单标签二分类；检查级为主，患者级为结论级</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>筛查（rule-out / 分诊），不是确诊</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>报告抽取（弱）或专家标注（强），必须写明是哪一种；混合时分层报</td>
+</tr>
+<tr>
+<td>患病率</td>
+<td>必须报训练/验证/测试三处患病率，并注明是否做过调整</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>R2（固定敏感度）下的特异度与 PPV，辅以 AUC/AUPRC</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>两个工作点混淆矩阵、校准曲线、患者级复算、患病率敏感性表</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>指标适用性（写死，本轮新增）</strong>：<strong>FROC 不适用于本子方向</strong>。FROC 的前提是"每张图可有多处病灶、分母是病灶数或图数"的<strong>检测/定位</strong>任务（约定 D12、<a href="direction-classification-foundation.html#section-2-0-1">§2.0.1</a> 的"病灶级"一行）；2.1 是患者级/检查级的<strong>单标签二分类筛查</strong>，一张图只有一个结论，没有"每图假阳数"这个量。本子方向报：sens/spec @ 工作点（R2、R3 两点，带 95% CI）+ ROC/AUC + AUPRC（患病率 &lt;10% 时必报，且带基线患病率）+ 每千例假阳数（用于产能换算）。若任务确实改成"每图多病灶检出"，则改归检测式任务（D12）并报 FROC + 匹配规则 + 每图假阳数。</p>
+<h3 id="section-2-1-1">2.1.1 筛查口径：为什么主指标不是 AUC</h3>
+<ul>
+<li><strong>方法</strong>：把评估写成"固定敏感度下的特异度"（或"固定每千例假阳数"），这是筛查场景的可操作量；AUC 只作为排序能力的辅助证据。报告时给 partial AUC 或"敏感度≥0.90 区间的特异度"。</li>
+<li><strong>必报</strong>：Sens/Spec 在 R2、R3 两个点的值 + 95% CI（patient-level bootstrap）<a href="#source-s47">S47</a>；每千例假阳数；AUC 与 AUPRC 并列 <a href="#source-s21">S21</a>。</li>
+<li><strong>坑</strong>：
+  1. 只报 AUC，模型上线时无法选阈值（约定 D3）。
+  2. 在疾病谱极端（患病率 0.5% 的体检人群）时报的特异度看似 0.98，实际每千人 20 个假阳 → 复核产能爆炸。
+  3. 用切片/图像数当分母算敏感度，同一患者多张图被重复计入，CI 被低估（约定 D11）。</li>
+<li><strong>最小可复现实验</strong>：NIH ChestX-ray14 <a href="#source-s3">S3</a> 的 "Pneumonia" 或 "Effusion" 单标签子任务；基线 = ResNet-50 从头训练 + 迁移学习；主指标 = Sens@0.90 下的 Spec、AUC、AUPRC；划分 patient-level。</li>
+<li><strong>来源</strong>：<a href="#source-s3">S3</a><a href="#source-s21">S21</a><a href="#source-s47">S47</a></li>
+</ul>
+<h3 id="section-2-1-2">2.1.2 工作点与"三档输出"（rule-out / 不确定 / rule-in）</h3>
+<ul>
+<li><strong>方法</strong>：给两个阈值 t_low &lt; t_high：低于 t_low 判阴性（rule-out），高于 t_high 判阳性（rule-in），中间转人工。这把"不确定"做成显式输出而不是隐式的 0.5。类似两阈值/区间预测的思路，与 <a href="direction-classification-2-7.html#section-2-7-4">§2.7.4</a> 的选择性预测、<a href="direction-classification-2-7.html#section-2-7-3">§2.7.3</a> 的 conformal 集合同源。</li>
+<li><strong>必报</strong>：三类的比例（阴性/不确定/阳性）、转人工率、在"确定"子集上的 Sens/Spec、以及在"不确定"子集里真实阳性占比。</li>
+<li><strong>坑</strong>：
+  1. 双阈值把问题变成"两个都要选"，若不写规则就是自由度过大，容易在测试集上调出好看数字。
+  2. 转人工率是产能约束，必须与科室实际复核能力对齐（R6）；否则"不确定"档在真实部署里被压回单阈值。
+  3. 只报"确定子集"的性能 = 用拒绝换分数，必须同时报覆盖率（coverage），见 <a href="direction-classification-2-7.html#section-2-7-4">§2.7.4</a>。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 验证集上做单标签（如 Cardiomegaly）；比较单阈值 vs 双阈值：报告 coverage–accuracy/coverage–sensitivity 曲线，主指标 = 在 coverage=0.80 时的敏感度。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s28">S28</a></li>
+</ul>
+<h3 id="section-2-1-3">2.1.3 患病率迁移下的 PPV/NPV 重算</h3>
+<ul>
+<li><strong>方法</strong>：把在源人群测得的 Sens/Spec 视为（近似）患病率无关，用 Bayes 重算目标患病率下的 PPV/NPV：<code>PPV = Sens·π / (Sens·π + (1−Spec)(1−π))</code>。这是筛查模型跨场景部署的<strong>最低限度</strong>修正。跨机构性能不稳定本身是有实证的：同一模型在不同机构/不同流行区性能差异显著 <a href="#source-s6">S6</a> ✅（题录级）。</li>
+<li><strong>必报</strong>：π 的取值来源（本院统计 / 文献 / 体检人群）；π ∈ {0.5%, 1%, 5%, 20%} 四档的 PPV/NPV 表；以及"要保持 PPV ≥ 目标值所需的特异度"反算表。</li>
+<li><strong>坑</strong>：
+  1. 把病例-对照（π≈0.5）设计下测的 PPV 当成真实世界 PPV，虚高一个量级。
+  2. 谱偏倚（spectrum bias）：病例来自三甲医院重症，早期/轻症在真实筛查人群里更常见，Sens 会被高估。
+  3. 只重算 PPV 不做校准重估——概率输出本身在目标域是偏的（<a href="direction-classification-2-7.html#section-2-7-1">§2.7.1</a>）。</li>
+<li><strong>最小可复现实验</strong>：用 VinDr-CXR <a href="#source-s5">S5</a> 或 CheXpert <a href="#source-s1">S1</a> 在不同来源子集（不同设备/不同科室）之间做"训练 A 测 B"，重算四个患病率下的 PPV，报 ΔPPV。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s5">S5</a><a href="#source-s49">S49</a></li>
+</ul>
+<h3 id="section-2-1-4">2.1.4 患者级筛查：多张片子怎么合成一个结论</h3>
+<ul>
+<li><strong>方法</strong>：三种合法路线：① 任一张阳性即阳性（OR 规则）；② 概率融合（mean / max / noisy-OR）；③ 先按检查出概率，再用患者级模型（含时间/临床变量）二次判别。必须显式选一种。</li>
+<li><strong>必报</strong>：患者级 vs 检查级的 Sens/Spec 对照表（同一阈值、同一测试集）；每患者检查数分布（median/IQR）；聚合算子（<a href="direction-classification-appendix.html#section-5">§5</a>）。</li>
+<li><strong>坑</strong>：
+  1. <strong>max 聚合的乐观偏倚</strong>：患者做的检查越多，<code>max</code> 越高（极值统计），于是"检查多的人"被系统性判阳 → 与病情严重度混杂。这是 <a href="direction-classification-appendix.html#section-3-2">§3.2</a> 的核心机制。
+  2. OR 规则抬高敏感度、压低特异度，且效应随检查数放大；不报检查数分布就无法解释。
+  3. 患者级阳性定义（"任一次检查阳性"vs"最后一次检查阳性"）不写清，两个团队的数字不可比。</li>
+<li><strong>最小可复现实验</strong>：MIMIC-CXR <a href="#source-s4">S4</a>（同一患者多次检查）上训练检查级模型，比较 {max, mean, noisy-OR} 三种聚合的患者级 AUC 与 Spec@Sens=0.90，并画"患者级指标 vs 每患者检查数"的分层曲线。</li>
+<li><strong>来源</strong>：<a href="#source-s4">S4</a><a href="#source-s15">S15</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.1.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.1.4 患者级筛查：多张片子怎么合成一个结论”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s5">[S5] <a href="https://doi.org/10.1038/s41597-022-01498-w" target="_blank" rel="noopener">Nguyen 等，VinDr-CXR: An open dataset of chest X-rays with radiologists&#x27; annotations，Sci Data 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等，Multiple instance learning: A survey of problem characteristics and applications，Pattern Recognition 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s47">[S47] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves，Biometrics 1988</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener">Bossuyt 等，STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies，BMJ 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><span></span><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-2.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

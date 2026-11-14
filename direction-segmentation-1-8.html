@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.8 检测-分割级联 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.8</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.8 课 / 9</span><h1>检测-分割级联</h1><p class="lesson-scope">范围提示：病灶检测 → ROI 分割，解决全图小目标</p><div class="lesson-summary"><p><strong>一句话定位</strong>：先出候选框，再在原分辨率 ROI 内分割。</p>
+<p><strong>必报指标</strong>：端到端 lesion recall、FP/case、漏检归因。</p>
+<p><strong>典型实现</strong>：nnDetection [S39]、Mask R-CNN [S38]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-8-1">1.8.1 ROI 两阶段级联（检测框 → 局部分割）</a><a href="#section-1-8-2">1.8.2 单阶段实例分割与 3D 检测</a><a href="#section-1-8-3">1.8.3 级联误差传播与匹配口径</a><a href="#section-1-8-4">1.8.4 筛查场景的假阳性抑制</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-8">从问题到复现</h2><p><strong>输入/输出</strong>：输入整幅/整例图像；输出 ① 病灶候选（框/中心点 + 类别 + 分数）② 每个候选的掩膜。级联 = 检测给 ROI，分割只在高分辨率局部做。
+<strong>任务设定</strong>：2D 或 3D；全监督；无交互；常出现在筛查场景（大量阴性病例）。
+<strong>临床动机</strong>：筛查任务中病灶极小且稀疏，直接全图分割既慢又容易被大量背景干扰；"先找再分"能同时控制算力与假阳性。</p>
+<h3 id="section-1-8-1">1.8.1 ROI 两阶段级联（检测框 → 局部分割）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 通用两阶段范式（R-CNN 系列）/ Mask R-CNN 把检测与掩膜分支并联 <a href="#source-s38">S38</a>；② 医学专用自配置检测器 nnDetection，把 nnU-Net 的思路搬到 3D 目标检测（病灶级），可直接作为级联第一阶段 <a href="#source-s39">S39</a>；③ 手工级联：3D 检测器出框 → 原分辨率 patch 上跑 nnU-Net 分割 <a href="#source-s2">S2</a>。</li>
+<li><strong>必报指标</strong>：端到端 <strong>lesion-wise recall</strong> 与 <strong>FP/case</strong>、分割阶段的 Dice（仅在匹配上的病灶上算）、<strong>两阶段各自的漏检归因</strong>（检测阶段漏 vs 分割阶段漏）、单例总延迟。</li>
+<li><strong>该主题特有的坑</strong>：① 端到端指标会被第一阶段的上限锁死——检测 recall 0.8 时，分割再好端到端也只有 0.8，但论文常只报分割阶段 Dice，制造"很好"的错觉；② 必须做漏检归因（哪一阶段漏的），否则无法定位改进点；③ 框的松紧直接影响分割输入视野，框太紧会切掉病灶边缘，形成系统性边界误差。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS 或肺结节集 ⚠️待核；基线 nnDetection（检测）+ nnU-Net（ROI 分割）；对照 单阶段全图 nnU-Net；主指标 端到端 lesion recall + FP/case + 延迟；24GB 单卡约 3–4 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s39">S39</a> <a href="#source-s38">S38</a> <a href="#source-s2">S2</a></li>
+</ul>
+<h3 id="section-1-8-2">1.8.2 单阶段实例分割与 3D 检测</h3>
+<ul>
+<li><strong>核心方法族</strong>：① Mask R-CNN 式实例分割（检测 + 掩膜并联，2D 为主）<a href="#source-s38">S38</a>；② 3D 医学目标检测（nnDetection 的自配置 3D 检测流水线，含 patch 推理与 NMS 策略）<a href="#source-s39">S39</a>；③ 中心点/关键点式（CenterNet 系）⚠️待核（医学 3D 上的代表性工作未核实）。</li>
+<li><strong>必报指标</strong>：检测 mAP / lesion recall@k、实例级掩膜 AP（mask AP）、FP/case、小病灶分层的 recall。</li>
+<li><strong>该主题特有的坑</strong>：① 3D 检测的 NMS 阈值对密集小病灶极敏感，阈值一改 FP/case 与 recall 同时大幅变动，必须写死并做敏感性分析；② 实例级 mask AP 与体素 Dice 不可互换，前者按实例匹配、后者按体素累计，混用会得出相反的模型排序；③ 单阶段方法在极小目标上召回天然吃亏，与两阶段对比时若不控制输入分辨率，比较无意义。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS/肺结节；基线 nnDetection；主指标 lesion recall + FP/case + 实例 mask AP；24GB 单卡约 3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s39">S39</a> <a href="#source-s38">S38</a></li>
+</ul>
+<h3 id="section-1-8-3">1.8.3 级联误差传播与匹配口径</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 匹配规则标准化（IoU 阈值匹配 / 中心点包含 / 距离阈值），作为评估层而非模型层；② 级联端到端训练（检测与分割共享特征，减少第一阶段误差）；③ 不确定性驱动的二次复核（第一阶段低分候选送第二阶段更精细判别）⚠️待核。</li>
+<li><strong>必报指标</strong>：不同匹配规则下的 recall/FP 表（敏感性分析，最少 2 种规则）、级联各阶段的<strong>条件指标</strong>（给定检测正确时的分割 Dice）、端到端 vs 单阶段的配对比较（同一批病例、配对检验）。</li>
+<li><strong>该主题特有的坑</strong>：① 匹配规则不写清时，"FP"可以是真实病灶未被标注（见 1.2.1）；② 条件指标（只统计检测正确的病例）会系统性高估系统性能，必须与端到端指标并列；③ 用配对检验（同一病例上比较）而非独立均值比较，否则小样本下差异不可分辨。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS 的一批固定病例；基线 单阶段 nnU-Net vs 两阶段nnDetection+nnU-Net；主指标 两种匹配规则下的端到端 recall/FP + 配对检验 p 值；24GB 单卡约 1 GPU-day（复用已有预测）。</li>
+<li><strong>来源</strong>：<a href="#source-s6">S6</a> <a href="#source-s39">S39</a></li>
+</ul>
+<h3 id="section-1-8-4">1.8.4 筛查场景的假阳性抑制</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 候选过滤（形态学特征/体积/位置先验）；② 假阳性削减网络（对候选 patch 做二分类再筛）；③ FROC 框架下的多阈值工作点选择 <a href="#source-s40">S40</a>。</li>
+<li><strong>必报指标</strong>：<strong>FP/例 与 recall 的 FROC 曲线</strong>、在临床可接受 FP/例（例如 1/例）处的 recall、评分阈值的选择依据。</li>
+<li><strong>该主题特有的坑</strong>：① 只报单一工作点（固定阈值）的 recall/FP 无法体现系统权衡，筛查场景必须给 FROC；② 假阳性削减网络与主模型在同一验证集上挑选阈值 = 乐观偏倚，需要独立集；③ 阴性病例（无病灶）在训练集中占绝大多数，FP/例 的分母（每例 vs 每切片）不写清就差一个数量级。</li>
+<li><strong>最小可复现实验</strong>：数据 肺结节筛查集或 LiTS 阴性病例 ⚠️待核；基线 nnDetection 原始输出；方法位 加二级假阳性分类器；主指标 FROC + 1 FP/例处 recall；24GB 单卡约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s39">S39</a> <a href="#source-s40">S40</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.8.1 ROI 两阶段级联（检测框 → 局部分割）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.8.4 筛查场景的假阳性抑制”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s38">[S38] <a href="https://arxiv.org/abs/1703.06870" target="_blank" rel="noopener">He 等, Mask R-CNN</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1007/978-3-030-87240-3_51" target="_blank" rel="noopener">Baumgartner 等, nnDetection: A Self-configuring Method for Medical Object Detection</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s40">[S40] <a href="https://doi.org/10.1118/1.596358" target="_blank" rel="noopener">Chakraborty, Maximum likelihood analysis of free-response receiver operating characteristic (FROC) data</a> <span class="source-status" aria-label="来源状态：待核" title="⚠️">待核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-7.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-9.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

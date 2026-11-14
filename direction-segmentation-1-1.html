@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.1 器官与解剖结构分割 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.1</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.1 课 / 9</span><h1>器官与解剖结构分割</h1><p class="lesson-scope">范围提示：多类 OAR、层级标签（器官→亚区）</p><div class="lesson-summary"><p><strong>一句话定位</strong>：逐体素分肝、脾、肾等器官，多类含背景。</p>
+<p><strong>必报指标</strong>：per-organ Dice、HD95、NSD、器官检出率。</p>
+<p><strong>典型实现</strong>：nnU-Net [S1]、TotalSegmentator [S3]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-1-1">1.1.1 全身/多器官通用分割与标签体系</a><a href="#section-1-1-2">1.1.2 各向异性层厚与扫描协议鲁棒</a><a href="#section-1-1-3">1.1.3 薄壁与小器官的边界精度（肾上腺、胆囊、血管旁结构）</a><a href="#section-1-1-4">1.1.4 临床部署的推理预算（单例延迟与显存）</a><a href="#topic-1-5">从一例三维影像走到逐器官评价</a><a href="#topic-1-6">手算：总体好看时，小器官可能完全失败</a><a href="#topic-1-7">能运行的指标核对代码</a><a href="#topic-1-8">把 1.1 变成一次可复现练习</a><a href="#topic-1-9">自测与答案</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-1">从问题到复现</h2><p><strong>输入/输出</strong>：输入 CT 或 MRI 体数据（或 2D 切片序列）；输出逐体素的器官类别图（多类，含背景），或每个器官一个二值掩膜。
+<strong>任务设定</strong>：以 3D 全监督为主（密集标注、无交互）；2D 切片模型仍常见于资源受限场景。监督强度 = 全监督（每个器官有完整体素级标注）。
+<strong>临床动机</strong>：放疗危及器官（OAR）勾画、器官体积/功能评估、手术规划；也是几乎所有下游任务（病灶定位、纵向配准、放射组学）的解剖先验来源。</p>
+<h3 id="section-1-1-1">1.1.1 全身/多器官通用分割与标签体系</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 自配置 3D U-Net 流水线——nnU-Net 把预处理、patch size、网络深度、后处理全部由数据指纹推导，是当前事实基线 <a href="#source-s1">S1</a> <a href="#source-s2">S2</a>；② 大规模多结构模型——TotalSegmentator 在 1204 例常规临床 CT 上用 nnU-Net 分割 104 个解剖结构（27 器官 / 59 骨 / 10 肌肉 / 8 血管），测试集 Dice 0.943 <a href="#source-s3">S3</a>；③ 跨模态统一基准——AMOS 提供 500 例 CT + 100 例 MRI（多中心、多厂商、多期相、多病种），每例标注 15 个腹部器官，用来暴露"CT 上很强、MRI 上崩掉"的问题 <a href="#source-s4">S4</a>；④ 注意力门控——Attention U-Net 用软注意力压掉无关区域，是胰腺这类低对比器官的经典基线 <a href="#source-s5">S5</a>。</li>
+<li><strong>必报指标</strong>：per-organ Dice（同时给 macro 与按体积加权）、HD95、NSD、<strong>器官检出率</strong>（把某器官整块漏掉的比例）、体积相对误差。</li>
+<li><strong>该主题特有的坑</strong>：① 体素级类别极不平衡，食管、肾上腺这类结构体素占比极小，Dice 主体由肝/脾等大器官贡献，macro Dice 会<strong>系统性掩盖</strong>小器官失败——必须单列最差 3 个器官；② 标签体系不统一：同一器官不同数据集对"是否含血管/是否含腔静脉段"的边界定义不同，跨数据集拼标签会制造伪矛盾；③ 结构数量越多的模型，越依赖后处理（连通域、层级约束），报指标时不说后处理等于没报。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS（CT+MRI 统一协议）；基线 nnU-Net <code>3d_fullres</code>；主指标 macro Dice + 最差 3 器官 Dice + 器官检出率；24GB 单卡约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s2">S2</a> <a href="#source-s3">S3</a> <a href="#source-s4">S4</a></li>
+</ul>
+<h3 id="section-1-1-2">1.1.2 各向异性层厚与扫描协议鲁棒</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 多分辨率模型集成——TotalSegmentator 针对不同结构尺度使用不同分辨率的子模型，本质上是模型级路由 <a href="#source-s3">S3</a>（⚠️待核：具体分辨率切分只在原文正文，本次仅核到摘要：1204 例 CT、104 结构、Dice 0.943）；② spacing-aware 配置——nnU-Net 的重采样目标间距与 patch size 由训练集中位间距推导，而不是硬编码 <a href="#source-s1">S1</a>；③ 各向异性感知的 patch 形状（在层方向用更大的 patch 覆盖），属于工程变体 ⚠️待核（未见专门消融文献）。</li>
+<li><strong>必报指标</strong>：<strong>按层厚分层的 ΔDice</strong>（≤1mm vs ≥5mm 两组各自的 Dice 及差值）、through-plane 方向的 HD95、体积偏倚（模型 vs GT 的器官体积比）。</li>
+<li><strong>该主题特有的坑</strong>：① 把 5mm 层厚数据插值重采样到 1mm 会造出<strong>不存在的层间细节</strong>，模型在插值伪影上学到的规律在真实 1mm 数据上不成立；② HD95 在层厚大的病例上系统性偏大，跨协议平均 HD95 是没有意义的数字，只能分层报；③ 严重各向异性（如 0.6×0.6×5mm）时，2D 逐层模型反而可能赢 3D——所以"3D 一定更好"是错的先验。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 或 TotalSegmentator 公开集；做法：对同一批病例人为下采样到 5mm 层厚构造"低分辨率域"；基线 nnU-Net <code>3d_fullres</code>（原始间距）；主指标 分层 ΔDice 与 through-plane HD95；24GB 单卡约 2–3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s3">S3</a> <a href="#source-s1">S1</a></li>
+</ul>
+<h3 id="section-1-1-3">1.1.3 薄壁与小器官的边界精度（肾上腺、胆囊、血管旁结构）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 面/边界敏感损失（boundary loss、surface Dice loss）与高分辨率局部 patch 训练并用；② 两级 coarse-to-fine：低分辨率定位器官包围盒 → 在原分辨率 ROI 上重分割，等价于把有效分辨率翻倍 <a href="#source-s1">S1</a>（nnU-Net 的 cascade 配置即此思路）；③ 体积保持的形态学后处理（填洞、条件膨胀）。</li>
+<li><strong>必报指标</strong>：<strong>NSD（Normalized Surface Dice）</strong>、ASSD、HD95，Dice 仅作参考；小器官检出率。</li>
+<li><strong>该主题特有的坑</strong>：① 对小结构，Dice 对 1–2 个体素的边界偏移极不敏感（体积小、分子分母同步变化），"Dice 0.92"的肾上腺可能整体错位 5mm；② NSD 的容差 τ 不写清就完全不可比，metrics reloaded 明确指出指标必须连同参数一起报（见 <a href="#source-s6">S6</a>）；③ 标注本身边界模糊（肾上腺与周围脂肪的界面），任何"超过人类"的结论都需要 inter-observer 基线。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 小器官子集（肾上腺、胆囊、食管）；基线 nnU-Net + CE+Dice；对照加 boundary loss；主指标 NSD@2mm + HD95；24GB 单卡约 1 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s6">S6</a> <a href="#source-s7">S7</a> <a href="#source-s1">S1</a></li>
+</ul>
+<h3 id="section-1-1-4">1.1.4 临床部署的推理预算（单例延迟与显存）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 模型压缩（INT8 量化、结构化剪枝）与知识蒸馏（小模型学大模型软标签）；② 推理工程：MONAI 提供滑动窗推理、缓存与部署封装 <a href="#source-s8">S8</a>；③ 输入裁剪：先低分辨率定位再局部高分辨率推断，等价于省掉 70%+ 的滑窗位置（思路同 1.1.3 的 cascade）。</li>
+<li><strong>必报指标</strong>：<strong>单例端到端延迟分解</strong>（IO + 重采样 + 归一化 + 前向 + 后处理，逐项）、峰值显存、加速后的 Dice 损失。</li>
+<li><strong>该主题特有的坑</strong>：① 预处理（重采样到目标间距 + 窗宽窗位 + 归一化）常比前向本身更耗 CPU 时间，只报 GPU 前向时间等于美化 3–5 倍；② 任何延迟数字离开"同一台机器 + 同一 batch size + 冷/热缓存"就没有意义，必须写死测试条件；③ 量化对分割的影响集中在低对比度边界，用平均 Dice 看不出损失，要看 NSD。</li>
+<li><strong>最小可复现实验</strong>：数据 任选 20 例 CT（AMOS 即可）；基线 nnU-Net 全流程，测逐阶段耗时；主指标 延迟分解表 + 量化前后 NSD 差；单卡即可，约 2–4 小时。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a> <a href="#source-s1">S1</a></li>
+</ul>
+<h3 id="topic-1-5">从一例三维影像走到逐器官评价</h3>
+<p>把一例 CT 看成三维数组 <code>image[z, y, x]</code>，标注看成同形状的整数数组 <code>label[z, y, x]</code>。背景为 0，其余整数各代表一个器官。模型输出每个体素属于各类别的分数，推理时取最高分得到预测标签。开始实验前，要把“左肾”“右肾”是否分开、血管是否计入器官边界写入标签字典。不同数据集即使用了同一个器官名称，边界定义也可能不同；跨数据集合并时先核对标签说明。<a href="#source-s2">S2</a> <a href="#source-s4">S4</a></p>
+<figure class="lesson-figure"><svg aria-label="器官分割流程：影像与标签核对，按患者划分，训练，逐例评价，失败病例复查" role="img" style="width:100%;max-width:720px" viewbox="0 0 720 150"><g fill="#193e51" stroke="#83e4c7" stroke-width="2"><rect height="72" rx="12" width="125" x="5" y="38"></rect><rect height="72" rx="12" width="125" x="150" y="38"></rect><rect height="72" rx="12" width="125" x="295" y="38"></rect><rect height="72" rx="12" width="125" x="440" y="38"></rect><rect height="72" rx="12" width="130" x="585" y="38"></rect></g><g fill="#e8f7f5" font-size="15" text-anchor="middle"><text x="67" y="81">标签核对</text><text x="212" y="81">患者划分</text><text x="357" y="81">训练基线</text><text x="502" y="81">逐器官评价</text><text x="650" y="81">失败复查</text></g><g fill="#ffd58d" font-size="22"><text x="132" y="80">→</text><text x="277" y="80">→</text><text x="422" y="80">→</text><text x="567" y="80">→</text></g></svg><figcaption>一例的所有切片跟随患者进入同一数据分组；指标先逐器官、逐例计算，再汇总。</figcaption></figure>
+<h3 id="topic-1-6">手算：总体好看时，小器官可能完全失败</h3>
+<p>下面是<strong>教学构造数据</strong>。某例中，大器官真值 100 个体素、预测 100 个、交集 90 个，Dice 为 <code>2×90/(100+100)=0.90</code>。小器官真值 10 个体素，模型一个也没预测到，Dice 为 <code>0</code>。如果把两类前景体素合并，整体 Dice 是 <code>2×90/(110+100)≈0.857</code>；两个器官的 macro Dice 却是 <code>(0.90+0)/2=0.45</code>。两个数字回答的问题不同。课程实验至少同时报每器官结果、macro 汇总、最差器官和整块漏检次数。对薄壁结构再报带毫米容差的表面指标，并写明体素间距与容差。<a href="#source-s6">S6</a></p>
+<h3 id="topic-1-7">能运行的指标核对代码</h3>
+<p>把下段保存为 <code>check_dice.py</code>，用 <code>python check_dice.py</code> 运行。这里用集合代表前景体素，专门核对上面的手算；真实实验还须读取三维标签、核对仿射和间距，并逐患者执行。</p>
+<pre><code class="language-python">def dice(truth, predicted):
+    if not truth and not predicted:
+        raise ValueError("空真值和空预测的处理规则须在实验前约定")
+    return 2 * len(truth &amp; predicted) / (len(truth) + len(predicted))
+
+large_truth = set(range(100))
+large_pred = set(range(90)) | set(range(200, 210))
+small_truth = set(range(100, 110))
+small_pred = set()
+
+large = dice(large_truth, large_pred)
+small = dice(small_truth, small_pred)
+pooled = dice(large_truth | small_truth, large_pred | small_pred)
+print(f"large={large:.3f}, small={small:.3f}, macro={(large+small)/2:.3f}, pooled={pooled:.3f}")
+assert (large, small) == (0.9, 0)
+</code></pre>
+<p>这段代码的 <code>pooled</code> 会把两类都视作前景。多类器官任务还应检查预测是否把一种器官错标为另一种；仅靠前景合并会漏掉这种错误。</p>
+<h3 id="topic-1-8">把 1.1 变成一次可复现练习</h3>
+<p>先下载 AMOS 的许可允许使用的数据，确认 CT/MRI、标签编号和官方划分；以患者为单位划分开发与测试。保留原始病例清单、预处理配置和每例间距。训练 <code>nnU-Net 3d_fullres</code> 基线 <a href="#source-s2">S2</a>，并保存配置、随机种子和模型选择依据。评估时先导出逐患者、逐器官 Dice，再算 macro、最差三器官、整块漏检率；若比较不同层厚，按原始层厚分层。挑选至少一个漏检和一个边界失败病例，把影像、真值和预测并排复查。最后写清标签边界、后处理和测试硬件，读者才能判断数字是否可比。</p>
+<h3 id="topic-1-9">自测与答案</h3>
+<ol>
+<li><strong>问题</strong>：上面的教学数据若只报告 <code>pooled≈0.857</code>，读者会漏掉什么？<strong>答案</strong>：小器官被完全漏检；必须看逐器官和 macro 指标。</li>
+<li><strong>问题</strong>：同一患者的多个切片能分到训练和测试两边吗？<strong>答案</strong>：不能；相邻切片高度相关，需先按患者划分，再展开切片或 patch。</li>
+<li><strong>问题</strong>：两个模型 NSD 数字相同就能比较边界吗？<strong>答案</strong>：先核对表面距离容差、单位、体素间距、空结构规则和评价集；这些口径一致后再比较。</li>
+</ol></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.1.1 全身/多器官通用分割与标签体系”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“自测与答案”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1904.08128" target="_blank" rel="noopener">Isensee 等, Automated Design of Deep Learning Methods for Biomedical Image Segmentation（nnU-Net 预印本；与期刊版标题不同）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1148/ryai.230024" target="_blank" rel="noopener">Wasserthal 等, TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://arxiv.org/abs/2206.08023" target="_blank" rel="noopener">Ji 等, AMOS: A Large-Scale Abdominal Multi-Organ Benchmark for Versatile Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s5">[S5] <a href="https://arxiv.org/abs/1804.03999" target="_blank" rel="noopener">Oktay 等, Attention U-Net: Learning Where to Look for the Pancreas</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1186/s12880-015-0068-x" target="_blank" rel="noopener">Taha &amp; Hanbury, Metrics for evaluating 3D medical image segmentation: analysis, selection, and tool</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener">Cardoso 等, MONAI: An open-source framework for deep learning in healthcare</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><span></span><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-2.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

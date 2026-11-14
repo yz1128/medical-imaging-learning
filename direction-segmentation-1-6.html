@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.6 不确定性估计与失败检测 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.6</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.6 课 / 9</span><h1>不确定性估计与失败检测</h1><p class="lesson-scope">范围提示：MC dropout、deep ensemble；指标是失败检出的 AUROC，不是平均 Dice</p><div class="lesson-summary"><p><strong>一句话定位</strong>：掩膜之外再输出不确定性或失败概率。</p>
+<p><strong>必报指标</strong>：ECE、失败检出 AUROC、风险-覆盖率曲线。</p>
+<p><strong>典型实现</strong>：MC dropout [S28]、Deep ensembles [S29]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-6-1">1.6.1 体素级不确定性与校准</a><a href="#section-1-6-2">1.6.2 病例级失败检测与选择性预测</a><a href="#section-1-6-3">1.6.3 分布外（OOD）与跨域不确定性</a><a href="#section-1-6-4">1.6.4 不确定性驱动的主动学习与复核分流</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-6">从问题到复现</h2><p><strong>输入/输出</strong>：输入图像；输出预测掩膜 + 体素级/病例级不确定性（熵、方差、预测置信度），或病例级"失败概率"。
+<strong>任务设定</strong>：2D/3D、全监督训练 + 推理期不确定性估计；无交互，但常与人工复核流程耦合。
+<strong>临床动机</strong>：自动分割进临床的安全前提是"知道自己什么时候错"——把高不确定病例路由给医生复核，比追求平均 Dice 提升更能降低临床风险。</p>
+<h3 id="section-1-6-1">1.6.1 体素级不确定性与校准</h3>
+<ul>
+<li><strong>核心方法族</strong>：① MC dropout——推理时保留 dropout 做多次前向近似贝叶斯后验 <a href="#source-s28">S28</a>；② Deep ensembles——多个独立初始化模型集成，通常校准更好但成本 ×N <a href="#source-s29">S29</a>；③ 医学分割专用校准研究——Mehrtash 等系统比较了分割任务的校准与不确定性估计方法 <a href="#source-s30">S30</a>，校准度量本身也有经典工作 <a href="#source-s31">S31</a>。</li>
+<li><strong>必报指标</strong>：<strong>ECE</strong>（期望校准误差）、体素级/病例级 AUROC（用不确定性预测"体素错"）、不确定性-误差相关性（如 Dice 与平均熵的 Spearman）、以及计算成本（前向次数）。</li>
+<li><strong>该主题特有的坑</strong>：① 分割的校准定义不唯一（体素级 vs 病例级 vs 结构级），口径不同 ECE 差很多，见 <a href="#source-s6">S6</a> 对"指标需带参数"的要求；② MC dropout 的不确定性对<strong>分布内</strong>错误不敏感，只在分布外才拉开差距——用它做分布内失败检测会失望；③ 集成模型提升的往往是不确定性质量而非 Dice，评审容易误读成"没提升"。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 子集；基线 nnU-Net 单模型 vs 5-model ensemble vs MC dropout（T=20）；主指标 ECE + 病例级 AUROC（预测 Dice&lt;0.7）；24GB 单卡约 1–2 GPU-day（复用已训练权重）。</li>
+<li><strong>来源</strong>：<a href="#source-s28">S28</a> <a href="#source-s29">S29</a> <a href="#source-s30">S30</a> <a href="#source-s31">S31</a></li>
+</ul>
+<h3 id="section-1-6-2">1.6.2 病例级失败检测与选择性预测</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 无 GT 的质量预测——反向分类精度（RCA）用代理标注者/图谱数据库反查预测质量 <a href="#source-s32">S32</a>；② 质量回归网络（用图像 + 预测掩膜回归 Dice）⚠️待核；③ 选择性预测框架：设覆盖率-风险曲线，低于阈值交人工。</li>
+<li><strong>必报指标</strong>：<strong>失败检出 AUROC</strong>、风险-覆盖率曲线（AURC）、在固定覆盖率（如 80%）下的平均 Dice、每例复核成本。</li>
+<li><strong>该主题特有的坑</strong>：① "失败"的阈值定义（Dice&lt;0.7? &lt;0.5?）直接决定 AUROC，必须写死并与临床后果挂钩；② 质量回归网络在训练中心表现好，跨中心因"分布外错误形态"失效——这正是 1.9 的交叉点；③ 选择性预测的收益必须与人工复核成本一起报，否则"提高平均 Dice"只是把难例藏起来。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS（训练/测试同中心）+ 一个外部中心集；基线 nnU-Net + 熵质量分数 + RCA；主指标 失败检出 AUROC + 风险-覆盖率曲线；24GB 单卡约 1 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s32">S32</a> <a href="#source-s30">S30</a> <a href="#source-s33">S33</a></li>
+</ul>
+<h3 id="section-1-6-3">1.6.3 分布外（OOD）与跨域不确定性</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 输入空间 OOD 检测（重建误差、密度估计）⚠️待核；② 特征空间距离（Mahalanobis、能量分数）⚠️待核；③ 结构级/拓扑不确定性（如把不确定性建模在形状空间）——2025 年 Media 上的结构性不确定性工作可作入口 <a href="#source-s33">S33</a>。</li>
+<li><strong>必报指标</strong>：OOD vs ID 的 AUROC、跨中心 Dice 与不确定性的相关性、误校准幅度（ECE 在 OOD 上的退化）。</li>
+<li><strong>该主题特有的坑</strong>：① 医学 OOD 往往是"同解剖、不同协议"（层厚、对比剂、机型），与自然图像的"不同物体"完全不同，通用 OOD 方法常常失效；② 不确定性高不等于错误——低质量图像上模型可以"正确地不确定"，把不确定性直接当错误率会高估风险；③ 评测集构造方式（按中心分 vs 按协议分）会改变结论，必须写清划分。</li>
+<li><strong>最小可复现实验</strong>：数据 两个中心同任务数据（AMOS + 外部腹部 CT ⚠️待核可得性）；基线 nnU-Net + 能量分数 / ensemble 方差；主指标 OOD AUROC + 跨中心校准退化；24GB 单卡约 1 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s33">S33</a> <a href="#source-s29">S29</a></li>
+</ul>
+<h3 id="section-1-6-4">1.6.4 不确定性驱动的主动学习与复核分流</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 不确定性采样（选熵最高的病例送标）；② 多样性 + 不确定性混合采样（避免只选同类难例）⚠️待核；③ 复核分流策略（按风险排序，人工只看前 k%）。</li>
+<li><strong>必报指标</strong>：<strong>达到目标 Dice 所需的标注例数</strong>（学习曲线）、单位标注成本下的 Dice 增益、复核分流后剩余病例的错误率。</li>
+<li><strong>该主题特有的坑</strong>：① 不确定性采样的收益在标注预算较小时明显、预算较大时退化，必须报整条曲线；② 反复选"最难"的病例会导致训练集分布偏移，模型在常见病例上退化而总 Dice 不变；③ 主动学习的标注成本按"例"还是"体素/器官"计，结论完全不同（3D 场景一例可能多个器官）。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS，初始 10 例，每轮加 5 例，共 5 轮；基线 随机采样 vs 熵采样；主指标 Dice vs 标注例数曲线 + 常见病例 Dice；24GB 单卡约 3–4 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s28">S28</a> <a href="#source-s29">S29</a> ＋ 主动学习策略的专门文献 ⚠️待核</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.6.1 体素级不确定性与校准”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.6.4 不确定性驱动的主动学习与复核分流”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1506.02142" target="_blank" rel="noopener">Gal &amp; Ghahramani, Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s29">[S29] <a href="https://arxiv.org/abs/1612.01474" target="_blank" rel="noopener">Lakshminarayanan 等, Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s30">[S30] <a href="https://doi.org/10.1109/TMI.2020.3006437" target="_blank" rel="noopener">Mehrtash 等, Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s31">[S31] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等, On Calibration of Modern Neural Networks</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s32">[S32] <a href="https://doi.org/10.1109/TMI.2017.2665165" target="_blank" rel="noopener">Valindria 等, Reverse Classification Accuracy: Predicting Segmentation Performance in the Absence of Ground Truth</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s33">[S33] <a href="https://doi.org/10.1016/j.media.2025.103602" target="_blank" rel="noopener">Yang 等, Structural uncertainty estimation for medical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-5.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-7.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

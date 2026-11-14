@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像分类：判断这张影像属于哪一类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
-<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
 <main class="shell">
 <section id="overview" class="deep-lesson">
 <h1>图像分类：判断这张影像属于哪一类</h1>
@@ -27,6 +27,16 @@
 </table></div>
 <p>读法：每一代都在换掉上一代的实际困难，但<strong>新模型不等于更好</strong>。AlexNet 的贡献是范式，不是某个指标。</p>
 </section>
+<section id="subdirections" class="deep-lesson"><h2>九个细分方向</h2><p>按任务与评价口径浏览子方向；每项的定义、方法、指标和来源见专题页。</p><ol><li id="sub-2-1"><a href="direction-classification-2-1.html">二分类异常筛查</a></li>
+<li id="sub-2-2"><a href="direction-classification-2-2.html">多病种多标签</a></li>
+<li id="sub-2-3"><a href="direction-classification-2-3.html">分型与分级</a></li>
+<li id="sub-2-4"><a href="direction-classification-2-4.html">弱监督分类</a></li>
+<li id="sub-2-5"><a href="direction-classification-2-5.html">切片到患者聚合</a></li>
+<li id="sub-2-6"><a href="direction-classification-2-6.html">长尾与不均衡</a></li>
+<li id="sub-2-7"><a href="direction-classification-2-7.html">校准与不确定性</a></li>
+<li id="sub-2-8"><a href="direction-classification-2-8.html">可解释与读者研究</a></li>
+<li id="sub-2-9"><a href="direction-classification-2-9.html">基础模型微调分类</a></li></ol><p><a href="direction-classification-topics.html#subdirections">查看九个细分方向的对照表 →</a></p></section>
+
 <section id="workflow" class="deep-lesson">
 <h2>现在怎么做（五步）</h2>
 <h3>1. 数据与标签</h3>
@@ -67,21 +77,10 @@
 <li>把报告文本抽出的标签当金标准，却不写抽取规则。</li>
 </ul>
 </section>
-<section id="next" class="deep-lesson">
-<h2>下一步衔接</h2>
-<p>按这个顺序走，不要跳：</p>
-<ol>
-<li>先把指标吃透：<a href="roadmap.html#case-dice">Dice 算例</a>（分割用 Dice，分类用 AUC 与校准，是两套不能互相替代的口径）</li>
-<li><a href="roadmap.html#plan">数据管线与评价（第 4–6 周）</a></li>
-<li><a href="roadmap.html#first-project">第一个闭环项目</a></li>
-<li><a href="roadmap.html#reproducibility">复现报告</a>该记录什么</li>
-<li>在真实病例上<a href="viewer.html">看影像长什么样、窗宽窗位怎么改</a></li>
-<li>五个方向之间的关系：<a href="panorama.html#section-3">概念图</a></li>
-</ol>
-</section>
+<section id="next" class="deep-lesson"><h2>建议学习顺序</h2><p>从共享基础开始，逐课学习方法与评价，最后完成一个项目。</p><ol><li><a href="direction-classification-foundation.html">第 0 课：共享基础</a></li><li><a href="direction-classification-2-1.html">第 2.1 课</a></li><li><a href="direction-classification-2-2.html">第 2.2 课</a></li><li><a href="direction-classification-2-3.html">第 2.3 课</a></li><li><a href="direction-classification-2-4.html">第 2.4 课</a></li><li><a href="direction-classification-2-5.html">第 2.5 课</a></li><li><a href="direction-classification-2-6.html">第 2.6 课</a></li><li><a href="direction-classification-2-7.html">第 2.7 课</a></li><li><a href="direction-classification-2-8.html">第 2.8 课</a></li><li><a href="direction-classification-2-9.html">第 2.9 课</a></li><li><a href="direction-classification-appendix.html">附录、清单与来源</a></li><li><a href="roadmap.html#first-project">实践项目与复现报告</a></li></ol></section>
 <section id="combinations" class="deep-lesson">
-<h2>可组合方向</h2>
-<p>唯一依据是站内图谱边表 <code>glossary-graph.json</code>。<code>classification</code> 在边表里有 6 条入边（胸片、超声、迁移学习是 <code>used_in</code>，分割是 <code>contrast</code>，AUC 与校准是 <code>depends</code>）。下面三条都能追溯到边表：</p>
+<h2>可组合方向</h2><p class="related-course">跨方向课程：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p>
+<p>以下组合对应 <code>glossary-graph.json</code> 的关系边；每条问题都需在固定数据划分与终点定义下验证。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr><th>组合</th><th>依据边</th><th>一句可执行的问题</th></tr>
@@ -90,16 +89,18 @@
 <tr><td>分类 ← 分割</td><td><code>segmentation</code> —[contrast]→ <code>classification</code>（一个输出掩膜，一个输出类别或概率）</td><td>同一批胸片，先用分割模型裁出病灶区域再分类，与整图输入相比，校准曲线的形状有没有改善？</td></tr>
 <tr><td>分类 ← 迁移学习</td><td><code>transfer</code> —[used_in]→ <code>classification</code></td><td>把骨干初始化从自然图像预训练换成放射影像预训练，同一批测试集上的灵敏度与校准各变多少？</td></tr>
 <tr><td>分类 → 评估口径</td><td><code>auc</code> —[depends]→ <code>classification</code>、<code>calibration</code> —[depends]→ <code>classification</code></td><td>把阈值固定在同一灵敏度下再比特异度，结论会不会和「比 AUC」不一样？</td></tr>
+<tr><td>分类 + 域泛化</td><td><code>classification —[used_in]→ domain</code></td><td>固定分类模型后，在独立中心分别报告 AUC、灵敏度与校准。</td></tr>
+<tr><td>分类 + 预后</td><td><code>classification —[pipeline]→ prognosis</code></td><td>将训练集内得到的分型结果加入预后模型，对照仅用临床变量的模型。</td></tr>
 </tbody>
 </table></div>
 <p><strong>和概念图的区别</strong>：<a href="panorama.html#section-3">概念图</a> 讲同一张图能提不同问题；这里是两个任务接成一条流水线，或两种指标口径互相牵制。</p>
-<p><strong>暂时不能写</strong>：分类 + 域泛化、分类 + 预后。图谱里 <code>classification → domain</code>、<code>classification → prognosis</code> 两条边还不存在，需先补边，页面不得先写（缺口记录在案）。</p>
+
 </section>
 <section id="first-reproduction" class="deep-lesson">
 <h2>入门第一份复现</h2>
 <p><strong>任务</strong>：用公开胸片数据做一次多标签分类，并把划分、阈值、校准三件事写清楚。</p>
 <p><strong>为什么选它</strong>：影像与标签都公开，任务定义清楚，最容易暴露「划分泄漏」和「校准差」这两个真问题。</p>
-<p><strong>数据事实</strong>：MIMIC-CXR（<code>Sci Data 2019;6(1):317</code>）是公开胸片库，影像与报告文本配对，访问要在 PhysioNet 完成认证与培训，不是点开就能下载。NIH ChestX-ray14 与 CheXpert 同样公开，但标签由报告文本或规则抽取，噪声特性不同。<strong>各集合的具体样本量、类别数、许可条款以各自下载页为准</strong>，本页不写具体数字。</p>
+<p><strong>数据事实</strong>：MIMIC-CXR（<code>Sci Data 2019;6(1):317</code>）是公开胸片库，影像与报告文本配对，访问要在 PhysioNet 完成认证与培训，不是点开就能下载。NIH ChestX-ray14 与 CheXpert 同样公开，但标签由报告文本或规则抽取，噪声特性不同。<strong>数据规模：MIMIC-CXR 为 377,110 张影像 / 227,835 次检查；CheXpert 为 224,316 张影像 / 65,240 名患者；ChestX-ray14 为 112,120 张影像。数字来自各集合论文或官网，不能把影像数当患者数</strong>。</p>
 <p><strong>最小验收（不是刷分）</strong>：</p>
 <ol>
 <li>划分清单落盘，同一患者只出现一次。</li>
@@ -112,17 +113,45 @@
 <hr />
 <h3>本页待核 / 缺口</h3>
 <ul>
-<li>各公开胸片集合的规模与许可条款：以各自下载页为准，本页未写数字。</li>
-<li><code>classification → domain</code>、<code>classification → prognosis</code> 两条图谱边缺失，第「可组合方向」节因此只有三条。</li>
-<li>校准的常用度量（Brier 分数、ECE）本站词典尚未收录，本页只用文字说明。</li>
+<li>已核：MIMIC-CXR 377,110 张影像 / 227,835 次检查（<a href="https://physionet.org/content/mimic-cxr/">PhysioNet</a>）；CheXpert 224,316 张 / 65,240 名患者（<a href="https://stanfordmlgroup.github.io/competitions/chexpert/">官网</a>）；ChestX-ray14 112,120 张（<a href="https://arxiv.org/abs/1705.02315">论文</a>）。实际训练仍需按患者 ID 和许可筛选，记录最终纳入人数。</li>
+<li>已补：分类与域泛化、分类与预后的图谱边及组合示例见上节。</li>
+<li>已补：<a href="glossary.html#brier">Brier 分数</a>与<a href="glossary.html#ece">ECE</a> 已进入词典；概率评价同时看校准曲线。</li>
 </ul>
 </section>
-<section id="sources"><h2>进一步阅读</h2><ol class="sources">
+<section id="sources"><h2>参考来源</h2><ol class="sources">
 <li><a href="https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">Krizhevsky A, Sutskever I, Hinton GE. ImageNet Classification with Deep Convolutional Neural Networks (NIPS 2012)</a></li>
 <li><a href="https://arxiv.org/abs/1711.05225" target="_blank" rel="noopener">Rajpurkar P, et al. CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning (2017)</a></li>
 <li><a href="https://europepmc.org/article/MED/31831740" target="_blank" rel="noopener">Johnson AEW, et al. MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports. Sci Data 2019;6(1):317</a></li>
 <li><a href="https://europepmc.org/article/MED/36204533" target="_blank" rel="noopener">Mei X, et al. RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning. Radiol Artif Intell 2022;4(5):e210315</a></li>
 <li><a href="https://physionet.org/content/mimic-cxr/" target="_blank" rel="noopener">MIMIC-CXR 数据库下载页（PhysioNet，需认证访问）</a></li>
-</ol></section></main>
+<li id="ref-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等. CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison. arXiv 预印本 2019</a></li>
+<li id="ref-s3">[S3] <a href="https://arxiv.org/abs/1705.02315" target="_blank" rel="noopener">Wang 等. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks. CVPR 2017</a></li>
+<li id="ref-s8">[S8] <a href="https://doi.org/10.1001/jama.2017.14585" target="_blank" rel="noopener">Bejnordi 等. Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer（Camelyon16）. JAMA 2017</a></li>
+<li id="ref-s11">[S11] <a href="https://arxiv.org/abs/1802.04712" target="_blank" rel="noopener">Ilse 等. Attention-based Deep Multiple Instance Learning（ABMIL）. arXiv 预印本 2018</a></li>
+<li id="ref-s13">[S13] <a href="https://arxiv.org/abs/2106.00908" target="_blank" rel="noopener">Shao 等. TransMIL: Transformer based Correlated Multiple Instance Learning. arXiv 预印本 2021</a></li>
+<li id="ref-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等. Multiple instance learning: A survey of problem characteristics and applications. Pattern Recognition 2018</a></li>
+<li id="ref-s16">[S16] <a href="https://arxiv.org/abs/1708.02002" target="_blank" rel="noopener">Lin 等. Focal Loss for Dense Object Detection. arXiv 预印本 2017</a></li>
+<li id="ref-s19">[S19] <a href="https://arxiv.org/abs/2007.07314" target="_blank" rel="noopener">Menon 等. Long-tail learning via logit adjustment. arXiv 预印本 2020</a></li>
+<li id="ref-s20">[S20] <a href="https://doi.org/10.1016/j.neunet.2018.07.011" target="_blank" rel="noopener">Buda 等. A systematic study of the class imbalance problem in convolutional neural networks. Neural Networks 2018</a></li>
+<li id="ref-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier. The Precision-Recall Plot Is More Informative than the ROC Plot…. PLOS ONE 2015</a></li>
+<li id="ref-s22">[S22] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等. On Calibration of Modern Neural Networks. arXiv 预印本 2017</a></li>
+<li id="ref-s23">[S23] <a href="https://arxiv.org/abs/1909.10155" target="_blank" rel="noopener">Kumar 等. Verified Uncertainty Calibration. arXiv 预印本 2019</a></li>
+<li id="ref-s27">[S27] <a href="https://arxiv.org/abs/2107.07511" target="_blank" rel="noopener">Angelopoulos &amp; Bates. A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification. arXiv 预印本 2021</a></li>
+<li id="ref-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv. Selective Classification for Deep Neural Networks. arXiv 预印本 2017</a></li>
+<li id="ref-s29">[S29] <a href="https://arxiv.org/abs/1610.02391" target="_blank" rel="noopener">Selvaraju 等. Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. arXiv 预印本 2016</a></li>
+<li id="ref-s30">[S30] <a href="https://arxiv.org/abs/1810.03292" target="_blank" rel="noopener">Adebayo 等. Sanity Checks for Saliency Maps. arXiv 预印本 2018</a></li>
+<li id="ref-s31">[S31] <a href="https://doi.org/10.1148/ryai.2021200267" target="_blank" rel="noopener">Arun 等. Assessing the Trustworthiness of Saliency Maps for Localizing Abnormalities in Medical Imaging. Radiol Artif Intell 2021</a></li>
+<li id="ref-s34">[S34] <a href="https://arxiv.org/abs/2303.00915" target="_blank" rel="noopener">Zhang 等. BiomedCLIP: a multimodal biomedical foundation model pretrained from fifteen million scientific image-text pairs. arXiv 预印本 2023</a></li>
+<li id="ref-s38">[S38] <a href="https://doi.org/10.1148/ryai.210315" target="_blank" rel="noopener">Mei 等. RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning. Radiol Artif Intell 2022</a></li>
+<li id="ref-s39">[S39] <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu 等. LoRA: Low-Rank Adaptation of Large Language Models. arXiv 预印本 2021</a></li>
+<li id="ref-s44">[S44] <a href="https://doi.org/10.1109/TKDE.2015.2457911" target="_blank" rel="noopener">Gutierrez 等. Ordinal Regression Methods: Survey and Experimental Study. IEEE TKDE 2016</a></li>
+<li id="ref-s46">[S46] <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Cohen. Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. Psychol Bull 1968</a></li>
+<li id="ref-s47">[S47] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等. Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves. Biometrics 1988</a></li>
+<li id="ref-s53">[S53] <a href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener">Kapoor &amp; Narayanan. Leakage and the Reproducibility Crisis in ML-based Science. arXiv 预印本 2022</a></li>
+<li id="ref-s2">[S2] <a href="https://arxiv.org/abs/2004.09167" target="_blank" rel="noopener">Smit 等，CheXbert: Combining Automatic Labelers and Expert Annotations for Accurate Radiology Report Labeling Using BERT，2020（arXiv:2004.09167）</a></li>
+<li id="ref-s45">[S45] <a href="https://doi.org/10.1097/PAS.0000000000001678" target="_blank" rel="noopener">van der Kwast 等，The 2019 International Society of Urological Pathology (ISUP) Consensus Conference on Grading of Prostatic Carcinoma，Am J Surg Pathol 2021（DOI 10.1097/PAS.0000000000001678）</a></li>
+<li id="ref-s9">[S9] <a href="https://doi.org/10.1038/s41591-019-0508-1" target="_blank" rel="noopener">Campanella 等，Clinical-grade computational pathology using weakly supervised deep learning on whole slide images，Nat Med 2019（DOI 10.1038/s41591-019-0508-1）</a></li>
+</ol></section>
+</main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
 <script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

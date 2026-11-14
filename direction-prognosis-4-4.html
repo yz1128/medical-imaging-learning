@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.4 纵向轨迹建模 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.4</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.4 课 / 9</span><h1>纵向轨迹建模</h1><p class="lesson-scope">范围提示：多时点影像、joint model（纵向指标 + 生存联合）</p><div class="lesson-summary"><p><strong>一句话定位</strong>：把多时点测量当过程而非快照，建模「轨迹到结局」。</p>
+<p><strong>必报指标</strong>：测量次数与间隔分布、动态预测 AUC/Brier。</p>
+<p><strong>典型实现</strong>：joint model [S13][S14]；landmark Cox [S20]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-4-0">4.4.0 写死项</a><a href="#section-4-4-1">4.4.1 轨迹特征化（斜率 / 面积 / 时间加权均值）</a><a href="#section-4-4-2">4.4.2 Joint model（纵向指标 + 生存联合建模）</a><a href="#section-4-4-3">4.4.3 Landmark 动态预测 vs Joint model 的对比</a><a href="#section-4-4-4">4.4.4 信息性缺失与不规则采样</a><a href="#topic-4-6">从“连续测量”定义预测问题</a><a href="#topic-4-7">手算：不等间隔不能当成等间隔</a><a href="#topic-4-8">三种模型怎样公平比较</a><a href="#topic-4-9">最小复现实验卡</a><a href="#topic-4-10">自测与答案</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-4-4">从问题到复现</h2><p><strong>这个子方向回答</strong>：把"多时点测量"当成过程而不是快照，建模"过程形态 → 结局"。这是 04 区别于 03 的核心。</p>
+<h3 id="section-4-4-0">4.4.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主结局</td>
+<td>OS / PFS（连续过程 + 事件时间联合）；或"轨迹类型"本身（无监督）</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>同 <a href="direction-prognosis-foundation.html#section-4-0">§4.0</a></td>
+</tr>
+<tr>
+<td>时间原点</td>
+<td>治疗首日；所有测量时点记为 <code>days_from_origin</code>，<strong>禁止</strong>用绝对日期做模型输入</td>
+</tr>
+<tr>
+<td>删失</td>
+<td>时间部分同 <a href="direction-prognosis-4-1.html#section-4-1">§4.1</a>；纵向部分需记录"因死亡/进展而终止测量"这一信息性缺失</td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>每次影像的 <code>days_from_origin</code> 必须真实；不允许把不等间隔插值成等间隔而不声明</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>测量次数分布（中位数/IQR）、间隔分布、缺失机制说明、联合模型的关联参数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-4-1">4.4.1 轨迹特征化（斜率 / 面积 / 时间加权均值）</h3>
+<ul>
+<li><strong>方法</strong>：每个病人拟合个体内轨迹（线性/混合效应），抽取斜率、截距、AUC（梯形法）、峰值时间；<strong>只用截断到预测时点的数据</strong>。</li>
+<li><strong>必报</strong>：拟合所需最少测量次数、轨迹参数与结局的关联、与"仅基线"模型的增量。</li>
+<li><strong>坑</strong>：用完整随访轨迹算斜率再去预测早期事件 = 时间泄漏；测量次数 ≥3 才谈斜率，2 次只能算差值与平均变化率。</li>
+<li><strong>来源</strong>：<a href="#source-s13">S13</a><a href="#source-s14">S14</a></li>
+</ul>
+<h3 id="section-4-4-2">4.4.2 Joint model（纵向指标 + 生存联合建模）</h3>
+<ul>
+<li><strong>方法</strong>：共享随机效应 joint model <a href="#source-s13">S13</a><a href="#source-s14">S14</a>：纵向子模型（混合效应）+ 生存子模型（Cox），通过随机效应关联；可做动态预测（用截至 t 的轨迹更新生存概率）。</li>
+<li><strong>必报</strong>：关联参数（α）及其显著性、动态预测在各时点的 AUC/Brier score、模型与 landmark Cox 的对照。</li>
+<li><strong>坑</strong>：
+  1. 把纵向子模型的拟合值当成"已知协变量"塞进 Cox → 回归稀释偏倚（attenuation），必须用联合估计 <a href="#source-s13">S13</a>。
+  2. 动态预测的评估时点泄漏：预测 t 时刻生存概率只能用 ≤ t 的数据，t 之后的数据连"用于验证"都不能进特征。</li>
+<li><strong>来源</strong>：<a href="#source-s13">S13</a><a href="#source-s14">S14</a></li>
+</ul>
+<h3 id="section-4-4-3">4.4.3 Landmark 动态预测 vs Joint model 的对比</h3>
+<ul>
+<li><strong>方法</strong>：在多个 landmark 时点（如 3/6/12 个月）分别训练 Cox，与 joint model 的动态预测比较。</li>
+<li><strong>必报</strong>：各 landmark 时点的 AUC/Brier、训练成本、样本损失（landmark 前的早期事件被排除多少）。</li>
+<li><strong>坑</strong>：landmark 分析丢掉早期事件，事件少时非常昂贵；joint model 参数化假设更强。⚡ 两者没有普适优劣，需按事件数与时点数并列报。</li>
+<li><strong>来源</strong>：<a href="#source-s20">S20</a><a href="#source-s13">S13</a></li>
+</ul>
+<h3 id="section-4-4-4">4.4.4 信息性缺失与不规则采样</h3>
+<ul>
+<li><strong>方法</strong>：区分 MCAR/MAR/MNAR；对"因病情恶化而停止影像"这类信息性缺失，用 joint model 的 dropout 子模型或 IPCW。</li>
+<li><strong>必报</strong>：缺失模式图、按缺失与否分组的基线比较、敏感性分析。</li>
+<li><strong>坑</strong>：把"最后一次影像"当结局时间的代理；用均值填补纵向缺失（会把轨迹压平，且若用全数据统计量则同时泄漏）。</li>
+<li><strong>来源</strong>：<a href="#source-s13">S13</a><a href="#source-s14">S14</a></li>
+</ul>
+<h3 id="topic-4-6">从“连续测量”定义预测问题</h3>
+<p>纵向建模的单位是患者的一条时间线。先固定时间原点，例如治疗首日；每次影像记录距原点的真实天数，另记当时可用的影像特征、治疗信息和结局状态。每一次动态预测都必须有明确的“截至日” <code>t</code>：只用 <code>t</code> 当日及此前已取得的数据，预测 <code>t</code> 之后的结局。若先看完整随访，再回头预测早期风险，评估会混入未来信息。第 0 课的结局与删失定义、附录的时间泄漏清单是这节课的前置材料。<a href="#source-s13">S13</a> <a href="#source-s14">S14</a></p>
+<figure class="lesson-figure"><svg aria-label="纵向时间线：第0天治疗开始，第30天与第90天影像；第90天预测只能使用左侧观测，之后事件用于评估" role="img" style="width:100%;max-width:720px" viewbox="0 0 720 155"><path d="M48 85H675" stroke="#83e4c7" stroke-width="3"></path><g fill="#ffd58d"><circle cx="85" cy="85" r="8"></circle><circle cx="230" cy="85" r="8"></circle><circle cx="420" cy="85" r="8"></circle><circle cx="620" cy="85" r="8"></circle></g><g fill="#e8f7f5" font-size="15" text-anchor="middle"><text x="85" y="55">第 0 天</text><text x="230" y="55">第 30 天</text><text x="420" y="55">第 90 天</text><text x="620" y="55">第 150 天</text><text x="85" y="122">治疗开始</text><text x="230" y="122">影像</text><text x="420" y="122">影像＋预测</text><text x="620" y="122">事件/随访</text></g><path d="M425 18V145" stroke="#ff9eaa" stroke-dasharray="5 5" stroke-width="2"></path></svg><figcaption>虚线是第 90 天的预测边界；右侧信息只能参与结局评价，不能回流进预测特征。示意时间线为教学构造。</figcaption></figure>
+<h3 id="topic-4-7">手算：不等间隔不能当成等间隔</h3>
+<p><strong>教学构造数据</strong>：某患者在第 0、30、90 天的病灶体积分别为 100、80、50 个任意体积单位。第 0 到 30 天的变化率是 <code>(80−100)/30≈−0.667</code> 单位/天；第 30 到 90 天是 <code>(50−80)/60=−0.5</code> 单位/天。若错误地把两个间隔都当成“一个周期”，便会把两段变化错当成可直接比较的 <code>−20</code> 和 <code>−30</code>。截至第 30 天预测时，只能使用前两个观测；第 90 天的值即使最终已知，也必须从该次预测输入中删去。</p>
+<p>下段纯 Python 代码计算截至指定日期的相邻变化率；运行 <code>python trajectory.py</code> 可复核时间边界。</p>
+<pre><code class="language-python">measurements = [(0, 100), (30, 80), (90, 50)]
+
+def observed_rates(rows, cutoff_day):
+    seen = sorted((day, value) for day, value in rows if day &lt;= cutoff_day)
+    if len(seen) &lt; 2:
+        return []
+    if len({day for day, _ in seen}) != len(seen):
+        raise ValueError("同一天重复测量须先定义合并规则")
+    return [(b_value - a_value) / (b_day - a_day)
+            for (a_day, a_value), (b_day, b_value) in zip(seen, seen[1:])]
+
+print(observed_rates(measurements, 30))  # [-0.666...]
+print(observed_rates(measurements, 90))  # [-0.666..., -0.5]
+</code></pre>
+<p>两次测量可以计算一个平均变化率；若要讨论轨迹是否弯曲、变化率是否稳定，需要更多时点。测量次数本身也可能反映病情与随访安排，不能只保留有三次影像的患者而不交代排除人数。</p>
+<h3 id="topic-4-8">三种模型怎样公平比较</h3>
+<p>先建<strong>仅基线模型</strong>：只用治疗前或治疗开始时已知的变量。再建 <strong>landmark 模型</strong>：在第 30、90 天等预先固定的时点，只纳入当时仍处于风险集的患者，使用截至该日的测量；同时报告每个时点的在险人数与事件数。最后考虑 <strong>joint model</strong>：联合拟合重复测量过程与事件时间，利用共享患者层随机效应做动态更新。<a href="#source-s13">S13</a> <a href="#source-s14">S14</a> <a href="#source-s20">S20</a> 三者应使用同一患者划分、同一结局和同一预测时点；比较时报告各时点的区分度、校准与误差，并标出模型无法给出预测的病例。</p>
+<p>如果病情恶化使患者停止复查，缺失可能与结局相关。实验记录应画每人影像时间线，按是否后续缺失描述基线差异，并做预先设定的敏感性分析。把“最后一次影像日”直接当事件日，会把检查过程误写成结局过程。</p>
+<h3 id="topic-4-9">最小复现实验卡</h3>
+<p>选择有多次影像和完整结局定义的获准数据，先固定治疗起始日、结局、删失日、预测时点和随访截止日。按患者划分开发与测试；在开发集内选模型和处理缺失。准备 <code>patient_id, days_from_origin, measurement, event_time, event_observed</code> 等字段，核查每行测量日早于对应预测截止日。先训练仅基线模型，再比较 landmark 与 joint model；输出各时点的在险人数、影像次数分布、间隔分布、动态 AUC/Brier 与校准。附录的时间泄漏清单逐条核对后，再看测试集结果。</p>
+<h3 id="topic-4-10">自测与答案</h3>
+<ol>
+<li><strong>问题</strong>：第 30 天预测可否使用第 90 天体积来计算个人斜率？<strong>答案</strong>：不可；第 90 天属于预测时点之后。</li>
+<li><strong>问题</strong>：第 30 天和第 90 天的模型分数能直接比较吗？<strong>答案</strong>：先核对风险集、事件数、预测窗口与评价定义；两个时点的可评估人群通常不同。</li>
+<li><strong>问题</strong>：患者因病情恶化不再复查，可否把后续影像简单填成总体均值？<strong>答案</strong>：不能；缺失原因可能与结局相关，需描述缺失过程并做敏感性分析。</li>
+</ol></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.4.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“自测与答案”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s13">[S13] <a href="https://doi.org/10.1093/biostatistics/1.4.465" target="_blank" rel="noopener">Henderson 等，Joint modelling of longitudinal measurements and event time data，Biostatistics 2000</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s14">[S14] <a href="https://doi.org/10.1201/b12208" target="_blank" rel="noopener">Rizopoulos，Joint Models for Longitudinal and Time-to-Event Data，2012（专著）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><a href="direction-prognosis-4-3.html">← 上一课</a><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><a href="direction-prognosis-4-5.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

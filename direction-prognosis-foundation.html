@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 0 课：共享基础 · 预后预测 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page"><nav class="lesson-breadcrumb"><a href="direction-prognosis.html">预后预测概览</a> / <a href="direction-prognosis-topics.html">九课目录</a> / 第 0 课：共享基础</nav><section class="deep-lesson"><span class="kicker">预后预测</span><h1>第 0 课：共享基础</h1><p>按章节阅读；课内引用可跳转到对应的课程或附录。</p><ol><li><a href="#section-0">0. 怎么读这份文档</a></li><li><a href="#section-4-0">4.0 九个方向共用的结局定义基线（写死）</a></li></ol></section><section id="section-0" class="lesson-content"><h2>0. 怎么读这份文档</h2><h3 id="section-0-1">0.1 状态标记（全文统一）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>已核实：来源为指南原文或经 Crossref/Europe PMC 校验过的文献</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>待核：来源是二次文献 / 综述 / 手册，原文细节未逐条核对</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>未找到：查过但没有可引用来源，不用常识补</td>
+</tr>
+<tr>
+<td>⚡</td>
+<td>冲突：多来源给的建议不一致，两者并列，不替读者选</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-2">0.2 本文的强制约定（不是文献结论，是本项目的写死项）</h3>
+<p>这些是工程约定，来源标 <code>项目约定</code>，不接受"文献里有别的做法"来推翻——要改就改这份文档的版本号。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>约定</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时间单位</td>
+<td>月，1 月 = 30.4375 天</td>
+<td>避免"月"与日期运算混淆</td>
+</tr>
+<tr>
+<td>特征可用性约束</td>
+<td>任何进入模型的影像/病理/实验室特征，其采集时间戳必须 ≤ 时间原点（差值 &gt; 0 直接判为泄漏）</td>
+<td>见 <a href="direction-prognosis-appendix.html#section-5">§5</a></td>
+</tr>
+<tr>
+<td>基线影像窗口</td>
+<td>与时间原点相差 ≤ 30 天</td>
+<td>项目约定；超窗必须在方法里单独说明</td>
+</tr>
+<tr>
+<td>末次接触日期</td>
+<td>病历中最后一条<strong>有临床接触的记录</strong>日期（门诊/住院/电话随访/影像）</td>
+<td>只用"最后一次影像日期"会在只做影像随访的队列里系统性低估随访时长</td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>每个研究必须显式写出计划间隔与实际间隔中位数/IQR 两张表</td>
+<td>间隔不等是 immortal time bias 与区间删失的源头，见 <a href="direction-prognosis-appendix.html#section-5-1">§5.1</a></td>
+</tr>
+<tr>
+<td>结局版本号</td>
+<td>每个结局在数据集里必须有 <code>endpoint_id</code> + <code>endpoint_version</code>，改定义就升版本</td>
+<td>复发/进展定义一改，历史结果不可比</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-0-3">0.3 文献来源索引</h3>
+<p>正文用 <code>[S#]</code> 引用，完整书目（含 DOI/URL 与核实方式）见 <a href="direction-prognosis-appendix.html#section-10">§10</a>。</p>
+<hr/></section><section id="section-4-0" class="lesson-content"><h2>4.0 九个方向共用的结局定义基线（写死）</h2><p>这一节是 4.1–4.9 的地基。任何子方向用到的结局，只能从下表取，或在下表新增一行并写明新增理由。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>结局</th>
+<th>判定标准</th>
+<th>时间原点（index date）</th>
+<th>事件定义</th>
+<th>删失规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OS</strong></td>
+<td>全因死亡，死亡日期以死亡证明/病历为准</td>
+<td>随机化日或治疗首日</td>
+<td>任何原因死亡</td>
+<td>末次接触日期仍存活</td>
+</tr>
+<tr>
+<td><strong>CSS</strong></td>
+<td>死亡证明/病历判定死因为本病</td>
+<td>同上</td>
+<td>本病死亡</td>
+<td>死于其他原因、或末次接触仍存活</td>
+</tr>
+<tr>
+<td><strong>RFS</strong></td>
+<td>无统一标准，必须引用具体定义（如 DATECAN 乳腺癌推荐）<a href="#source-s7">S7</a></td>
+<td>手术日（新辅助则为手术日；未手术为治疗首日）</td>
+<td>复发<strong>或</strong>死亡（是否纳入死亡必须写死）</td>
+<td>无事件且末次接触</td>
+</tr>
+<tr>
+<td><strong>DFS</strong></td>
+<td>同 RFS，通常含第二原发肿瘤[⚠️ 各试验不一致，须写明]</td>
+<td>随机化日</td>
+<td>复发/转移/第二原发/死亡（逐项列出）</td>
+<td>无事件且末次接触</td>
+</tr>
+<tr>
+<td><strong>PFS</strong></td>
+<td>实体瘤 RECIST 1.1 <a href="#source-s1">S1</a>；脑转移 RANO-BM <a href="#source-s3">S3</a>；胶质瘤 RANO <a href="#source-s2">S2</a>；前列腺癌 PCWG3 <a href="#source-s5">S5</a></td>
+<td>随机化日或治疗首日</td>
+<td>影像学进展（按对应标准）或任何原因死亡</td>
+<td>无进展且末次可评估影像/接触</td>
+</tr>
+<tr>
+<td><strong>TTP</strong></td>
+<td>同上，但<strong>死亡不计为事件</strong></td>
+<td>同上</td>
+<td>仅影像学进展</td>
+<td>死亡即删失</td>
+</tr>
+<tr>
+<td><strong>ORR</strong></td>
+<td>RECIST 1.1：CR+PR 占比 <a href="#source-s1">S1</a>；胶质瘤用 RANO <a href="#source-s2">S2</a>；免疫治疗用 iRECIST <a href="#source-s4">S4</a></td>
+<td>基线评估日</td>
+<td>达到 CR 或 PR（需按标准确认）</td>
+<td>不适用（二分类终点）</td>
+</tr>
+<tr>
+<td><strong>pCR</strong></td>
+<td>新辅助后手术标本 ypT0 ypN0（最严格）；CTNeoBC 同时分析了 ypT0/is ypN0 与 ypT0/is <a href="#source-s6">S6</a></td>
+<td>手术日</td>
+<td>病理达到所选定义</td>
+<td>不适用</td>
+</tr>
+<tr>
+<td><strong>MPR</strong></td>
+<td>主要病理缓解（残存活肿瘤 ≤10%），主要用于 NSCLC 新辅助 ⚠️ 定义按试验而异，须引用所用试验的方案</td>
+<td>手术日</td>
+<td>病理残活 ≤10%</td>
+<td>不适用</td>
+</tr>
+<tr>
+<td><strong>至进展时间（区间删失版）</strong></td>
+<td>进展发生在两次评估之间，真实时间未知</td>
+<td>治疗首日</td>
+<td>进展区间 (t_prev, t_detect]</td>
+<td>见 <a href="direction-prognosis-4-2.html#section-4-2-2">§4.2.2</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-0-1">4.0.1 三大影像判定标准的可执行阈值（逐条可查）</h3>
+<p><strong>RECIST 1.1（实体瘤）</strong><a href="#source-s1">S1</a>，阈值经 EORTC RECIST 官方页与 RECIST 1.1 fanbook 对照核实 ✅：</p>
+<ul>
+<li>靶病灶：最长径，非淋巴结 ≥10 mm（CT 层厚 ≤5 mm）；淋巴结按<strong>短轴</strong> ≥15 mm 才算靶病灶</li>
+<li>靶病灶数量：每器官 ≤2 个，全身 ≤5 个</li>
+<li>CR：全部靶病灶消失，且所有病理性淋巴结短轴 &lt;10 mm</li>
+<li>PR：靶病灶最长径之和（SoD）较<strong>基线</strong>下降 ≥30%</li>
+<li>PD：SoD 较<strong>研究期间最小和（nadir，含基线）</strong>上升 ≥20%，<strong>且绝对值增加 ≥5 mm</strong>；或出现新病灶</li>
+<li>SD：既不满足 PR 也不满足 PD（以 nadir 为参照）</li>
+</ul>
+<p><strong>RANO（高级别胶质瘤）</strong><a href="#source-s2">S2</a>，数值取自 Wen 2010 JCO 原文表 4 ✅：</p>
+<ul>
+<li>测量方式：增强病灶<strong>双径乘积之和（SPD）</strong>，不是单径</li>
+<li>CR：增强病灶全部消失，持续 ≥4 周，T2/FLAIR 稳定或改善，无新病灶，<strong>无激素</strong>（生理替代剂量除外），临床稳定</li>
+<li>PR：SPD 较基线下降 ≥50%，持续 ≥4 周，T2/FLAIR 稳定或改善，激素不增，临床稳定</li>
+<li>PD：SPD 较 nadir 上升 ≥25%；或 T2/FLAIR 显著增大且不能用其他原因解释；或任何新病灶；或临床恶化（非其他原因、非减激素所致）</li>
+<li><strong>放疗后 12 周内</strong>：仅当新增强病灶大部分位于放疗野外（超出高剂量区/80% 等剂量线）才可判 PD，否则需随访或病理</li>
+</ul>
+<p><strong>RANO-BM（脑转移）</strong><a href="#source-s3">S3</a>：为脑转移单独建立的应答/进展标准，动机是"各试验标准差异过大导致文献不可比"（摘要原话）。</p>
+<p><strong>iRECIST（免疫治疗）</strong><a href="#source-s4">S4</a>：引入 iUPD（待确认进展）与 iCPD（已确认进展），iUPD 需在后续评估确认；常见确认窗口为 iUPD 后 4–8 周 ⚠️（该窗口取自二次文献汇总，原文措辞需逐字核对）。</p>
+<p><strong>pCR</strong>：三种定义并存（ypT0 ypN0 / ypT0/is ypN0 / ypT0/is），CTNeoBC 在 11 955 例、12 项试验中比较后<strong>选用 ypT0/is ypN0 做后续分析</strong>，并明确"乳腺+淋巴结均无残活"与长期结局关联更强 <a href="#source-s6">S6</a>。⚡ 冲突：不同试验用不同定义且都称 pCR，跨试验比较前必须统一。</p>
+<h3 id="section-4-0-2">4.0.2 随访间隔：为什么必须写死</h3>
+<ul>
+<li>进展时间只能定位到"评估窗口"，间隔越长、定位越粗，区间删失越严重（见 <a href="direction-prognosis-4-2.html#section-4-2-2">§4.2.2</a>）。</li>
+<li>间隔本身是信息性的：病情重的病人复查更频繁 → 进展被更早发现 → 与"间隔"相关的偏倚，不是随机误差。</li>
+<li>本项目要求每个研究在 Methods 里给出：计划间隔、实际间隔中位数与 IQR、以及"按间隔分层的敏感性分析"。</li>
+<li>❌ 未找到：RECIST 1.1 <a href="#source-s1">S1</a> 与 RANO <a href="#source-s2">S2</a> 原文均<strong>不强制</strong>统一随访间隔，均交由试验方案规定——所以"间隔"没有指南兜底，只能自己写死并公开。</li>
+</ul>
+<hr/></section><section id="lesson-sources" class="deep-lesson"><h2>章节引用来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 表 4 数值经原文 PDF 核对">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1016/S1470-2045%2815%2970057-4" target="_blank" rel="noopener">Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1016/S1470-2045%2817%2930074-8" target="_blank" rel="noopener">Seymour 等，iRECIST，Lancet Oncol 2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅（确认窗口 ⚠️）">已核</span></li>
+<li id="source-s5">[S5] <a href="https://doi.org/10.1200/JCO.2015.64.2702" target="_blank" rel="noopener">Scher 等，Trial Design and Objectives for Castration-Resistant Prostate Cancer (PCWG3)，J Clin Oncol 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://doi.org/10.1016/S0140-6736%2813%2962422-8" target="_blank" rel="noopener">Cortazar 等，CTNeoBC pooled analysis，Lancet 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 摘要含三种 pCR 定义与试验层面 R²=0.03">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section><nav class="lesson-pagination"><a href="direction-prognosis-topics.html">九课目录</a></nav></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

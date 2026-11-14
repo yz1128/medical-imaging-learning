@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.8 可解释与读者研究 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.8</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.8 课 / 9</span><h1>可解释与读者研究</h1><p class="lesson-scope">范围提示：Grad-CAM 一致性、放射科医生辅助实验</p><div class="lesson-summary"><p><strong>一句话定位</strong>：模型给的理由是不是真理由，人变好还是变差。</p>
+<p><strong>必报指标</strong>：pointing game、FROC、ΔAUC、读者间一致性。</p>
+<p><strong>典型实现</strong>：Grad-CAM + 随机/中心基线 [S29][S30]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-8-0">2.8.0 写死项</a><a href="#section-2-8-1">2.8.1 定位有效性 vs 忠实性（两件事，别混）</a><a href="#section-2-8-2">2.8.2 读者研究设计（解释对读者的真实影响）</a><a href="#section-2-8-3">2.8.3 捷径学习与伪相关（解释的&quot;反证&quot;用法）</a><a href="#section-2-8-4">2.8.4 人机协作的评估口径（AI-first vs AI-second）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-8">从问题到复现</h2><p><strong>这个子方向回答</strong>：模型给的"理由"是不是真的理由；以及把它放到医生面前，人到底变好还是变差。</p>
+<h3 id="section-2-8-0">2.8.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>定位/归因（saliency）+ 人机协作（reader study）</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>采纳建议、决定是否复核、责任归属</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>病灶框/掩膜（定位评估）；读者判读（协作评估）</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>定位：pointing game / 弱定位 AUC / FROC；协作：ΔAUC、Δ敏感度、判读时间、一致性</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>使用的归因方法及超参、随机基线（random / edge / center）、读者数与病例数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-8-1">2.8.1 定位有效性 vs 忠实性（两件事，别混）</h3>
+<ul>
+<li><strong>方法</strong>：Grad-CAM 类梯度归因 <a href="#source-s29">S29</a>；忠实性检验用"参数随机化后 saliency 是否大变"（sanity checks）<a href="#source-s30">S30</a>；定位有效性用 pointing game（最高响应点是否落在框内）或弱定位 AUC/FROC（用 saliency 当检测分数）<a href="#source-s31">S31</a><a href="#source-s32">S32</a>；MIL 场景用注意力权重当定位证据要额外验证 <a href="#source-s54">S54</a>。</li>
+<li><strong>必报</strong>：saliency 方法名 + 目标层 + 是否做归一化；与<strong>随机/中心/边缘基线</strong>的对照；pointing game 准确率（含"落在框外但落在解剖结构内"的误判统计）；若声称"可定位"，必须给病灶级 FROC <a href="#source-s48">S48</a>。</li>
+<li><strong>坑</strong>：
+  1. 只展示"好看的图"（cherry-picking），不做量化统计 <a href="#source-s31">S31</a>。
+  2. 把 Grad-CAM 的粗分辨率热图当"像素级证据"，在 224×224 上目标层 7×7 时定位精度先天不足。
+  3. 忠实性 ≠ 有效性：一个完全不忠实的 saliency 也可以在 pointing game 上得高分（因为病灶区域本来就显著）<a href="#source-s30">S30</a><a href="#source-s31">S31</a>。
+  4. 模型学了捷径时，saliency 会"忠实地"指出捷径（如胸管、标记、体位），反而暴露数据问题 <a href="#source-s33">S33</a>。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a>（无框）不可用 → 改用带框数据；或用 NIH <a href="#source-s3">S3</a> 的 8 个带框病种子集做 pointing game；基线 = Grad-CAM <a href="#source-s29">S29</a>；对照 = 随机热图、中心高斯；主指标 = pointing game 准确率 + 弱定位 AUC。</li>
+<li><strong>来源</strong>：<a href="#source-s29">S29</a><a href="#source-s30">S30</a><a href="#source-s31">S31</a><a href="#source-s32">S32</a><a href="#source-s33">S33</a><a href="#source-s48">S48</a><a href="#source-s54">S54</a></li>
+</ul>
+<h3 id="section-2-8-2">2.8.2 读者研究设计（解释对读者的真实影响）</h3>
+<ul>
+<li><strong>方法</strong>：多读者多病例（MRMC）交叉设计：每位读者在"有 AI"与"无 AI"两种条件下读同一批病例，中间设洗脱期（washout）以防记忆；病例顺序随机化；主分析用读者为随机效应的混合模型 ⚠️（MRMC 统计细节本文未核到方法学原文，标待核）。已有大规模读者研究的报告方式可参考 <a href="#source-s7">S7</a><a href="#source-s51">S51</a>。</li>
+<li><strong>必报</strong>：读者数（含资历分布）、病例数与患病率、交叉/洗脱设计、每条件的判读时间、主要终点（ΔAUC 或 Δ敏感度）、以及<strong>读者间一致性变化</strong>（AI 可能让所有人趋同，一致性升高的同时个体判断被"锚定"）。</li>
+<li><strong>坑</strong>：
+  1. 无洗脱期 → 记忆效应把"有 AI"组抬高。
+  2. 只报平均提升，不报"谁变差"：AI 帮助低年资、可能拖累高年资（自动化偏倚），必须给分层结果。
+  3. 病例集是"模型能判对的富集集"，读者研究结论不可外推。
+  4. 把"读者同意 AI"当正确性证据，而金标准本身有噪声（<a href="direction-classification-2-3.html#section-2-3-2">§2.3.2</a>）。</li>
+<li><strong>最小可复现实验</strong>：小规模可行性版——3 名读者 × 100 例（50 阳/50 阴，来自 NIH <a href="#source-s3">S3</a> 或 CheXpert <a href="#source-s1">S1</a>）× 两条件交叉，洗脱 ≥4 周；主指标 = ΔAUC 与 Δ敏感度（配对检验）+ 判读时间变化。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s3">S3</a><a href="#source-s7">S7</a><a href="#source-s49">S49</a><a href="#source-s51">S51</a></li>
+</ul>
+<h3 id="section-2-8-3">2.8.3 捷径学习与伪相关（解释的"反证"用法）</h3>
+<ul>
+<li><strong>方法</strong>：① 亚组/外部验证暴露性能落差；② 用 saliency 检查模型看的是不是病灶；③ 消融"可疑捷径"（如遮掉标记、裁掉边缘、去文字）看性能掉多少；④ 用"仅背景"模型（把病灶区遮掉）测试模型能否仍判对，作为捷径存在性的直接证据 <a href="#source-s33">S33</a>。</li>
+<li><strong>必报</strong>：捷径候选清单（标记、体位、设备、边框、文字、扫描协议）、每条捷径的消融实验结果、按亚组的性能差、以及"仅背景/仅边缘"模型的 AUC <a href="#source-s33">S33</a>。</li>
+<li><strong>坑</strong>：
+  1. 高 AUC 但 Saliency 落在体外区域——这是最强的捷径信号，必须主动查 <a href="#source-s33">S33</a>。
+  2. 数据集偏倚导致"疾病 → 设备/科室"可被学习，跨院部署立刻崩 <a href="#source-s53">S53</a>。
+  3. 只在一个中心验证，永远看不到捷径（捷径在该中心是稳定相关的）。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 或 NIH <a href="#source-s3">S3</a>；训练正常模型后，做"遮掉肺野只留背景"的重训实验，若 AUC 仍 ≫0.5（例如 &gt;0.65）则存在显著捷径；主指标 = 正常 vs 仅背景 AUC 差。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s3">S3</a><a href="#source-s33">S33</a><a href="#source-s53">S53</a></li>
+</ul>
+<h3 id="section-2-8-4">2.8.4 人机协作的评估口径（AI-first vs AI-second）</h3>
+<ul>
+<li><strong>方法</strong>：三种协作模式必须分开评估——① <strong>AI-first</strong>（模型先筛，人只看阳性/不确定）；② <strong>AI-second</strong>（人先读，模型给第二意见）；③ <strong>AI-only</strong>（对照上界/下界）。评估指标随模式不同：①看"漏诊率 + 人工负荷"，②看"ΔAUC/Δ敏感度"，③看"独立性能"。</li>
+<li><strong>必报</strong>：协作模式、模型在工作点的 Sens/Spec、人工负荷（每 100 例需复核数）、以及"人机不一致"子集的最终裁决正确率。</li>
+<li><strong>坑</strong>：
+  1. 用 AI-only 的性能宣称"辅助诊断有效"，没有读者数据支撑 <a href="#source-s7">S7</a>。
+  2. AI-first 模式下把模型假阴直接沉底，等于"漏诊不可挽回"，必须报工作点敏感度与漏诊绝对数。
+  3. 人机不一致时人往往过度信任模型（automation bias），必须量化"人推翻模型"的正确率。</li>
+<li><strong>最小可复现实验</strong>：用 CheXpert <a href="#source-s1">S1</a> 测试集构造 AI-first 模拟：模型输出 → 模拟"只复核阳性"的流程，计算每 100 例复核数与总漏诊；主指标 = 漏诊率@固定复核产能。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s7">S7</a><a href="#source-s51">S51</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.8.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.8.4 人机协作的评估口径（AI-first vs AI-second）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1148/radiol.2019191293" target="_blank" rel="noopener">Majkowska 等，Chest Radiograph Interpretation with Deep Learning Models: Assessment with Radiologist-adjudicated Reference Standards and Population-adjusted Evaluation，Radiology 2020</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s29">[S29] <a href="https://doi.org/10.1007/s11263-019-01228-7" target="_blank" rel="noopener">Selvaraju 等，Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization，2016</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s30">[S30] <a href="https://arxiv.org/abs/1810.03292" target="_blank" rel="noopener">Adebayo 等，Sanity Checks for Saliency Maps，2018</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s31">[S31] <a href="https://doi.org/10.1148/ryai.2021200267" target="_blank" rel="noopener">Arun 等，Assessing the Trustworthiness of Saliency Maps for Localizing Abnormalities in Medical Imaging，Radiol Artif Intell 2021</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s32">[S32] <a href="https://doi.org/10.1038/s42256-022-00536-x" target="_blank" rel="noopener">Saporta 等，Benchmarking saliency methods for chest X-ray interpretation，Nat Mach Intell 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s33">[S33] <a href="https://doi.org/10.1038/s42256-021-00338-7" target="_blank" rel="noopener">DeGrave 等，AI for radiographic COVID-19 detection selects shortcuts over signal，Nat Mach Intell 2021</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s48">[S48] <a href="https://doi.org/10.1118/1.596358" target="_blank" rel="noopener">Maximum likelihood analysis of free-response receiver operating characteristic (FROC) data，Med Phys 1989</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅（题录级；作者与正文细节未核 ⚠️）">已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener">Bossuyt 等，STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies，BMJ 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s51">[S51] <a href="https://doi.org/10.1001/jama.2016.17216" target="_blank" rel="noopener">Gulshan 等，Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs，JAMA 2016</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s53">[S53] <a href="https://arxiv.org/abs/2207.07048" target="_blank" rel="noopener">Kapoor &amp; Narayanan，Leakage and the Reproducibility Crisis in ML-based Science，2022</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s54">[S54] <a href="https://doi.org/10.1016/j.media.2025.103631" target="_blank" rel="noopener">AttriMIL: Revisiting attention-based multiple instance learning（含&quot;注意力是否可作解释&quot;的复评），Med Image Anal 2025</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅（仅题录级；结论转述 ⚠️）">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-7.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-9.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

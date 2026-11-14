@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.7 校准与不确定性 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.7</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.7 课 / 9</span><h1>校准与不确定性</h1><p class="lesson-scope">范围提示：ECE、温度缩放、conformal prediction 预测集</p><div class="lesson-summary"><p><strong>一句话定位</strong>：模型说 0.8，这 0.8 能不能当概率用。</p>
+<p><strong>必报指标</strong>：ECE（写分箱数）、Brier、覆盖率与集合大小。</p>
+<p><strong>典型实现</strong>：温度缩放、split conformal [S22][S27]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-7-0">2.7.0 写死项</a><a href="#section-2-7-1">2.7.1 后处理校准与 ECE 的已知缺陷</a><a href="#section-2-7-2">2.7.2 分布内 vs 分布外的不确定性</a><a href="#section-2-7-3">2.7.3 Conformal prediction：有覆盖率保证的集合输出</a><a href="#section-2-7-4">2.7.4 选择性预测与转人工（risk–coverage）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-7">从问题到复现</h2><p><strong>这个子方向回答</strong>：模型说"0.8"，这个 0.8 能不能当概率用；什么时候该说"不知道"。</p>
+<h3 id="section-2-7-0">2.7.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>任意分类任务的后处理层；不改变主干</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>概率进入下游决策（阈值、风险评分、转人工）</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>校准必须在<strong>独立的校准集</strong>上拟合，禁止用训练集或测试集</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>ECE + 可靠性图 + Brier；决策相关指标（净收益类见 04）</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>校准集大小与来源、分箱数与每箱样本量、校准前后的 AUC（应基本不变）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-7-1">2.7.1 后处理校准与 ECE 的已知缺陷</h3>
+<ul>
+<li><strong>方法</strong>：温度缩放（单参数，在验证集上最小化 NLL，不改变排序）<a href="#source-s22">S22</a>；等渗回归（非参、单调，样本少时易过拟合）；beta 校准（两参数，适合概率分布偏斜）⚠️（beta 校准本文未核到题录，标待核）。先分类别校准（class-wise temperature）在多标签场景更合理 ⚠️。</li>
+<li><strong>必报</strong>：ECE（写清分箱数与是否等频分箱）、可靠性图、MCE（最大偏差箱）、Brier、校准前后 AUC 对照；<strong>ECE 的估计偏差</strong>必须提：分箱 ECE 是有限样本下有偏估计，需用可证明无偏的估计器或报多种分箱数 <a href="#source-s23">S23</a>。</li>
+<li><strong>坑</strong>：
+  1. 只报 ECE 不报分箱细节 → 同一模型可以报出 0.02 和 0.09 两个 ECE（分箱数不同），结论完全相反。
+  2. ECE 对"少数类整体过自信"不敏感：总 ECE 0.03 但患病率 0.5% 的类 ECE 0.25，临床后果全在尾部。
+  3. 校准与判别力脱钩：温度缩放改善 ECE 却不改 AUC，反之亦然；"校准好了"≠"模型变准了" <a href="#source-s22">S22</a><a href="#source-s24">S24</a>。
+  4. 校准集与部署分布不同（不同设备、不同患病率）→ 校准参数失效，必须做目标域重校准（与 05 的域偏移协议对接）<a href="#source-s24">S24</a>。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 或 NIH <a href="#source-s3">S3</a> 单标签任务；基线 = ResNet/DenseNet，划分 train/val/calib/test 四段；对照 = 无校准 / 温度缩放 / 等渗；主指标 = ECE（10 与 15 分箱两个版本）+ Brier + AUC。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s3">S3</a><a href="#source-s22">S22</a><a href="#source-s23">S23</a><a href="#source-s24">S24</a></li>
+</ul>
+<h3 id="section-2-7-2">2.7.2 分布内 vs 分布外的不确定性</h3>
+<ul>
+<li><strong>方法</strong>：深度集成（多个随机初始化，方差当不确定性）<a href="#source-s25">S25</a>；MC dropout（推理时开 dropout 多次采样）<a href="#source-s26">S26</a>；单模型异方差输出（预测均值和方差）⚠️。分布外检测用 max-logit / energy / ensemble 方差。</li>
+<li><strong>必报</strong>：ID 与 OOD 的 AUROC（OOD 检测）、不确定度与错误的相关性（如误分类样本的平均熵 vs 正确样本）、集成成员数 M、以及<strong>代价</strong>（M 倍推理）。</li>
+<li><strong>坑</strong>：
+  1. 把"OOD 检测 AUROC 高"当成"临床上能识别罕见病"——OOD 检测通常只识别"和训练集不像"，罕见病在像素层面完全"像"。
+  2. MC dropout 的不确定度对超参（dropout rate、采样次数）敏感，不同配置结论不同 <a href="#source-s26">S26</a>。
+  3. 集成的成员来自同一次预训练/同一数据顺序，多样性不足 → 方差被低估。
+  4. 不确定度没校准：把"熵高"当"90% 概率会错"是没有依据的。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 训练，VinDr-CXR <a href="#source-s5">S5</a> 当 OOD（不同国家/设备）；基线 = 单模型 + softmax 熵；对照 = 5 成员深度集成 <a href="#source-s25">S25</a>、MC dropout <a href="#source-s26">S26</a>；主指标 = ID/OOD 检测 AUROC + 错误检测 AUROC。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s5">S5</a><a href="#source-s25">S25</a><a href="#source-s26">S26</a></li>
+</ul>
+<h3 id="section-2-7-3">2.7.3 Conformal prediction：有覆盖率保证的集合输出</h3>
+<ul>
+<li><strong>方法</strong>：用校准集计算一致性分数（如 <code>1 − p̂(y|x)</code>）的分位数，测试时输出"分数低于分位数的所有类别"组成的预测集合，从而保证边际覆盖率 ≥ 1−α（在可交换性假设下）<a href="#source-s27">S27</a>。分类任务的标准做法是 split conformal（一次校准，廉价）。</li>
+<li><strong>必报</strong>：α（如 0.10）、经验覆盖率（在测试集实测）、平均集合大小（set size）、按类/按亚组的覆盖率（条件覆盖）、以及可交换性被破坏的证据（若做过 OOD 实验）。</li>
+<li><strong>坑</strong>：
+  1. 只报边际覆盖率：0.90 的边际覆盖可能由"常见类覆盖 0.99 + 稀有类覆盖 0.4"构成，必须给分组覆盖。
+  2. 可交换性假设在真实部署（时间漂移、设备变化）下不成立 → 覆盖率保证失效，需要自适应/在线 conformal ⚠️（本文未核该扩展的题录，标待核）。
+  3. 集合大小没有临床意义：平均 8 个类别的集合对医生无用，必须报"集合大小为 1 的比例"（即自动决策率）。
+  4. 用同一校准集既调模型又做 conformal → 覆盖率保证失效（约定 D4 的变体）。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 5 类竞争标签（多标签可用 per-label conformal）；基线 = softmax + 0.5 阈值；对照 = split conformal α=0.10；主指标 = 经验覆盖率、平均集合大小、单例集合比例。</li>
+<li><strong>来源</strong>：<a href="#source-s27">S27</a><a href="#source-s1">S1</a></li>
+</ul>
+<h3 id="section-2-7-4">2.7.4 选择性预测与转人工（risk–coverage）</h3>
+<ul>
+<li><strong>方法</strong>：给定不确定度打分（max prob / 熵 / 集成方差 / conformal 集合大小），按覆盖率先验排序，输出 risk–coverage 曲线；选择阈值使"被拒样本比例 = 科室复核产能"<a href="#source-s28">S28</a>。</li>
+<li><strong>必报</strong>：risk–coverage 曲线、指定 coverage 下的错误率、被拒样本的真实阳性率、拒识规则（阈值来源）、以及"拒识子集 vs 接受子集"的患病率对照。</li>
+<li><strong>坑</strong>：
+  1. 报"在 coverage=0.5 时准确率 0.98"却不报剩下 50% 去哪了 → 等于把难例扔给现实。
+  2. 拒识样本的患病率通常更高（难例多为阳性/边界例），把拒识当"随机丢弃"会低估临床负荷。
+  3. 以 coverage 换来的准确率不能与全监督基线直接比，必须同时给全量覆盖下的指标。</li>
+<li><strong>最小可复现实验</strong>：CheXpert <a href="#source-s1">S1</a> 单标签；基线 = softmax max-prob 排序；对照 = 集成方差排序 / conformal 集合大小排序；主指标 = coverage ∈ {0.5,0.7,0.9} 下的错误率与拒识子集阳性率。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a><a href="#source-s25">S25</a><a href="#source-s27">S27</a><a href="#source-s28">S28</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.7.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.7.4 选择性预测与转人工（risk–coverage）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">已核</span></li>
+<li id="source-s5">[S5] <a href="https://doi.org/10.1038/s41597-022-01498-w" target="_blank" rel="noopener">Nguyen 等，VinDr-CXR: An open dataset of chest X-rays with radiologists&#x27; annotations，Sci Data 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">Guo 等，On Calibration of Modern Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s23">[S23] <a href="https://arxiv.org/abs/1909.10155" target="_blank" rel="noopener">Kumar 等，Verified Uncertainty Calibration，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1186/s12916-019-1466-7" target="_blank" rel="noopener">Van Calster 等，Calibration: the Achilles heel of predictive analytics，BMC Med 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s25">[S25] <a href="https://arxiv.org/abs/1612.01474" target="_blank" rel="noopener">Lakshminarayanan 等，Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles，2016</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s26">[S26] <a href="https://arxiv.org/abs/1506.02142" target="_blank" rel="noopener">Gal &amp; Ghahramani，Dropout as a Bayesian Approximation，2015</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2107.07511" target="_blank" rel="noopener">Angelopoulos &amp; Bates，A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification，2021</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-6.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-8.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

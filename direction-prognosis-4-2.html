@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.2 复发与进展 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.2</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.2 课 / 9</span><h1>复发与进展</h1><p class="lesson-scope">范围提示：RFS/PFS，结局定义与随访间隔必须写死</p><div class="lesson-summary"><p><strong>一句话定位</strong>：治疗或手术后何时复发、进展，模式如何区分。</p>
+<p><strong>必报指标</strong>：事件数与删失原因、反向 KM 中位随访、CIF。</p>
+<p><strong>典型实现</strong>：RECIST 1.1 [S1]；RANO [S2]；DATECAN 定义字典 [S7]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-2-0">4.2.0 写死项</a><a href="#section-4-2-1">4.2.1 结局定义规范化（DATECAN 式工作）</a><a href="#section-4-2-2">4.2.2 进展时间的区间删失处理</a><a href="#section-4-2-3">4.2.3 复发模式作为竞争结局</a><a href="#section-4-2-4">4.2.4 早期 vs 晚期复发的分层建模</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-4-2">从问题到复现</h2><p><strong>这个子方向回答</strong>：治疗结束后（或治疗中）"什么时候复发/进展"，以及复发模式如何区分。</p>
+<h3 id="section-4-2-0">4.2.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主结局</td>
+<td>RFS（术后）或 PFS（系统治疗）</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>实体瘤 RECIST 1.1 <a href="#source-s1">S1</a>；脑转移 RANO-BM <a href="#source-s3">S3</a>；胶质瘤 RANO <a href="#source-s2">S2</a>；<strong>"影像学可疑但未达标准"一律不算事件</strong></td>
+</tr>
+<tr>
+<td>时间原点</td>
+<td>手术日（RFS）/ 治疗首日（PFS）</td>
+</tr>
+<tr>
+<td>删失</td>
+<td>无事件者取末次<strong>可评估</strong>影像日期与末次接触日期中较晚者；新发第二原发肿瘤的处理必须写死（计入事件 / 删失 / 单独竞争结局三选一）</td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>术后 2 年内每 3–4 个月、2–5 年每 6 个月；必须给出实际间隔分布</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>事件数与删失原因分布、中位随访（用反向 KM 而非"均值随访"）、CIF 或 1-KM 说明、按间隔分层的敏感性分析</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-2-1">4.2.1 结局定义规范化（DATECAN 式工作）</h3>
+<ul>
+<li><strong>方法</strong>：对照 DATECAN 乳腺癌 TTE 终点推荐 <a href="#source-s7">S7</a>，为本科室队列写一份"结局字典"（字段、判定人、判定依据、争议裁决流程），并做<strong>双人独立判定 + Kappa</strong>。</li>
+<li><strong>必报</strong>：定义字典版本号、判定一致性 Kappa、按定义变体（死亡是否计事件）做的敏感性分析。</li>
+<li><strong>坑</strong>：DATECAN 明确指出 TTE 终点定义"不精确，限制了解读与跨试验比较，且会直接影响治疗效应的估计" <a href="#source-s7">S7</a>——同一个队列换一种 RFS 定义就能改变结论方向。</li>
+<li><strong>来源</strong>：<a href="#source-s7">S7</a></li>
+</ul>
+<h3 id="section-4-2-2">4.2.2 进展时间的区间删失处理</h3>
+<ul>
+<li><strong>方法</strong>：进展真实发生在 (t_prev, t_detect] 之间 → 用区间删失模型（Turnbull 非参数估计 / 区间删失回归），或至少做"取左端/取右端/取中点"的敏感性分析 <a href="#source-s58">S58</a>。</li>
+<li><strong>必报</strong>：评估间隔中位数与 IQR、三种取值下的 HR 变化范围、所用区间删失方法（非参数 vs 回归）及其假设（评估机制是否与进展时间独立）。</li>
+<li><strong>坑</strong>：默认把进展日期记为"发现进展的那次扫描日"→ 系统性地把事件时间往后推（偏乐观），间隔越长偏得越多；与分组相关时（高危组复查更密）会变成结构性偏倚；PFS 分析中该偏倚的量级与修正在 interval-censored 专著章节中有专门讨论 <a href="#source-s58">S58</a>。</li>
+<li><strong>来源</strong>：<a href="#source-s7">S7</a>（间隔对效应估计的影响）<a href="#source-s58">S58</a>（区间删失下 PFS 的偏倚评估与修正，专著章节 ⚠️）；影像随访场景的<strong>指南级</strong>共识仍 ❌ 未找到（见 <a href="direction-prognosis-appendix.html#section-9-1">§9.1</a>）。</li>
+</ul>
+<h3 id="section-4-2-3">4.2.3 复发模式作为竞争结局</h3>
+<ul>
+<li><strong>方法</strong>：局部复发 / 区域复发 / 远处转移 / 死亡作为互斥状态 → 见 <a href="direction-prognosis-4-5.html#section-4-5">§4.5</a>（多状态模型）。</li>
+<li><strong>必报</strong>：各模式 CIF、模式间一致性（同一病人多模式同时出现时如何归类，必须写死优先级）。</li>
+<li><strong>坑</strong>：把"远处转移"和"局部复发"分别做 1-KM，两者加起来超过 100%（因为互相是竞争事件）。</li>
+<li><strong>来源</strong>：<a href="#source-s17">S17</a><a href="#source-s16">S16</a></li>
+</ul>
+<h3 id="section-4-2-4">4.2.4 早期 vs 晚期复发的分层建模</h3>
+<ul>
+<li><strong>方法</strong>：split-time（按 landmark 切分）、含时依系数的 Cox、或把"复发时间"离散化为早/晚二分类后做普通分类（注意：这会把删失问题偷换成分类问题，必须说明代价）。</li>
+<li><strong>必报</strong>：切分点依据（预先指定 vs 数据驱动）、两组事件数、交互检验 p。</li>
+<li><strong>坑</strong>：数据驱动找切分点（如扫描最优 cut-off）→ 过拟合且 p 值无效，必须用内层 CV 或预注册切点。</li>
+<li><strong>来源</strong>：<a href="#source-s20">S20</a>（landmark 原则）<a href="#source-s39">S39</a>（模型开发七步）</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.2.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“4.2.4 早期 vs 晚期复发的分层建模”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 表 4 数值经原文 PDF 核对">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1016/S1470-2045%2815%2970057-4" target="_blank" rel="noopener">Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s16">[S16] <a href="https://doi.org/10.1002/sim.2712" target="_blank" rel="noopener">Putter 等，Competing risks and multi-state models（tutorial），Stat Med 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719" target="_blank" rel="noopener">Austin 等，Introduction to the Analysis of Survival Data in the Presence of Competing Risks，Circulation 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1093/eurheartj/ehu207" target="_blank" rel="noopener">Steyerberg &amp; Vergouwe，Towards better clinical prediction models: seven steps，Eur Heart J 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：eht207 是错的）">已核</span></li>
+<li id="source-s58">[S58] <a href="https://doi.org/10.1201/b12290-19" target="_blank" rel="noopener">Bias Assessment in Progression-Free Survival Analysis，in *Interval-Censored Time-to-Event Data*（Chapman &amp; Hall/CRC，2012），章节</a> <span class="source-status" aria-label="来源状态：待核" title="⚠️ 专著章节，Crossref 核实题名/年份；非指南（§4.2.2）">待核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><a href="direction-prognosis-4-1.html">← 上一课</a><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><a href="direction-prognosis-4-3.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

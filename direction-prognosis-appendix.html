@@ -1,0 +1,1028 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>附录：接口、清单与来源 · 预后预测 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page"><nav class="lesson-breadcrumb"><a href="direction-prognosis.html">预后预测概览</a> / <a href="direction-prognosis-topics.html">九课目录</a> / 附录：接口、清单与来源</nav><section class="deep-lesson"><span class="kicker">预后预测</span><h1>附录：接口、清单与来源</h1><p>按章节阅读；课内引用可跳转到对应的课程或附录。</p><ol><li><a href="#section-5">5. 时间泄漏清单（逐环节可勾选）</a></li><li><a href="#section-6">6. 与 03 / QUANTIFICATION 的接口（delta 影像组学）</a></li><li><a href="#section-7">7. 结局定义 × 必报指标 × 验证设计（三列表）</a></li><li><a href="#section-8">8. 时间泄漏检查清单（可勾选版）</a></li><li><a href="#section-9">9. 未找到 / 冲突 / 待核</a></li><li><a href="#section-10">10. 来源清单（全部经 Crossref / Europe PMC / 官方页核实）</a></li></ol></section><section id="section-5" class="lesson-content"><h2>5. 时间泄漏清单（逐环节可勾选）</h2><p><strong>定义</strong>：训练期出现了预测时点不可用的信息 <a href="#source-s21">S21</a><a href="#source-s22">S22</a>。Kaufman 等的分类强调"合法特征里含标签信息""样本间不独立""时间上倒置"这几类都会让离线评估优于上线表现 <a href="#source-s21">S21</a>；Kapoor &amp; Narayanan 系统梳理了 17 个学科中泄漏导致结论不可复现的证据 <a href="#source-s22">S22</a>。</p>
+<p>下面五节 = 五个环节。每条给"错误做法 / 后果 / 正确做法"，末尾 <a href="direction-prognosis-appendix.html#section-8">§8</a> 是纯勾选版。</p>
+<h3 id="section-5-1">5.1 环节一：特征工程</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误做法</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>用随访期内"任一/最大/最后一次"影像的聚合特征做基线预测</td>
+<td>直接把未来信息当特征，AUC 虚高</td>
+<td>只用 ≤ 时间原点的测量；聚合函数必须显式声明</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>用术后影像特征预测 pCR（pCR 由术后病理定义）</td>
+<td>特征与标签同一时间窗，实质是标签泄漏</td>
+<td>改用术前（新辅助前）或治疗早期（≤第 N 周期）影像</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>用"是否完成全疗程""是否成为应答者"做分组/特征，再从治疗首日起算</td>
+<td>immortal time bias <a href="#source-s19">S19</a></td>
+<td>用 landmark 或时间依赖协变量（<a href="direction-prognosis-4-1.html#section-4-1-3">§4.1.3</a>）</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>用全队列统计量构造派生特征（队列 z-score 后的 Δ、全队列 PCA 得分）</td>
+<td>验证折信息进入训练</td>
+<td>派生特征一律以训练折统计量为参数，验证折 transform</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>用"最后一次随访日期 − 首次日期"当随访时长特征</td>
+<td>该量在预测时点不可知（未来信息）</td>
+<td>用"截至预测时点已观察时长"，并作为删失处理变量</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>把"复发后治疗"编码为基线变量</td>
+<td>未来信息</td>
+<td>只能进时间依赖模型</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>影像日期与时间原点未对齐（原点取了治疗首日，影像却在治疗中）</td>
+<td>时间倒置</td>
+<td>建立"特征时间戳审计表"，逐特征记录采集时间</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>勾选</strong>：☐ F1 ☐ F2 ☐ F3 ☐ F4 ☐ F5 ☐ F6 ☐ F7</p>
+<h3 id="section-5-2">5.2 环节二：归一化 / 协调化</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误做法</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>在全数据集上 fit z-score / MinMax 后切分</td>
+<td>验证折分布信息进入训练</td>
+<td>训练折 fit，验证折 transform；报告训练折的 μ/σ</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>ComBat 用全部样本（含验证集）估计批次参数</td>
+<td>同上，且跨中心验证彻底失效</td>
+<td>ComBat 参数只用训练折估计：03 交付原始特征 + 扫描仪元数据，04 在折内拟合（见 <a href="direction-prognosis-appendix.html#section-6-2">§6.2</a>；2026-11-13 起统一为这一条，不再「03 或 04 均可」）</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>ComBat 时把结局放进协变量矩阵</td>
+<td>结局泄漏进特征</td>
+<td>禁止；如必须保护生物学信号，改用不依赖结局的协变量</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>用"每位病人自己所有时间点"做归一化后再预测基线风险</td>
+<td>未来时间点进入归一化</td>
+<td>归一化只用预测时点前的数据</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>不同中心各自归一化后合并，未记录归一化参数</td>
+<td>无法外部复现</td>
+<td>归一化参数随模型一起版本化</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>勾选</strong>：☐ N1 ☐ N2 ☐ N3 ☐ N4 ☐ N5</p>
+<h3 id="section-5-3">5.3 环节三：特征筛选</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误做法</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>全数据 LASSO / mRMR / 单因素 p&lt;0.05 筛完再 CV</td>
+<td>误差估计乐观（经典结论）<a href="#source-s23">S23</a></td>
+<td>筛选放进内层 CV；外层只评估一次</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>用结局做 ICC/方差过滤（"与结局相关的特征更稳定"）</td>
+<td>标签泄漏</td>
+<td>ICC 只能用重复扫描/重复分割这类<strong>不含结局</strong>的重复性数据 <a href="#source-s52">S52</a></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>在验证集上再筛一次特征</td>
+<td>验证集被污染</td>
+<td>验证集永不参与任何选择</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>特征数 &gt; 事件数/10 仍直接建模</td>
+<td>过拟合、系数不稳定 <a href="#source-s42">S42</a></td>
+<td>按 Riley 2020 核算样本量 <a href="#source-s41">S41</a>，或降维（预注册的无监督降维）</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>用"稳定性选择"但没有固定随机种子与折结构</td>
+<td>不可复现</td>
+<td>种子、折划分、选择频率全部记录</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>勾选</strong>：☐ S1 ☐ S2 ☐ S3 ☐ S4 ☐ S5</p>
+<h3 id="section-5-4">5.4 环节四：超参搜索</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误做法</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>在同一个"验证集"上调参并报该集性能</td>
+<td>双重使用，性能乐观 <a href="#source-s23">S23</a></td>
+<td>嵌套 CV：内层调参、外层评估；或独立留出集调参 + 第三个集评估</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>用测试集选"最好的那个种子/那一版模型"</td>
+<td>选择偏倚</td>
+<td>预注册种子集合，报均值±SD，禁止挑</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>超参搜索范围随结果反复扩大</td>
+<td>p-hacking 等价物</td>
+<td>搜索空间预先写进实验记录</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>深度模型按验证集 loss 早停后，用同一集报性能</td>
+<td>见 E1</td>
+<td>见 E1</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>外部验证集上再搜超参</td>
+<td>不再是外部验证</td>
+<td>外部验证冻结全部参数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>勾选</strong>：☐ H1 ☐ H2 ☐ H3 ☐ H4 ☐ H5</p>
+<h3 id="section-5-5">5.5 环节五：早停 / 模型选择</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>错误做法</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>用最终评估集做 early stopping</td>
+<td>评估集参与训练决策</td>
+<td>训练折内再切一个 val 做早停；最终集只评估一次</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>用"验证集 C-index 最高的 epoch"报结果</td>
+<td>乐观偏倚</td>
+<td>报早停点的模型 + 该点在独立集上的性能</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>不记录早停轮次与 patience</td>
+<td>不可复现</td>
+<td>记录 patience、监控指标、实际停止轮次</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>交叉验证各折各自早停，却报"最佳折"</td>
+<td>折间挑选</td>
+<td>报各折均值±SD</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>时间序列数据用随机 shuffle 的 val 做早停</td>
+<td>未来样本进入训练</td>
+<td>按时间切分 val；或按病人分组</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>勾选</strong>：☐ E1 ☐ E2 ☐ E3 ☐ E4 ☐ E5</p>
+<h3 id="section-5-6">5.6 六类"元泄漏"（跨环节）</h3>
+<ul>
+<li><strong>L1 数据划分层面</strong>：同一病人多次检查被分到训练与验证两侧（病人级泄漏）→ 必须 <strong>patient-level split</strong>，不是 study-level。</li>
+<li><strong>L2 时间层面</strong>：随机划分代替时间外推 → 见 <a href="direction-prognosis-4-7.html#section-4-7-1">§4.7.1</a> <a href="#source-s39">S39</a><a href="#source-s40">S40</a>。</li>
+<li><strong>L3 标签定义层面</strong>：结局判定使用了预测时点之后的信息（如"最终分期"回填到基线）。</li>
+<li><strong>L4 重复样本</strong>：同一扫描的不同重建被当成独立样本。</li>
+<li><strong>L5 外部数据</strong>：用公开数据集的预训练权重却在该数据集上"验证"。</li>
+<li><strong>L6 报告层面</strong>：只报最好的那次实验（selective reporting），TRIPOD+AI 要求报告所有预设分析 <a href="#source-s25">S25</a>。</li>
+</ul>
+<p><strong>勾选</strong>：☐ L1 ☐ L2 ☐ L3 ☐ L4 ☐ L5 ☐ L6</p>
+<hr/></section><section id="section-6" class="lesson-content"><h2>6. 与 03 / QUANTIFICATION 的接口（delta 影像组学）</h2><p><strong>一句话分工</strong>：<strong>03 产出纵向特征（可重复、可追溯），04 负责建模与验证（不重复造特征）</strong>。</p>
+<h3 id="section-6-1">6.1 03 的输出契约（04 的输入）</h3>
+<p>03 必须交付一张<strong>长表</strong>（parquet/CSV），每行一个 (病人, 时点, 特征)：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>强制性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>去标识化唯一 ID</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>study_uid</code> / <code>series_uid</code></td>
+<td>影像序列标识（追溯用）</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>study_date</code></td>
+<td>采集日期（ISO）</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>days_from_origin</code></td>
+<td>相对<strong>04 指定的时间原点</strong>的天数（可为负）</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>timepoint_index</code></td>
+<td>0=基线，1=第一次随访 …</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>feature_name</code></td>
+<td><strong>IBSI 标准名</strong> + 版本 <a href="#source-s49">S49</a></td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>特征值</td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>roi_source</code></td>
+<td>分割来源（人工/模型）与 <code>segmentation_version</code></td>
+<td>必须</td>
+</tr>
+<tr>
+<td><code>scanner_meta</code></td>
+<td>厂商/机型/管电压/层厚/重建核</td>
+<td>必须（ComBat 与混杂控制需要）</td>
+</tr>
+<tr>
+<td><code>icc_testretest</code></td>
+<td>该特征的重复性 ICC <a href="#source-s52">S52</a></td>
+<td>建议</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-6-2">6.2 边界写死项（谁做什么）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>归属</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>特征提取、IBSI 命名、参数公开</td>
+<td>03 <a href="#source-s49">S49</a></td>
+<td>特征定义层面的标准化</td>
+</tr>
+<tr>
+<td>分割扰动下的 ICC / 重复性</td>
+<td>03 <a href="#source-s52">S52</a></td>
+<td>与结局无关，属特征质量</td>
+</tr>
+<tr>
+<td>无监督去相关、方差过滤（不经结局）</td>
+<td>03</td>
+<td>不涉及标签</td>
+</tr>
+<tr>
+<td><strong>有监督筛选（LASSO/mRMR）</strong></td>
+<td><strong>04，且必须在训练折内</strong></td>
+<td>涉及结局 → 泄漏风险（<a href="direction-prognosis-appendix.html#section-5-3">§5.3</a>）</td>
+</tr>
+<tr>
+<td><strong>ComBat 批次校正（03→04 建模流程）</strong></td>
+<td><strong>04 在训练折内拟合</strong>；03 只交付原始特征 + <code>scanner_meta</code>，验证/测试折不参与参数估计。若 03 已交付全数据校正结果，04 必须视为"已泄漏"并要求 03 重出原始特征。（03 独立做重复性研究时可自用 ComBat，但该结果不作为 04 的无泄漏输入。原 ⚡「03 或 04 均可」已于 2026-11-13 撤销，两侧口径统一）</td>
+<td><a href="direction-prognosis-appendix.html#section-5-2">§5.2</a> N2、<a href="direction-radiomics-appendix.html#section-3-10-1">03 §3.10.1</a>、<a href="direction-radiomics-appendix.html#section-3-13-2">03 §3.13.2</a></td>
+</tr>
+<tr>
+<td>delta 特征计算（Δ = f(t1) − f(t0)）</td>
+<td>03 计算，04 定义 t0/t1 的<strong>合法窗口</strong></td>
+<td>窗口合法性依赖结局定义（<a href="direction-prognosis-4-3.html#section-4-3-2">§4.3.2</a>）</td>
+</tr>
+<tr>
+<td>建模、验证、校准、DCA</td>
+<td>04</td>
+<td>本方向核心</td>
+</tr>
+<tr>
+<td>外部验证集的特征提取</td>
+<td>03，用<strong>同一</strong>特征版本与参数</td>
+<td>否则性能差混合了特征差</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-6-3">6.3 delta 特征的合法性规则（04 对 03 的硬约束）</h3>
+<ol>
+<li><strong>Δ 的 t0 必须是基线</strong>，t1 必须 ≤ 预测时点；t1 &gt; 预测时点 → 该特征在此任务中禁用。</li>
+<li>对 pCR/ORR 这类"治疗后才知道"的结局，t1 必须早于结局判定时点（pCR 判定在手术，故 t1 ≤ 术前最后一次影像）。</li>
+<li>Δ 特征必须同时报其 ICC；ICC 低于项目阈值的 Δ 特征只允许进敏感性分析，不进主模型 <a href="#source-s52">S52</a>。</li>
+<li>03 变更分割版本或特征版本 → 04 的所有实验必须带版本号重跑，禁止混版本合并。</li>
+</ol>
+<h3 id="section-6-4">6.4 常见交叠事故（写进本节的目的是防止互相甩锅）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>事故</th>
+<th>表现</th>
+<th>归属</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03 用全数据做 ComBat，04 直接建模</td>
+<td>外部验证性能崩塌，但离线看起来很好</td>
+<td>03 出原始特征；04 折内校正</td>
+</tr>
+<tr>
+<td>04 自己重算 delta，与 03 数值不一致</td>
+<td>两套特征并存，结论不可复现</td>
+<td>delta 只在 03 算</td>
+</tr>
+<tr>
+<td>04 用"最后一次随访影像"算 Δ</td>
+<td>时间泄漏（<a href="direction-prognosis-appendix.html#section-5-1">§5.1</a> F1）</td>
+<td>04 违规</td>
+</tr>
+<tr>
+<td>03 交付时缺 <code>days_from_origin</code></td>
+<td>04 无法审计时间轴</td>
+<td>03 交付不完整，打回</td>
+</tr>
+</tbody>
+</table></div>
+<hr/></section><section id="section-7" class="lesson-content"><h2>7. 结局定义 × 必报指标 × 验证设计（三列表）</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>结局定义（含判定标准）</th>
+<th>必报指标</th>
+<th>验证设计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OS</strong>（全因死亡，死亡日期）</td>
+<td>C-index（Harrell <a href="#source-s31">S31</a> + Uno <a href="#source-s32">S32</a>）、时间依赖 AUC <a href="#source-s33">S33</a>、时间点校准曲线与斜率 <a href="#source-s36">S36</a>、KM 分层、事件数/变量数</td>
+<td>时间外推优先；跨机构外部验证；bootstrap 乐观度校正（内部）<a href="#source-s39">S39</a></td>
+</tr>
+<tr>
+<td><strong>CSS</strong>（本病死亡，竞争风险下的死亡）</td>
+<td>原因别 HR + CIF、时间依赖 AUC（含竞争风险版 <a href="#source-s34">S34</a>）</td>
+<td>同上；必须报竞争事件数</td>
+</tr>
+<tr>
+<td><strong>RFS</strong>（复发或死亡，定义须引用 DATECAN 或写明）<a href="#source-s7">S7</a></td>
+<td>1−KM <strong>或</strong> CIF（若是竞争情形必须 CIF <a href="#source-s17">S17</a>）、Δ 定义敏感性分析、中位反向 KM 随访</td>
+<td>时间外推 + 外部验证；按随访间隔分层敏感性分析</td>
+</tr>
+<tr>
+<td><strong>PFS</strong>（RECIST 1.1 / RANO / RANO-BM / PCWG3）<a href="#source-s1">S1</a><a href="#source-s2">S2</a><a href="#source-s3">S3</a><a href="#source-s5">S5</a></td>
+<td>CIF（死亡为竞争事件时）、区间删失敏感性分析、评估间隔分布</td>
+<td>外部验证必须核对两中心的<strong>评估间隔是否可比</strong></td>
+</tr>
+<tr>
+<td><strong>TTP</strong>（进展，不含死亡）</td>
+<td>CIF、原因别 HR</td>
+<td>同 PFS；须说明"死亡删失"带来的信息损失</td>
+</tr>
+<tr>
+<td><strong>ORR</strong>（RECIST/RANO/iRECIST 的 CR+PR）<a href="#source-s1">S1</a><a href="#source-s2">S2</a><a href="#source-s4">S4</a></td>
+<td>率 + 95% CI、判读者一致性 Kappa、不可评估者处理方式、AUC + 二分类校准</td>
+<td>独立判读（第三方）或双读；时间外推</td>
+</tr>
+<tr>
+<td><strong>pCR</strong>（ypT0 ypN0 或 ypT0/is ypN0，须写死）<a href="#source-s6">S6</a></td>
+<td>率 + CI、定义变体敏感性分析、AUC + 校准</td>
+<td>外部验证；样本量按 Riley 2020 核算 <a href="#source-s41">S41</a></td>
+</tr>
+<tr>
+<td><strong>MPR</strong>（残活 ≤10%，须引用试验方案）</td>
+<td>率 + CI、病理判读一致性</td>
+<td>外部验证</td>
+</tr>
+<tr>
+<td><strong>纵向轨迹（连续过程）</strong></td>
+<td>联合模型关联参数 α、动态预测 AUC/Brier <a href="#source-s13">S13</a><a href="#source-s14">S14</a>、测量次数与间隔分布</td>
+<td>按 landmark 时点的多重外部验证</td>
+</tr>
+<tr>
+<td><strong>复发-死亡多状态</strong></td>
+<td>转移强度矩阵、occupancy 概率、CIF <a href="#source-s16">S16</a></td>
+<td>外部验证需状态定义完全一致</td>
+</tr>
+</tbody>
+</table></div>
+<hr/></section><section id="section-8" class="lesson-content"><h2>8. 时间泄漏检查清单（可勾选版）</h2><p>打印/复制到实验记录里，跑实验前逐条勾。</p>
+<p><strong>A. 数据与时间轴</strong></p>
+<ul>
+<li>☐ A1 划分是 <strong>patient-level</strong>（同一病人所有检查只在一边）</li>
+<li>☐ A2 划分依据是<strong>日期</strong>（时间外推）或<strong>机构</strong>（外部验证），不是随机数；若用随机划分，全文称"内部验证"</li>
+<li>☐ A3 每个特征有 <code>study_date</code> 与 <code>days_from_origin</code>，且 <code>days_from_origin ≤ 0</code>（基线任务）</li>
+<li>☐ A4 基线影像与时间原点相差 ≤ 30 天，超窗病例有清单与处理说明</li>
+<li>☐ A5 末次接触日期来自临床记录，不是"最后一次影像日期"</li>
+<li>☐ A6 结局判定表列出判定人、判定依据、版本号（<code>endpoint_id</code> + <code>endpoint_version</code>）</li>
+</ul>
+<p><strong>B. 特征工程</strong></p>
+<ul>
+<li>☐ B1 没有使用预测时点之后的任何测量（含聚合、插值、末次观测）</li>
+<li>☐ B2 pCR/ORR 类结局的特征时点早于结局判定时点</li>
+<li>☐ B3 没有用"是否完成治疗/是否应答"做基线分组（否则已用 landmark/时间依赖）</li>
+<li>☐ B4 派生特征（Δ、PCA、聚类）的参数来自训练折</li>
+<li>☐ B5 "随访时长""复发后治疗"未作为基线特征</li>
+</ul>
+<p><strong>C. 归一化</strong></p>
+<ul>
+<li>☐ C1 z-score/MinMax 在训练折 fit、验证折 transform</li>
+<li>☐ C2 ComBat 参数只用训练折估计</li>
+<li>☐ C3 ComBat 未把结局放进协变量</li>
+<li>☐ C4 归一化参数与模型一起版本化</li>
+</ul>
+<p><strong>D. 特征筛选</strong></p>
+<ul>
+<li>☐ D1 有监督筛选在内层 CV 内完成</li>
+<li>☐ D2 ICC 过滤只用重复扫描/重复分割，未使用结局</li>
+<li>☐ D3 验证集未参与任何选择</li>
+<li>☐ D4 变量数满足 EPV/Riley 约束 <a href="#source-s42">S42</a><a href="#source-s41">S41</a></li>
+<li>☐ D5 种子与折结构已记录</li>
+</ul>
+<p><strong>E. 超参搜索</strong></p>
+<ul>
+<li>☐ E1 嵌套 CV（内层调参、外层评估）</li>
+<li>☐ E2 测试集未参与调参</li>
+<li>☐ E3 搜索空间预注册，未随结果扩大</li>
+<li>☐ E4 外部验证时全部参数冻结</li>
+</ul>
+<p><strong>F. 早停</strong></p>
+<ul>
+<li>☐ F1 早停用训练折内部的 val，不用最终评估集</li>
+<li>☐ F2 早停轮次与 patience 已记录</li>
+<li>☐ F3 报的是早停模型在独立集上的性能</li>
+<li>☐ F4 各折结果报均值±SD，未挑"最佳折"</li>
+</ul>
+<p><strong>G. 报告</strong></p>
+<ul>
+<li>☐ G1 所有预设实验都报了，不只报最好的 <a href="#source-s25">S25</a></li>
+<li>☐ G2 TRIPOD+AI 条目已逐条对照 <a href="#source-s25">S25</a>；PROBAST 四域已自评 <a href="#source-s26">S26</a></li>
+<li>☐ G3 影像组学部分已勾 CLEAR <a href="#source-s50">S50</a>；特征名用 IBSI <a href="#source-s49">S49</a></li>
+<li>☐ G4 训练/验证的随访间隔差异已报</li>
+<li>☐ G5 竞争风险场景用了 CIF 而不是 1−KM <a href="#source-s17">S17</a></li>
+</ul>
+<hr/></section><section id="section-9" class="lesson-content"><h2>9. 未找到 / 冲突 / 待核</h2><h3 id="section-9-1">9.1 ❌ 未找到（查过，无可用来源）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RECIST 1.1 / RANO 对<strong>随访间隔</strong>的强制规定</td>
+<td>两个标准原文都把影像间隔交给试验方案；因此 <a href="direction-prognosis-foundation.html#section-4-0-2">§4.0.2</a> 的间隔只能作为<strong>项目约定</strong></td>
+</tr>
+<tr>
+<td>影像组学预后模型的<strong>专用</strong>最小样本量指南</td>
+<td>现存最接近的是通用预测模型样本量框架（Riley 2020 <a href="#source-s41">S41</a>）与 EPV 经验规则 <a href="#source-s42">S42</a>；影像专用指南未找到</td>
+</tr>
+<tr>
+<td>进展时间的区间删失处理——<strong>影像随访场景</strong>的指南级共识</td>
+<td>方法学参考已补（专著章节 <a href="#source-s58">S58</a>，⚠️ 非指南）；但没有本项目核实过的、面向影像随访间隔的操作性共识</td>
+</tr>
+<tr>
+<td>X-tile 类<strong>最优切点搜索</strong>偏倚的专门文献</td>
+<td>只有"二分连续变量有代价"<a href="#source-s57">S57</a> 与模型呈现原则 <a href="#source-s39">S39</a>；针对扫描式最优切点的偏倚量化文献未找到</td>
+</tr>
+<tr>
+<td>RMST 在<strong>影像组学预后模型</strong>中的报告共识</td>
+<td>方法学原文已补 <a href="#source-s55">S55</a><a href="#source-s56">S56</a>（非比例风险下报告 RMST 差）；影像组学领域的采纳共识未找到</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-9-2">9.2 ⚡ 冲突（并列，不替读者裁决）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>冲突点</th>
+<th>一方</th>
+<th>另一方</th>
+<th>本项目的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>竞争风险该用原因别还是次分布模型</td>
+<td>预测/绝对风险用途 → Fine–Gray <a href="#source-s15">S15</a><a href="#source-s17">S17</a></td>
+<td>病因学/机制问题 → 原因别 Cox <a href="#source-s17">S17</a></td>
+<td>两个都报，正文写明估计目标（<a href="direction-prognosis-4-5.html#section-4-5-2">§4.5.2</a>）</td>
+</tr>
+<tr>
+<td>NRI/IDI 是否能作为"改善"的证据</td>
+<td>提出者视其为增量指标 <a href="#source-s29">S29</a></td>
+<td>Pepe 等认为即使无新增信息也常为正、p 值误导 <a href="#source-s30">S30</a></td>
+<td>NRI 只作描述，不作主要终点（<a href="direction-prognosis-4-8.html#section-4-8-3">§4.8.3</a>）</td>
+</tr>
+<tr>
+<td>pCR 的定义（三种并存）</td>
+<td>ypT0 ypN0 最严格</td>
+<td>CTNeoBC 后续分析采用 ypT0/is ypN0 <a href="#source-s6">S6</a></td>
+<td>研究内写死一种，并在敏感性分析里换另一种</td>
+</tr>
+<tr>
+<td>pCR 能否作为替代终点</td>
+<td>个体层面 pCR 与 EFS/OS 强关联 <a href="#source-s6">S6</a></td>
+<td>试验层面 ΔpCR 与 ΔEFS 几乎无关（R²=0.03）<a href="#source-s6">S6</a></td>
+<td>个体层面可用作预后因素；<strong>不得</strong>用作药物有效性替代（<a href="direction-prognosis-4-3.html#section-4-3-3">§4.3.3</a>）</td>
+</tr>
+<tr>
+<td>C-index 报哪个</td>
+<td>Harrell C 直观、常用 <a href="#source-s31">S31</a></td>
+<td>删失依赖，Uno 的 IPCW 版才可比 <a href="#source-s32">S32</a></td>
+<td>两个都报，并注明删失比例</td>
+</tr>
+<tr>
+<td>landmark vs joint model</td>
+<td>landmark 简单、假设少 <a href="#source-s20">S20</a></td>
+<td>joint model 利用全部纵向信息、无信息损失 <a href="#source-s13">S13</a></td>
+<td>事件少用 landmark，时点多用 joint model，两法对照报（<a href="direction-prognosis-4-4.html#section-4-4-3">§4.4.3</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-9-3">9.3 ⚠️ 待核（来源存在但细节未逐字核对）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iRECIST 的 iUPD→iCPD 确认窗口（4–8 周）</td>
+<td>取自二次文献汇总；Seymour 2017 原文措辞需逐字核对 <a href="#source-s4">S4</a></td>
+</tr>
+<tr>
+<td>RANO-BM 的逐条阈值（CR/PR/PD 的百分比与最小径）</td>
+<td>只核实了该标准存在的动机与来源 <a href="#source-s3">S3</a>；表内数值需读原文</td>
+</tr>
+<tr>
+<td>MPR 的 10% 阈值</td>
+<td>各试验定义不一，未找到统一标准</td>
+</tr>
+<tr>
+<td>深度生存模型相对 Cox 的性能提升量级（&lt;0.02 C-index 一类说法）</td>
+<td>未核实，正文已标"量级判断，待核"</td>
+</tr>
+</tbody>
+</table></div>
+<hr/></section><section id="section-10" class="lesson-content"><h2>10. 来源清单（全部经 Crossref / Europe PMC / 官方页核实）</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文献</th>
+<th>标识符</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</td>
+<td>DOI 10.1016/j.ejca.2008.10.026</td>
+<td>✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</td>
+<td>DOI 10.1200/JCO.2009.26.3541</td>
+<td>✅ 表 4 数值经原文 PDF 核对</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</td>
+<td>DOI 10.1016/S1470-2045(15)70057-4；PMID 26065612</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Seymour 等，iRECIST，Lancet Oncol 2017</td>
+<td>DOI 10.1016/S1470-2045(17)30074-8</td>
+<td>✅（确认窗口 ⚠️）</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>Scher 等，Trial Design and Objectives for Castration-Resistant Prostate Cancer (PCWG3)，J Clin Oncol 2016</td>
+<td>DOI 10.1200/JCO.2015.64.2702</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>Cortazar 等，CTNeoBC pooled analysis，Lancet 2014</td>
+<td>DOI 10.1016/S0140-6736(13)62422-8；PMID 24529560</td>
+<td>✅ 摘要含三种 pCR 定义与试验层面 R²=0.03</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</td>
+<td>DOI 10.1093/annonc/mdv106；PMID 25725046</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>FDA，Clinical Trial Endpoints for the Approval of Cancer Drugs and Biologics（Guidance for Industry, Dec 2018）</td>
+<td>https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-trial-endpoints-approval-cancer-drugs-and-biologics</td>
+<td>✅ 页面已抓取核对</td>
+</tr>
+<tr>
+<td>S9</td>
+<td>Cox，Regression Models and Life-Tables，JRSS-B 1972</td>
+<td>DOI 10.1111/j.2517-6161.1972.tb00899.x</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>Katzman 等，DeepSurv，BMC Med Res Methodol 2018</td>
+<td>DOI 10.1186/s12874-018-0482-1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S11</td>
+<td>Ishwaran 等，Random survival forests，Ann Appl Stat 2008</td>
+<td>DOI 10.1214/08-AOAS169</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S12</td>
+<td>Lee 等，DeepHit，AAAI 2018</td>
+<td>DOI 10.1609/aaai.v32i1.11842</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S13</td>
+<td>Henderson 等，Joint modelling of longitudinal measurements and event time data，Biostatistics 2000</td>
+<td>DOI 10.1093/biostatistics/1.4.465</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S14</td>
+<td>Rizopoulos，Joint Models for Longitudinal and Time-to-Event Data，2012（专著）</td>
+<td>DOI 10.1201/b12208</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S15</td>
+<td>Fine &amp; Gray，A Proportional Hazards Model for the Subdistribution of a Competing Risk，JASA 1999</td>
+<td>DOI 10.1080/01621459.1999.10474144</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S16</td>
+<td>Putter 等，Competing risks and multi-state models（tutorial），Stat Med 2007</td>
+<td>DOI 10.1002/sim.2712</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S17</td>
+<td>Austin 等，Introduction to the Analysis of Survival Data in the Presence of Competing Risks，Circulation 2016</td>
+<td>DOI 10.1161/CIRCULATIONAHA.115.017719</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S18</td>
+<td>Austin 等，A review of the use of time-varying covariates in the Fine-Gray subdistribution hazard competing risk regression model，Stat Med 2020;39:103-113</td>
+<td>DOI 10.1002/sim.8399</td>
+<td>✅ Crossref 返回 2020（初稿误写 2019，已改）</td>
+</tr>
+<tr>
+<td>S19</td>
+<td>Suissa，Immortal Time Bias in Pharmacoepidemiology，Am J Epidemiol 2008</td>
+<td>DOI 10.1093/aje/kwm324</td>
+<td>✅（注：常见的 (kwn324) 写法是错的）</td>
+</tr>
+<tr>
+<td>S20</td>
+<td>Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</td>
+<td>DOI 10.1161/CIRCOUTCOMES.110.957951</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S21</td>
+<td>Kaufman 等，Leakage in data mining，ACM TKDD 2012</td>
+<td>DOI 10.1145/2382577.2382579</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S22</td>
+<td>Kapoor &amp; Narayanan，Leakage and the reproducibility crisis in ML-based science，Patterns 2023</td>
+<td>DOI 10.1016/j.patter.2023.100804</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S23</td>
+<td>Varma &amp; Simon，Bias in error estimation when using cross-validation for model selection，BMC Bioinformatics 2006</td>
+<td>DOI 10.1186/1471-2105-7-91</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S24</td>
+<td>Collins 等，TRIPOD 2015，Ann Intern Med</td>
+<td>DOI 10.7326/M14-0697</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S25</td>
+<td>Collins 等，TRIPOD+AI 2024，BMJ</td>
+<td>DOI 10.1136/bmj-2023-078378</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S26</td>
+<td>Wolff 等，PROBAST，Ann Intern Med 2019</td>
+<td>DOI 10.7326/M18-1376</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S27</td>
+<td>Altman 等，REMARK explanation and elaboration，PLoS Med 2012</td>
+<td>DOI 10.1371/journal.pmed.1001216</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S28</td>
+<td>Vickers &amp; Elkin，Decision Curve Analysis，Med Decis Making 2006</td>
+<td>DOI 10.1177/0272989X06295361</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S29</td>
+<td>Pencina 等，Evaluating the added predictive ability of a new marker（NRI/IDI），Stat Med 2008</td>
+<td>DOI 10.1002/sim.2929</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S30</td>
+<td>Pepe 等，Net Risk Reclassification P Values: Valid or Misleading?，JNCI 2014</td>
+<td>DOI 10.1093/jnci/dju041</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S31</td>
+<td>Harrell 等，Multivariable prognostic models，Stat Med 1996</td>
+<td>DOI 10.1002/(SICI)1097-0258(19960229)15:4&lt;361::AID-SIM168&gt;3.0.CO;2-4</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S32</td>
+<td>Uno 等，On the C-statistics ... with censored survival data，Stat Med 2011</td>
+<td>DOI 10.1002/sim.4154</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S33</td>
+<td>Uno 等，Evaluating Prediction Rules for t-Year Survivors with Censored Regression Models，JASA 2007</td>
+<td>DOI 10.1198/016214507000000149</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S34</td>
+<td>Blanche 等，Time-dependent AUC with censored event times and competing risks，Stat Med 2013</td>
+<td>DOI 10.1002/sim.5958</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S35</td>
+<td>Heagerty 等，Time-Dependent ROC Curves for Censored Survival Data，Biometrics 2000</td>
+<td>DOI 10.1111/j.0006-341X.2000.00337.x</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S36</td>
+<td>van Houwelingen，Validation, calibration, revision and combination of prognostic survival models，Stat Med 2000</td>
+<td>DOI 10.1002/1097-0258(20001230)19:24&lt;3401::AID-SIM554&gt;3.0.CO;2-2</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S37</td>
+<td>Robins 等，Marginal Structural Models and Causal Inference in Epidemiology，Epidemiology 2000</td>
+<td>DOI 10.1097/00001648-200009000-00011</td>
+<td>✅（注：…-00006 是错的）</td>
+</tr>
+<tr>
+<td>S38</td>
+<td>Hernán &amp; Robins，Using Big Data to Emulate a Target Trial，Am J Epidemiol 2016</td>
+<td>DOI 10.1093/aje/kwv254</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S39</td>
+<td>Steyerberg &amp; Vergouwe，Towards better clinical prediction models: seven steps，Eur Heart J 2014</td>
+<td>DOI 10.1093/eurheartj/ehu207</td>
+<td>✅（注：eht207 是错的）</td>
+</tr>
+<tr>
+<td>S40</td>
+<td>Royston &amp; Altman，External validation of a Cox prognostic model，BMC Med Res Methodol 2013</td>
+<td>DOI 10.1186/1471-2288-13-33</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S41</td>
+<td>Riley 等，Calculating the sample size required for developing a clinical prediction model，BMJ 2020</td>
+<td>DOI 10.1136/bmj.m441</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S42</td>
+<td>Peduzzi 等，A simulation study of the number of events per variable，J Clin Epidemiol 1996</td>
+<td>DOI 10.1016/S0895-4356(96)00236-3</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S43</td>
+<td>Freidlin 等，Randomized Clinical Trials With Biomarkers: Design Issues，JNCI 2010</td>
+<td>DOI 10.1093/jnci/djp477</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S44</td>
+<td>Simon，Clinical Trial Designs for Evaluating the Medical Utility of Prognostic and Predictive Biomarkers，Personalized Medicine 2010</td>
+<td>DOI 10.2217/pme.09.49</td>
+<td>✅ Crossref 返回 2010（初稿误写 2009，已改）</td>
+</tr>
+<tr>
+<td>S45</td>
+<td>Simon &amp; Maitournam，Evaluating the Efficiency of Targeted Designs，Clin Cancer Res 2004</td>
+<td>DOI 10.1158/1078-0432.CCR-04-0496</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S46</td>
+<td>Maitournam &amp; Simon，On the efficiency of targeted clinical trials，Stat Med 2005</td>
+<td>DOI 10.1002/sim.1975</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S47</td>
+<td>Aerts 等，Decoding tumour phenotype by noninvasive imaging（radiomics signature），Nat Commun 2014</td>
+<td>DOI 10.1038/ncomms5006</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S48</td>
+<td>Lambin 等，Radiomics: the bridge between medical imaging and personalized medicine，Nat Rev Clin Oncol 2017</td>
+<td>DOI 10.1038/nrclinonc.2017.141</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S49</td>
+<td>Zwanenburg 等，The Image Biomarker Standardization Initiative（IBSI），Radiology 2020</td>
+<td>DOI 10.1148/radiol.2020191145</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S50</td>
+<td>Kocak 等，CLEAR checklist，Insights Imaging 2023</td>
+<td>DOI 10.1186/s13244-023-01415-8</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S51</td>
+<td>Fave 等，Delta-radiomics features for the prediction of patient outcomes in NSCLC，Sci Rep 2017</td>
+<td>DOI 10.1038/s41598-017-00665-z</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S52</td>
+<td>Traverso 等，Sensitivity of radiomic features to inter-observer variability and image pre-processing，Radiother Oncol 2020</td>
+<td>DOI 10.1016/j.radonc.2019.08.008</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S53</td>
+<td>Pencina &amp; D'Agostino，Overall C as a measure of discrimination in survival analysis，Stat Med 2004</td>
+<td>DOI 10.1002/sim.1802</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>S54</td>
+<td>VanderWeele &amp; Ding，Sensitivity Analysis in Observational Research: Introducing the E-Value，Ann Intern Med 2017</td>
+<td>DOI 10.7326/M16-2607</td>
+<td>✅ Crossref 核实（<a href="direction-prognosis-4-6.html#section-4-6-4">§4.6.4</a>）</td>
+</tr>
+<tr>
+<td>S55</td>
+<td>Royston &amp; Parmar，Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome，BMC Med Res Methodol 2013</td>
+<td>DOI 10.1186/1471-2288-13-152</td>
+<td>✅ Crossref 核实（<a href="direction-prognosis-4-1.html#section-4-1-4">§4.1.4</a>）</td>
+</tr>
+<tr>
+<td>S56</td>
+<td>Uno 等，Moving Beyond the Hazard Ratio in Quantifying the Between-Group Difference in Survival Analysis，J Clin Oncol 2014</td>
+<td>DOI 10.1200/JCO.2014.55.2208</td>
+<td>✅ Crossref 核实（<a href="direction-prognosis-4-1.html#section-4-1-4">§4.1.4</a>）</td>
+</tr>
+<tr>
+<td>S57</td>
+<td>Altman &amp; Royston，The cost of dichotomising continuous variables，BMJ 2006</td>
+<td>DOI 10.1136/bmj.332.7549.1080</td>
+<td>✅ Crossref 核实（<a href="direction-prognosis-4-8.html#section-4-8-2">§4.8.2</a>）</td>
+</tr>
+<tr>
+<td>S58</td>
+<td>Bias Assessment in Progression-Free Survival Analysis，in <em>Interval-Censored Time-to-Event Data</em>（Chapman &amp; Hall/CRC，2012），章节</td>
+<td>DOI 10.1201/b12290-19</td>
+<td>⚠️ 专著章节，Crossref 核实题名/年份；非指南（<a href="direction-prognosis-4-2.html#section-4-2-2">§4.2.2</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>核实方式说明：<strong>2026-11-13 复检</strong>——<a href="direction-prognosis-appendix.html#section-10">§10</a> 全表 53 条中 52 条带 DOI 的条目逐条经 <code>https://api.crossref.org/works/{DOI}</code> 取回 title/year/journal 并比对，全部 200 命中（结果落盘 <code>docs/taxonomy/.doi-check.json</code>）；S8 为 FDA 官方页面（无 DOI），另行抓取核对。S3 / S6 / S7 上一轮误报 404 的原因是表中把 <code>；PMID xxx</code> 拼进了 DOI 字段，拆开后三条均命中，PMID 作为二次核对保留。S58 为专著章节，Crossref 只核实题名/年份，未读全文。
+初稿中 9 个"记忆版 DOI"经核实指向了<strong>完全无关的论文</strong>（如 joint model 的 10.1111/1467-985X.00170 实为空气污染研究），已全部替换为检索确认的 DOI，见 <a href="direction-prognosis-appendix.html#section-10">§10</a> 各条备注。
+本版修正的年份错误两处：S18（2019→2020）、S44（2009→2010），均以 Crossref <code>issued</code> 为准。新增 S54–S58 用于补齐 <a href="direction-prognosis-4-1.html#section-4-1-4">§4.1.4</a> / <a href="direction-prognosis-4-2.html#section-4-2-2">§4.2.2</a> / <a href="direction-prognosis-4-6.html#section-4-6-4">§4.6.4</a> / <a href="direction-prognosis-4-8.html#section-4-8-2">§4.8.2</a> 原本标"待核/未找到"的方法学出处。
+引用口径（v1.2 rework 明确）：正文（<a href="direction-segmentation.html">§1</a>–<a href="direction-prognosis-appendix.html#section-9">§9</a>）实际引用到的编号 = <strong>54</strong> 个；S18 只在上面第 6 行的版本注记里出现 1 次（非论断依据，计入则 55）；<strong>S47（Aerts 2014）、S48（Lambin 2017）、S53（Pencina 2004）定义了但正文未引用</strong>（3 条）。总纲 <a href="direction-domain-generalization-appendix.html#section-8-2">§8.2</a> 按此口径记数。</p>
+</blockquote></section><section id="lesson-sources" class="deep-lesson"><h2>章节引用来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 表 4 数值经原文 PDF 核对">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1016/S1470-2045%2815%2970057-4" target="_blank" rel="noopener">Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1016/S1470-2045%2817%2930074-8" target="_blank" rel="noopener">Seymour 等，iRECIST，Lancet Oncol 2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅（确认窗口 ⚠️）">已核</span></li>
+<li id="source-s5">[S5] <a href="https://doi.org/10.1200/JCO.2015.64.2702" target="_blank" rel="noopener">Scher 等，Trial Design and Objectives for Castration-Resistant Prostate Cancer (PCWG3)，J Clin Oncol 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://doi.org/10.1016/S0140-6736%2813%2962422-8" target="_blank" rel="noopener">Cortazar 等，CTNeoBC pooled analysis，Lancet 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 摘要含三种 pCR 定义与试验层面 R²=0.03">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s13">[S13] <a href="https://doi.org/10.1093/biostatistics/1.4.465" target="_blank" rel="noopener">Henderson 等，Joint modelling of longitudinal measurements and event time data，Biostatistics 2000</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s14">[S14] <a href="https://doi.org/10.1201/b12208" target="_blank" rel="noopener">Rizopoulos，Joint Models for Longitudinal and Time-to-Event Data，2012（专著）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1080/01621459.1999.10474144" target="_blank" rel="noopener">Fine &amp; Gray，A Proportional Hazards Model for the Subdistribution of a Competing Risk，JASA 1999</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s16">[S16] <a href="https://doi.org/10.1002/sim.2712" target="_blank" rel="noopener">Putter 等，Competing risks and multi-state models（tutorial），Stat Med 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719" target="_blank" rel="noopener">Austin 等，Introduction to the Analysis of Survival Data in the Presence of Competing Risks，Circulation 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s19">[S19] <a href="https://doi.org/10.1093/aje/kwm324" target="_blank" rel="noopener">Suissa，Immortal Time Bias in Pharmacoepidemiology，Am J Epidemiol 2008</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：常见的 (kwn324) 写法是错的）">已核</span></li>
+<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s21">[S21] <a href="https://doi.org/10.1145/2382577.2382579" target="_blank" rel="noopener">Kaufman 等，Leakage in data mining，ACM TKDD 2012</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s22">[S22] <a href="https://doi.org/10.1016/j.patter.2023.100804" target="_blank" rel="noopener">Kapoor &amp; Narayanan，Leakage and the reproducibility crisis in ML-based science，Patterns 2023</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s23">[S23] <a href="https://doi.org/10.1186/1471-2105-7-91" target="_blank" rel="noopener">Varma &amp; Simon，Bias in error estimation when using cross-validation for model selection，BMC Bioinformatics 2006</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s25">[S25] <a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noopener">Collins 等，TRIPOD+AI 2024，BMJ</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s26">[S26] <a href="https://doi.org/10.7326/M18-1376" target="_blank" rel="noopener">Wolff 等，PROBAST，Ann Intern Med 2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s29">[S29] <a href="https://doi.org/10.1002/sim.2929" target="_blank" rel="noopener">Pencina 等，Evaluating the added predictive ability of a new marker（NRI/IDI），Stat Med 2008</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s30">[S30] <a href="https://doi.org/10.1093/jnci/dju041" target="_blank" rel="noopener">Pepe 等，Net Risk Reclassification P Values: Valid or Misleading?，JNCI 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s31">[S31] <a href="https://doi.org/10.1002/%28SICI%291097-0258%2819960229%2915%3A4%3C361%3A%3AAID-SIM168%3E3.0.CO%3B2-4" target="_blank" rel="noopener">Harrell 等，Multivariable prognostic models，Stat Med 1996</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s32">[S32] <a href="https://doi.org/10.1002/sim.4154" target="_blank" rel="noopener">Uno 等，On the C-statistics ... with censored survival data，Stat Med 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s33">[S33] <a href="https://doi.org/10.1198/016214507000000149" target="_blank" rel="noopener">Uno 等，Evaluating Prediction Rules for t-Year Survivors with Censored Regression Models，JASA 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s34">[S34] <a href="https://doi.org/10.1002/sim.5958" target="_blank" rel="noopener">Blanche 等，Time-dependent AUC with censored event times and competing risks，Stat Med 2013</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s36">[S36] <a href="https://doi.org/10.1002/1097-0258%2820001230%2919%3A24%3C3401%3A%3AAID-SIM554%3E3.0.CO%3B2-2" target="_blank" rel="noopener">van Houwelingen，Validation, calibration, revision and combination of prognostic survival models，Stat Med 2000</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1093/eurheartj/ehu207" target="_blank" rel="noopener">Steyerberg &amp; Vergouwe，Towards better clinical prediction models: seven steps，Eur Heart J 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：eht207 是错的）">已核</span></li>
+<li id="source-s40">[S40] <a href="https://doi.org/10.1186/1471-2288-13-33" target="_blank" rel="noopener">Royston &amp; Altman，External validation of a Cox prognostic model，BMC Med Res Methodol 2013</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s41">[S41] <a href="https://doi.org/10.1136/bmj.m441" target="_blank" rel="noopener">Riley 等，Calculating the sample size required for developing a clinical prediction model，BMJ 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s42">[S42] <a href="https://doi.org/10.1016/S0895-4356%2896%2900236-3" target="_blank" rel="noopener">Peduzzi 等，A simulation study of the number of events per variable，J Clin Epidemiol 1996</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1148/radiol.2020191145" target="_blank" rel="noopener">Zwanenburg 等，The Image Biomarker Standardization Initiative（IBSI），Radiology 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s50">[S50] <a href="https://doi.org/10.1186/s13244-023-01415-8" target="_blank" rel="noopener">Kocak 等，CLEAR checklist，Insights Imaging 2023</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1016/j.radonc.2019.08.008" target="_blank" rel="noopener">Traverso 等，Sensitivity of radiomic features to inter-observer variability and image pre-processing，Radiother Oncol 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s55">[S55] <a href="https://doi.org/10.1186/1471-2288-13-152" target="_blank" rel="noopener">Royston &amp; Parmar，Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome，BMC Med Res Methodol 2013</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.1.4）">已核</span></li>
+<li id="source-s56">[S56] <a href="https://doi.org/10.1200/JCO.2014.55.2208" target="_blank" rel="noopener">Uno 等，Moving Beyond the Hazard Ratio in Quantifying the Between-Group Difference in Survival Analysis，J Clin Oncol 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.1.4）">已核</span></li>
+<li id="source-s57">[S57] <a href="https://doi.org/10.1136/bmj.332.7549.1080" target="_blank" rel="noopener">Altman &amp; Royston，The cost of dichotomising continuous variables，BMJ 2006</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 核实（§4.8.2）">已核</span></li>
+<li id="source-s58">[S58] <a href="https://doi.org/10.1201/b12290-19" target="_blank" rel="noopener">Bias Assessment in Progression-Free Survival Analysis，in *Interval-Censored Time-to-Event Data*（Chapman &amp; Hall/CRC，2012），章节</a> <span class="source-status" aria-label="来源状态：待核" title="⚠️ 专著章节，Crossref 核实题名/年份；非指南（§4.2.2）">待核</span></li></ol></section><nav class="lesson-pagination"><a href="direction-prognosis-topics.html">九课目录</a></nav></main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

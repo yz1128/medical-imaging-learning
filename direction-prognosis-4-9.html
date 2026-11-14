@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4.9 试验富集 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.9</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.9 课 / 9</span><h1>试验富集</h1><p class="lesson-scope">范围提示：用模型做入组富集，评估样本量与效应量变化</p><div class="lesson-summary"><p><strong>一句话定位</strong>：用模型挑人入组，让试验更小更快，代价是什么。</p>
+<p><strong>必报指标</strong>：标志物阳性率、富集前后 N 与效应量、效能。</p>
+<p><strong>典型实现</strong>：marker-based / marker-strategy 设计 [S43][S44]；靶向设计效率 [S45]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-9-0">4.9.0 写死项</a><a href="#section-4-9-1">4.9.1 marker-based 设计 vs marker-strategy 设计</a><a href="#section-4-9-2">4.9.2 富集后的样本量与效应量重算</a><a href="#section-4-9-3">4.9.3 预后富集 vs 预测富集（两条完全不同的路）</a><a href="#section-4-9-4">4.9.4 富集的外部有效性代价</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-4-9">从问题到复现</h2><p><strong>这个子方向回答</strong>：用模型挑人入组，能不能让试验更小/更快，代价是什么。</p>
+<p>⚠️ 边界：这一节最容易被写成"临床建议"，实际上它是<strong>设计统计学</strong>问题——指标是样本量与效应量，不是 AUC。</p>
+<h3 id="section-4-9-0">4.9.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主结局</td>
+<td>试验层面的检验效能、所需样本量 N、效应量（HR 或率差）、NNT</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>入组模型需固定版本（模型冻结后才可开试验）；标志物切点预注册</td>
+</tr>
+<tr>
+<td>时间原点</td>
+<td>随机化日</td>
+</tr>
+<tr>
+<td>删失</td>
+<td>同 <a href="direction-prognosis-4-1.html#section-4-1">§4.1</a></td>
+</tr>
+<tr>
+<td>随访间隔</td>
+<td>按试验方案；富集后亚组事件数变少，间隔需重新核算事件累积速度</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>标志物阳性率、富集前后 N、富集前后效应量假设、效能（≥80%）、因筛查失败损失的人数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-4-9-1">4.9.1 marker-based 设计 vs marker-strategy 设计</h3>
+<ul>
+<li><strong>方法</strong>：marker-based（只入组标志物阳性者）vs marker-strategy（全部随机，按标志物分层给药/不给）vs 交互设计 <a href="#source-s43">S43</a><a href="#source-s44">S44</a>。</li>
+<li><strong>必报</strong>：两设计在相同效能下的 N 之比、可回答的问题范围（marker-strategy 能估计全人群效应，marker-based 不能）。</li>
+<li><strong>坑</strong>：marker-based 试验的结论<strong>不能外推到标志物阴性人群</strong>，但论文常写成"该药有效"。</li>
+<li><strong>来源</strong>：<a href="#source-s43">S43</a><a href="#source-s44">S44</a></li>
+</ul>
+<h3 id="section-4-9-2">4.9.2 富集后的样本量与效应量重算</h3>
+<ul>
+<li><strong>方法</strong>：按标志物阳性率 p、富集内效应量 HR₁、全人群 HR 的关系重算 N；用 Simon &amp; Maitournam 的靶向设计效率框架 <a href="#source-s45">S45</a>，及后续效率推导 <a href="#source-s46">S46</a>。</li>
+<li><strong>必报</strong>：p、HR₁、HR_全、N_富集/N_全 的比值、筛查所需检测量与假阳性代价。</li>
+<li><strong>坑</strong>：直接把"全人群 HR"套到富集人群 → N 严重低估；只算统计效能不算"筛查失败率"→ 招募成本被隐藏。</li>
+<li><strong>来源</strong>：<a href="#source-s45">S45</a><a href="#source-s46">S46</a></li>
+</ul>
+<h3 id="section-4-9-3">4.9.3 预后富集 vs 预测富集（两条完全不同的路）</h3>
+<ul>
+<li><strong>方法</strong>：预后富集 = 挑高风险者（提高事件率，省样本）；预测富集 = 挑最可能获益者（提高效应量，需交互证据）。</li>
+<li><strong>必报</strong>：两种富集各自的假设、所需证据等级（预测富集必须有交互检验支持，不能靠预后模型）。</li>
+<li><strong>坑</strong>：用预后模型（与结局相关）冒充预测富集依据 → 富集后效应量不一定上升，只省了样本不省"结论正确性"。</li>
+<li><strong>来源</strong>：<a href="#source-s43">S43</a><a href="#source-s44">S44</a><a href="#source-s6">S6</a>（pCR 作为替代终点的失败教训可类比：个体层面关联 ≠ 试验层面有效）</li>
+</ul>
+<h3 id="section-4-9-4">4.9.4 富集的外部有效性代价</h3>
+<ul>
+<li><strong>方法</strong>：报"富集人群 vs 全人群"的基线差异（SMD）、并做 transportability/泛化性讨论。</li>
+<li><strong>必报</strong>：入组人群与目标人群的差异表、结论适用范围的显式限定。</li>
+<li><strong>坑</strong>：富集试验成功 → 上市后用于全人群 → 真实世界效应量低于试验（因为阴性人群被排除），这是可量化的"效应量衰减"。</li>
+<li><strong>来源</strong>：<a href="#source-s43">S43</a><a href="#source-s44">S44</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.9.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“4.9.4 富集的外部有效性代价”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s6">[S6] <a href="https://doi.org/10.1016/S0140-6736%2813%2962422-8" target="_blank" rel="noopener">Cortazar 等，CTNeoBC pooled analysis，Lancet 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 摘要含三种 pCR 定义与试验层面 R²=0.03">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.1093/jnci/djp477" target="_blank" rel="noopener">Freidlin 等，Randomized Clinical Trials With Biomarkers: Design Issues，JNCI 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.2217/pme.09.49" target="_blank" rel="noopener">Simon，Clinical Trial Designs for Evaluating the Medical Utility of Prognostic and Predictive Biomarkers，Personalized Medicine 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 返回 2010（初稿误写 2009，已改）">已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1158/1078-0432.CCR-04-0496" target="_blank" rel="noopener">Simon &amp; Maitournam，Evaluating the Efficiency of Targeted Designs，Clin Cancer Res 2004</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s46">[S46] <a href="https://doi.org/10.1002/sim.1975" target="_blank" rel="noopener">Maitournam &amp; Simon，On the efficiency of targeted clinical trials，Stat Med 2005</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><a href="direction-prognosis-4-8.html">← 上一课</a><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><span></span></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

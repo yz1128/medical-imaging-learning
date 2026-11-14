@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.3 病例级 3D 分割 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.3</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.3 课 / 9</span><h1>病例级 3D 分割</h1><p class="lesson-scope">范围提示：各向异性体素、稀疏层厚、层间一致性</p><div class="lesson-summary"><p><strong>一句话定位</strong>：一整例体数据的完整 3D 掩膜，跨切片一致。</p>
+<p><strong>必报指标</strong>：全例 Dice/HD95、接缝表面误差、层间抖动。</p>
+<p><strong>典型实现</strong>：高斯加权滑窗 [S2]、MONAI 推理器 [S8]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-3-1">1.3.1 显存受限下的全例推理（滑窗与融合）</a><a href="#section-1-3-2">1.3.2 层间（through-plane）一致性</a><a href="#section-1-3-3">1.3.3 多序列配准与缺失模态</a><a href="#section-1-3-4">1.3.4 病例级后处理与解剖约束</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-3">从问题到复现</h2><p><strong>输入/输出</strong>：输入一整例体数据（常为多序列、各向异性体素）；输出该例完整 3D 掩膜，要求<strong>跨切片一致</strong>、体积可信。
+<strong>任务设定</strong>：3D、全监督、无交互；训练用 patch，推理必须覆盖全例（滑窗或级联）。
+<strong>临床动机</strong>：体积测量与疗效随访、放疗计划、纵向配准——这类场景要的是"整例一致的器官/病灶边界"，不是单层漂亮的轮廓。</p>
+<h3 id="section-1-3-1">1.3.1 显存受限下的全例推理（滑窗与融合）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 滑窗推理 + 高斯加权融合，nnU-Net 默认策略，权重按到 patch 中心距离衰减 <a href="#source-s2">S2</a>；② 工程化推理器，MONAI 的 <code>SlidingWindowInferer</code> 把窗大小、重叠率、blending 参数化 <a href="#source-s8">S8</a>；③ coarse-to-fine 级联：低分辨率整例前向定位 → 原分辨率 ROI 重分割（nnU-Net cascade 配置）<a href="#source-s1">S1</a>。</li>
+<li><strong>必报指标</strong>：全例 Dice / HD95、<strong>patch 接缝处的表面误差</strong>、峰值显存、单例端到端耗时；重叠率（overlap）作为超参必须写进实验设置。</li>
+<li><strong>该主题特有的坑</strong>：① 接缝伪影（seam artifact）在整例 Dice 上几乎不可见，但会在薄结构（肠壁、血管、胆囊壁）处造成断裂，必须专门看 patch 边界附近的表面距离；② 重叠率 0.25 与 0.75 的结果差异可以大于模型换代的差异，跨论文比较时重叠率不明等于不可比；③ 均匀权重 vs 高斯权重在类别极不平衡数据上表现不同（均匀权重会放大边界 patch 的噪声）。</li>
+<li><strong>最小可复现实验</strong>：数据 AMOS 或 BraTS 子集；基线 nnU-Net 默认高斯滑窗；对照 重叠率 {0.25, 0.5, 0.75} × {均匀, 高斯}；主指标 接缝区表面距离 + 整例 Dice；24GB 单卡约 1 GPU-day（只推理+少量训练）。</li>
+<li><strong>来源</strong>：<a href="#source-s2">S2</a> <a href="#source-s8">S8</a> <a href="#source-s1">S1</a></li>
+</ul>
+<h3 id="section-1-3-2">1.3.2 层间（through-plane）一致性</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 各向异性感知的 patch 形状（z 方向覆盖更多切片，x/y 保持高分辨）；② 2.5D 多切片堆叠输入（把相邻 k 层当通道），在层厚大时比纯 3D 稳定 ⚠️待核（无专门消融文献）；③ 层间一致性的显式正则（相邻层预测差异惩罚）⚠️待核。</li>
+<li><strong>必报指标</strong>：<strong>层间 IoU 抖动</strong>（相邻切片预测的 IoU 序列标准差）、z 方向表面距离分量、体积偏倚；HD95 必须分量拆分（in-plane vs through-plane）。</li>
+<li><strong>该主题特有的坑</strong>：① 5mm 层厚的 GT 本身就"不精确"，此时追求层间一致是在对齐标注噪声；② 3D Dice 会把 z 方向误差平均掉——一例整体错一层，Dice 只掉一点点；③ 各向异性极强时 3D 卷积核在 z 方向的有效感受野远大于物理尺度，模型实际在"猜层"。</li>
+<li><strong>最小可复现实验</strong>：数据 公开腹部 CT 下采样为 5mm 与原始 1mm 两套；基线 nnU-Net <code>3d_fullres</code>；主指标 层间 IoU 抖动 + through-plane 表面距离；24GB 单卡约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s1">S1</a> <a href="#source-s3">S3</a>（多分辨率路由的实践证据 ⚠️）</li>
+</ul>
+<h3 id="section-1-3-3">1.3.3 多序列配准与缺失模态</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 早期融合（通道拼接后进 3D 编码器）——UNETR / Swin UNETR 的标准输入形态 <a href="#source-s11">S11</a> <a href="#source-s12">S12</a>；② 缺失模态鲁棒训练（随机丢弃通道 + 通道 dropout，迫使模型在单序列上也可用）⚠️待核（具体方法需引用原论文）；③ 配准预处理（刚性/仿射）后再融合。</li>
+<li><strong>必报指标</strong>：完整模态 Dice vs 缺 1 个模态的 <strong>ΔDice</strong>、人为错配（平移/旋转）下的性能衰减曲线、单序列推理的 Dice（部署下限）。</li>
+<li><strong>该主题特有的坑</strong>：① 公开数据集（含 BraTS）普遍已做配准与重采样，而临床上序列间<strong>未配准</strong>才是常态；在已配准数据上比较融合策略，结论常常不能迁移；② 通道拼接让模型默认"所有模态都在"，缺模态时性能断崖而非平滑下降；③ 融合权重不可解释，"模型到底看哪个序列"不做消融就无法回答。</li>
+<li><strong>最小可复现实验</strong>：数据 BraTS 子集；做法：对验证集施加 {0, 5, 10, 15}mm 平移 + 缺 1 模态；基线 Swin UNETR 官方实现；主指标 性能衰减曲线（Dice vs 错配量）；A100 40GB 约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s12">S12</a> <a href="#source-s11">S11</a> <a href="#source-s9">S9</a></li>
+</ul>
+<h3 id="section-1-3-4">1.3.4 病例级后处理与解剖约束</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 形态学后处理（最大连通分量、填洞、按器官包围盒裁剪）；② 解剖先验约束——用 1.1 的器官模型输出作为病灶/子结构的合法区域掩膜（病灶只能出现在器官内）；③ 对称性/体积合理性检查（左右器官体积比、单例总体积区间）⚠️待核。</li>
+<li><strong>必报指标</strong>：后处理前后 <strong>FP/case</strong> 与 Dice 的双向变化（不能只报提升）、非法解剖预测的比例（病灶落在体外/器官外）、被后处理误删的真阳性数。</li>
+<li><strong>该主题特有的坑</strong>：① 最大连通分量过滤会删掉真实多发病灶，在转移灶数据上是<strong>直接漏诊</strong>；② 后处理阈值在测试集上调配 = 隐性过拟合，必须留独立集或写死规则；③ "后处理提分"高度依赖数据干净程度，干净挑战赛上 +0.5 Dice，真实多中心数据上可能 −1.0。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS；基线 nnU-Net 输出 + 固定连通域阈值；主指标 FP/case、漏检病灶数、Dice 三项同时报；24GB 单卡约数小时（纯后处理实验）。</li>
+<li><strong>来源</strong>：<a href="#source-s10">S10</a> <a href="#source-s6">S6</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.3.1 显存受限下的全例推理（滑窗与融合）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.3.4 病例级后处理与解剖约束”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1904.08128" target="_blank" rel="noopener">Isensee 等, Automated Design of Deep Learning Methods for Biomedical Image Segmentation（nnU-Net 预印本；与期刊版标题不同）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1148/ryai.230024" target="_blank" rel="noopener">Wasserthal 等, TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener">Cardoso 等, MONAI: An open-source framework for deep learning in healthcare</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s9">[S9] <a href="https://doi.org/10.1109/TMI.2014.2377694" target="_blank" rel="noopener">Menze 等, The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1016/j.media.2022.102680" target="_blank" rel="noopener">Bilic 等, The Liver Tumor Segmentation Benchmark (LiTS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/2103.10504" target="_blank" rel="noopener">Hatamizadeh 等, UNETR: Transformers for 3D Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s12">[S12] <a href="https://doi.org/10.1007/978-3-031-08999-2_22" target="_blank" rel="noopener">Hatamizadeh 等, Swin UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors in MRI Images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-2.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-4.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

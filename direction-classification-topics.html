@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像分类：判断这张影像属于哪一类 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section class="deep-lesson"><p><a href="direction-classification.html#subdirections">← 返回图像分类：判断这张影像属于哪一类</a></p><h1>图像分类：判断这张影像属于哪一类：九个细分方向</h1></section>
+<section id="subdirections" class="deep-lesson">
+<h2>九个细分方向</h2>
+<p>「图像分类」不是一个方向，是九个：同样判一个标签，筛查要固定敏感度下的特异度，分级要「错一级算不算错」，聚合要切片级与患者级差多少。下表的「必报指标」不是建议——按文档的读表规则，必报格子缺一项，这个实验就不成立。</p>
+<h3>先记住三件事</h3>
+<ul>
+<li>三个层级分开报：检查级、切片级、患者级分母不同、阈值不可移植，混报是本方向最常见的虚假提升；划分一律按患者，切片级随机划分等于把同一张图的近邻放进测试集 [S53]。</li>
+<li>只报 AUC 等于没交付模型：患病率低于 10% 时 AUPRC 必报且带基线患病率 [S21]；每个二分类结论都要写死阈值规则，在验证集选定后冻结。</li>
+<li>聚合不是实现细节：max 随每个患者的切片数抬高得分（极值统计，标 ⚠️ 待核），主结果至少给 max / mean / top-3 mean 三种算子。</li>
+</ul>
+<h3>九个子方向一览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>子方向</th><th>一句话定义</th><th>必报指标</th><th>代表方法</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>二分类异常筛查</td><td>有没有异常，工作点定在哪，换人群还成不成立</td><td>R2/R3 两点 Sens/Spec、AUPRC 带患病率</td><td>ResNet-50 迁移 + 双阈值三档输出 [S3][S28]</td><td>[S3][S21][S47]</td></tr>
+<tr><td>多病种多标签</td><td>一张图同时判多个病种，缺失标签怎么算</td><td>每标签 AUPRC + macro-AUPRC、每标签阈值</td><td>multi-label ResNet-50 + u-Ones 软标签 [S1]</td><td>[S1][S3][S21]</td></tr>
+<tr><td>分型与分级</td><td>不是有没有，而是哪一型、第几级，错一级算不算错</td><td>QWK、±1 级内比例、相邻级混淆计数</td><td>CORAL 序数回归 vs 名义 softmax [S44]</td><td>[S44][S46]</td></tr>
+<tr><td>弱监督分类</td><td>只有粗标签（整张切片、整份报告）时怎么训</td><td>slide 级 AUC + 患者级 AUC、实例数分布</td><td>ABMIL / TransMIL 注意力池化 [S11][S13]</td><td>[S8][S11][S15]</td></tr>
+<tr><td>切片到患者聚合</td><td>一堆切片级概率怎么合成一个人的结论</td><td>患者级 AUC、Spec@Sens=0.90、ΔAUC</td><td>max / mean / top-3 mean 换算子复算 [S15]</td><td>[S8][S15]</td></tr>
+<tr><td>长尾与不均衡</td><td>正例占比极低时怎么训、怎么评、提升真假</td><td>macro-AUPRC、最差 3 类 AP、重加权后 ECE</td><td>focal / LDAM / logit adj. [S16][S19]</td><td>[S16][S19][S20]</td></tr>
+<tr><td>校准与不确定性</td><td>模型说 0.8，这 0.8 能不能当概率用</td><td>ECE（写分箱数）、Brier、覆盖率与集合大小</td><td>温度缩放、split conformal [S22][S27]</td><td>[S22][S23][S27]</td></tr>
+<tr><td>可解释与读者研究</td><td>模型给的理由是不是真理由，人变好还是变差</td><td>pointing game、FROC、ΔAUC、读者间一致性</td><td>Grad-CAM + 随机/中心基线 [S29][S30]</td><td>[S29][S30][S31]</td></tr>
+<tr><td>基础模型微调分类</td><td>有了大预训练编码器，探针还是全量微调</td><td>同任务主指标、全监督上限、可训参数量</td><td>线性探针 / 全量微调 / LoRA [S38][S39]</td><td>[S34][S38][S39]</td></tr>
+</tbody>
+</table></div>
+<h3>最容易踩的坑</h3>
+<ul>
+<li>名字都带「分类」就只报一个 AUC：2.5 的结论在患者级，2.7 的主指标是 ECE 与覆盖率，2.8 是读者研究里的 ΔAUC。</li>
+<li>FROC 用错地方：它的前提是「每图可有多处病灶」，2.1 的患者级筛查没有「每图假阳数」这个量。</li>
+<li>把测试集当调参集：在上面选阈值、选算子、选编码器，数字会好看 2–10 个点（标 ⚠️ 待核）。</li>
+<li>校准与判别力脱钩：温度缩放改善 ECE 却不改变排序（标 ⚠️），「ECE 变好」不等于「模型变准」[S22]。</li>
+</ul>
+<p>本表数值与结论来自项目分类文档 docs/taxonomy/02-decision.md，标 ⚠️ 的为待核项。</p>
+</section>
+<section id="subdir-details" class="deep-lesson">
+<div class="section-head">
+<span class="kicker">SUB-DIRECTIONS</span>
+<h2>细分方向：本方向下的 9 条主线</h2>
+<p>本节把「图像分类」拆成 9 条可独立开题的主线，每条给一句话定位、必报指标与典型实现；文中 <code>[S#]</code> 均可点到本页末尾「参考来源」的对应条目。</p>
+</div>
+<nav class="subdir-index" aria-label="细分方向索引">
+<a href="#sub-2-1">2.1 二分类异常筛查</a>
+<a href="#sub-2-2">2.2 多病种多标签</a>
+<a href="#sub-2-3">2.3 分型与分级</a>
+<a href="#sub-2-4">2.4 弱监督分类</a>
+<a href="#sub-2-5">2.5 切片到患者聚合</a>
+<a href="#sub-2-6">2.6 长尾与不均衡</a>
+<a href="#sub-2-7">2.7 校准与不确定性</a>
+<a href="#sub-2-8">2.8 可解释与读者研究</a>
+<a href="#sub-2-9">2.9 基础模型微调分类</a>
+</nav>
+<div class="subdir-grid">
+<article class="subdir" id="sub-2-1">
+<span class="number">2.1 · SUB-DIRECTION</span>
+<h3>二分类异常筛查</h3>
+<p class="subdir-scope">范围提示：工作点选择、FROC；临床先定「漏诊代价」</p>
+<p><strong>一句话定位</strong>：有没有异常，工作点定在哪，换人群还成不成立。</p>
+<p><strong>必报指标</strong>：R2/R3 两点 Sens/Spec、AUPRC 带患病率。</p>
+<p><strong>典型实现</strong>：ResNet-50 迁移 + 双阈值三档输出 [S3][S28]。</p>
+<p><strong>特有坑</strong>：患病率0.5%的体检人群里特异度0.98仍等于每千人20个假阳，复核产能直接爆；只报AUC不报R2/R3工作点，上线时无阈值可选 [S21]</p>
+<p><strong>最小复现</strong>：NIH ChestX-ray14 [S3] 单标签（Pneumonia/Effusion），ResNet-50 从头训练对照迁移学习，patient-level 划分，报 Sens@0.90 下的 Spec、AUC、AUPRC [S3]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s3">[S3]</a>、<a href="direction-classification.html#ref-s28">[S28]</a>、<a href="direction-classification.html#ref-s21">[S21]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-1.html">完整学习 2.1 →</a></p>
+</article>
+<article class="subdir" id="sub-2-2">
+<span class="number">2.2 · SUB-DIRECTION</span>
+<h3>多病种多标签</h3>
+<p class="subdir-scope">范围提示：标签共现、部分标注缺失、正标签不完整</p>
+<p><strong>一句话定位</strong>：一张图同时判多个病种，缺失标签怎么算。</p>
+<p><strong>必报指标</strong>：每标签 AUPRC + macro-AUPRC、每标签阈值。</p>
+<p><strong>典型实现</strong>：multi-label ResNet-50 + u-Ones 软标签 [S1]。</p>
+<p><strong>特有坑</strong>：把“未标注”当负例：缺失率高的标签（如 Fracture）被系统性低估，AUPRC 差是标签问题不是模型问题；每标签共用一个 0.5 则稀有标签召回恒为0 [S1]</p>
+<p><strong>最小复现</strong>：CheXpert [S1] 自带 uncertainty 标签与专家标注测试集，DenseNet-121+BCE，三组对照：丢弃未知 / u-Ones / 掩码损失 [S1][S2]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s1">[S1]</a>、<a href="direction-classification.html#ref-s2">[S2]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-2.html">完整学习 2.2 →</a></p>
+</article>
+<article class="subdir" id="sub-2-3">
+<span class="number">2.3 · SUB-DIRECTION</span>
+<h3>分型与分级</h3>
+<p class="subdir-scope">范围提示：分子分型（IDH、1p/19q）、组织学分级；类间差异只有纹理级别</p>
+<p><strong>一句话定位</strong>：不是有没有，而是哪一型、第几级，错一级算不算错。</p>
+<p><strong>必报指标</strong>：QWK、±1 级内比例、相邻级混淆计数。</p>
+<p><strong>典型实现</strong>：CORAL 序数回归 vs 名义 softmax [S44]。</p>
+<p><strong>特有坑</strong>：名义 softmax 却拿 QWK 当主指标，模型没利用顺序、QWK 显著吃亏，被误读成“不如人”；序数输出是累积概率，当类别概率用会出自相矛盾的 P(≥2)&gt;P(≥1) [S44]</p>
+<p><strong>最小复现</strong>：ISUP 5 级合并成 3 类（GG1 / GG2-3 / GG4-5）控样本量，ResNet-50+名义 CE 对照 CORAL 序数头，主指标 QWK 与“±1 级内”比例 [S44][S45]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s44">[S44]</a>、<a href="direction-classification.html#ref-s45">[S45]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-3.html">完整学习 2.3 →</a></p>
+</article>
+<article class="subdir" id="sub-2-4">
+<span class="number">2.4 · SUB-DIRECTION</span>
+<h3>弱监督分类</h3>
+<p class="subdir-scope">范围提示：图像级标签 + MIL、注意力池化</p>
+<p><strong>一句话定位</strong>：只有粗标签（整张切片、整份报告）时怎么训。</p>
+<p><strong>必报指标</strong>：slide 级 AUC + 患者级 AUC、实例数分布。</p>
+<p><strong>典型实现</strong>：ABMIL / TransMIL 注意力池化 [S11][S13]。</p>
+<p><strong>特有坑</strong>：随机采样 k 个 patch，k 一变 AUC 就变，不报 k 不可复现；阳性区域仅占切片 0.1% 时 max 池化只学会“找到那一块”，早期微小病灶泛化即崩 [S8][S11]</p>
+<p><strong>最小复现</strong>：Camelyon16 [S8] slide 级标签，ImageNet 预训练 ResNet-50 提特征 + ABMIL 池化，报 slide 级与患者级 AUC 及病灶级 FROC，对照 max / ABMIL / TransMIL [S8][S11]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s11">[S11]</a>、<a href="direction-classification.html#ref-s13">[S13]</a>、<a href="direction-classification.html#ref-s8">[S8]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-4.html">完整学习 2.4 →</a></p>
+</article>
+<article class="subdir" id="sub-2-5">
+<span class="number">2.5 · SUB-DIRECTION</span>
+<h3>切片到患者聚合</h3>
+<p class="subdir-scope">范围提示：slice-level 训练、patient-level 决策；聚合方式（max/mean/attention）本身就是变量</p>
+<p><strong>一句话定位</strong>：一堆切片级概率怎么合成一个人的结论。</p>
+<p><strong>必报指标</strong>：患者级 AUC、Spec@Sens=0.90、ΔAUC。</p>
+<p><strong>典型实现</strong>：max / mean / top-3 mean 换算子复算 [S15]。</p>
+<p><strong>特有坑</strong>：max 聚合随实例数 n 系统性抬高（E[max]≈μ+σ√(2ln n)），检查多的人被系统性判阳，且与重症混杂；把切片级阈值直接套到患者级，特异度立刻灾难 [S8]</p>
+<p><strong>最小复现</strong>：Camelyon16 [S8] 冻结 ABMIL 的 patch 概率，离线换 6 种聚合算子复算患者级指标，并同时报 slide AUC / lesion FROC / patient AUC 与 ΔAUC 的 bootstrap CI [S8][S9]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s15">[S15]</a>、<a href="direction-classification.html#ref-s8">[S8]</a>、<a href="direction-classification.html#ref-s9">[S9]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-5.html">完整学习 2.5 →</a></p>
+</article>
+<article class="subdir" id="sub-2-6">
+<span class="number">2.6 · SUB-DIRECTION</span>
+<h3>长尾与不均衡</h3>
+<p class="subdir-scope">范围提示：重采样、focal、阈值重校准</p>
+<p><strong>一句话定位</strong>：正例占比极低时怎么训、怎么评、提升真假。</p>
+<p><strong>必报指标</strong>：macro-AUPRC、最差 3 类 AP、重加权后 ECE。</p>
+<p><strong>典型实现</strong>：focal / LDAM / logit adj. [S16][S19]。</p>
+<p><strong>特有坑</strong>：只报 AUC：focal/重加权主要改高分段，AUC 常只动 0.001 而 AUPRC 动 0.05，直接判“没用”；重加权后概率不再校准，再沿用 0.5 阈值即灾难 [S20][S22]</p>
+<p><strong>最小复现</strong>：NIH ChestX-ray14 [S3] 的稀有标签（Hernia），BCE 基线对照 focal(γ=2) / CB / LDAM-DRW / logit adjustment，报 macro-AUPRC + 每类 AP + ECE [S3][S16]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s16">[S16]</a>、<a href="direction-classification.html#ref-s19">[S19]</a>、<a href="direction-classification.html#ref-s20">[S20]</a>、<a href="direction-classification.html#ref-s22">[S22]</a>、<a href="direction-classification.html#ref-s3">[S3]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-6.html">完整学习 2.6 →</a></p>
+</article>
+<article class="subdir" id="sub-2-7">
+<span class="number">2.7 · SUB-DIRECTION</span>
+<h3>校准与不确定性</h3>
+<p class="subdir-scope">范围提示：ECE、温度缩放、conformal prediction 预测集</p>
+<p><strong>一句话定位</strong>：模型说 0.8，这 0.8 能不能当概率用。</p>
+<p><strong>必报指标</strong>：ECE（写分箱数）、Brier、覆盖率与集合大小。</p>
+<p><strong>典型实现</strong>：温度缩放、split conformal [S22][S27]。</p>
+<p><strong>特有坑</strong>：ECE 对分箱数敏感：同一模型 10 箱与 15 箱能报出 0.02 与 0.09 两个结论相反的值；总 ECE 0.03 但患病率 0.5% 的类可达 0.25，临床后果全在尾部 [S23]</p>
+<p><strong>最小复现</strong>：CheXpert [S1] 或 NIH 单标签任务，切 train/val/calib/test 四段，对照无校准 / 温度缩放 / 等渗回归，报 10 与 15 分箱两个 ECE + Brier + AUC [S1][S23]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s22">[S22]</a>、<a href="direction-classification.html#ref-s27">[S27]</a>、<a href="direction-classification.html#ref-s23">[S23]</a>、<a href="direction-classification.html#ref-s1">[S1]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-7.html">完整学习 2.7 →</a></p>
+</article>
+<article class="subdir" id="sub-2-8">
+<span class="number">2.8 · SUB-DIRECTION</span>
+<h3>可解释与读者研究</h3>
+<p class="subdir-scope">范围提示：Grad-CAM 一致性、放射科医生辅助实验</p>
+<p><strong>一句话定位</strong>：模型给的理由是不是真理由，人变好还是变差。</p>
+<p><strong>必报指标</strong>：pointing game、FROC、ΔAUC、读者间一致性。</p>
+<p><strong>典型实现</strong>：Grad-CAM + 随机/中心基线 [S29][S30]。</p>
+<p><strong>特有坑</strong>：忠实性≠有效性：完全不忠实的 saliency 也能在 pointing game 拿高分，因为病灶本身显著；224 输入配 7×7 目标层先天不到像素级；读者研究无洗脱期则被记忆效应抬高 [S30][S31]</p>
+<p><strong>最小复现</strong>：CheXpert 无框不可用，改用 NIH [S3] 8 个带框病种子集做 pointing game，对照随机热图 / 中心高斯；读者研究取 3 人 × 100 例两条件交叉、洗脱≥4 周 [S3]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s29">[S29]</a>、<a href="direction-classification.html#ref-s30">[S30]</a>、<a href="direction-classification.html#ref-s31">[S31]</a>、<a href="direction-classification.html#ref-s3">[S3]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-8.html">完整学习 2.8 →</a></p>
+</article>
+<article class="subdir" id="sub-2-9">
+<span class="number">2.9 · SUB-DIRECTION</span>
+<h3>基础模型微调分类</h3>
+<p class="subdir-scope">范围提示：RadImageNet、BiomedCLIP 迁移，含全量微调 vs 线性探针对比</p>
+<p><strong>一句话定位</strong>：有了大预训练编码器，探针还是全量微调。</p>
+<p><strong>必报指标</strong>：同任务主指标、全监督上限、可训参数量。</p>
+<p><strong>典型实现</strong>：线性探针 / 全量微调 / LoRA [S38][S39]。</p>
+<p><strong>特有坑</strong>：探针与微调的学习率/epoch 预算不同就是不公平比较；小数据上全量微调“更好”常是反复调超参过拟合测试集，须嵌套 CV；微调后 AUC 不变而 ECE 从 0.05 涨到 0.20 [S38][S22]</p>
+<p><strong>最小复现</strong>：Camelyon16 [S8] 或 CheXpert [S1]，编码器取 RadImageNet 预训练 ResNet-50 [S38]，探针/全量/LoRA × 标签比例 1%/10%/100%，报 AUC-AUPRC 曲线与 GPU 小时 [S8][S38]</p>
+<div class="subdir-sources">
+<h4>参考来源</h4>
+<ul class="sources"><li><a href="direction-classification.html#ref-s38">[S38]</a>、<a href="direction-classification.html#ref-s39">[S39]</a>、<a href="direction-classification.html#ref-s22">[S22]</a>、<a href="direction-classification.html#ref-s8">[S8]</a>、<a href="direction-classification.html#ref-s1">[S1]</a></li></ul>
+</div>
+<p class="lesson-start"><a href="direction-classification-2-9.html">完整学习 2.9 →</a></p>
+</article>
+</div>
+</section>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

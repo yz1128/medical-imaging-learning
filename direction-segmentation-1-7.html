@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.7 管状与拓扑约束结构 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.7</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.7 课 / 9</span><h1>管状与拓扑约束结构</h1><p class="lesson-scope">范围提示：血管、气道、神经；clDice、Betti error，Dice 高但断线的模型不能用</p><div class="lesson-summary"><p><strong>一句话定位</strong>：血管、气道、神经，要求连通与分支正确。</p>
+<p><strong>必报指标</strong>：clDice、Betti 误差、HD95、分支数误差。</p>
+<p><strong>典型实现</strong>：clDice [S34]、Skeleton Recall Loss [S35]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-7-1">1.7.1 中心线敏感的训练损失</a><a href="#section-1-7-2">1.7.2 拓扑误差度量（Betti 数、持续同调、匹配）</a><a href="#section-1-7-3">1.7.3 细血管断裂与低对比度</a><a href="#section-1-7-4">1.7.4 追踪式 / 图方法 vs 体素分类</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-7">从问题到复现</h2><p><strong>输入/输出</strong>：输入 CTA/MRA/眼底/气道/神经束等图像；输出管状结构的体素掩膜，<strong>要求连通性/分支数与真实解剖一致</strong>。
+<strong>任务设定</strong>：2D（视网膜血管）或 3D（冠脉、脑血管、气道）；全监督为主；无交互。
+<strong>临床动机</strong>：血管/气道/神经的<strong>连通性本身</strong>就是临床结论——一段断裂在手术规划、狭窄评估、血流仿真里等于该段"不存在"，即使体素 Dice 很高。</p>
+<h3 id="section-1-7-1">1.7.1 中心线敏感的训练损失</h3>
+<ul>
+<li><strong>核心方法族</strong>：① clDice——用骨架化（soft-skeleton）计算拓扑精度/灵敏度，把"中心线互相覆盖"作为损失项，直接优化连通性 <a href="#source-s34">S34</a>；② Skeleton Recall Loss——只在<strong>参考骨架</strong>上算召回，算力与显存开销更低且对细结构更友好 <a href="#source-s35">S35</a>；③ 传统加权（centerline 距离图作为样本权重）。</li>
+<li><strong>必报指标</strong>：<strong>clDice</strong>、Dice、HD95、拓扑精度/灵敏度（topology precision/recall）、分支数误差。</li>
+<li><strong>该主题特有的坑</strong>：① clDice 需要骨架化（迭代形态学腐蚀），在 3D 大体积上算力开销大且对 patch 边界敏感——patch 内骨架不完整会让损失信号错误；② 拓扑约束会把模型推向"多连一些细枝"，假阳性细支在 clDice 上不受罚（它只看参考骨架是否被覆盖），必须与 precision 类指标一起报；③ 骨架对体素级抖动敏感，阈值/腐蚀次数不同结果不同，需与实现版本绑定。</li>
+<li><strong>最小可复现实验</strong>：数据 公开血管集（如冠脉/视网膜集 ⚠️待核可得性）；基线 nnU-Net + CE+Dice；方法位 + clDice / + Skeleton Recall；主指标 clDice + Dice + 拓扑 precision；24GB 单卡约 2–3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s34">S34</a> <a href="#source-s35">S35</a></li>
+</ul>
+<h3 id="section-1-7-2">1.7.2 拓扑误差度量（Betti 数、持续同调、匹配）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① Betti 数误差（预测与 GT 的连通分量数/孔洞数之差，逐类统计）；② 离散 Morse 理论视角的拓扑损失（把拓扑错误写进可微损失）<a href="#source-s36">S36</a>；③ 持续同调（persistence）与拓扑匹配（Betti matching）类度量 ⚠️待核（本次未取得可引用来源）。</li>
+<li><strong>必报指标</strong>：Betti 数误差（β0 连通分量、β1 环）、连通分量数变化的病例比例、Dice 与 Betti 误差的联合报告（<strong>禁止只报 Dice</strong>）。</li>
+<li><strong>该主题特有的坑</strong>：① 拓扑断裂但 Dice 高是最常见的"假成功"——一根 2 体素粗的血管断 5 个体素，Dice 几乎不变，Betti 误差 +1；② 3D 的 β1（环）计算复杂度高，多数论文只报 β0，结论被削弱；③ 不同工具（gudhi / skimage / 自研）对"连通"的定义（6/18/26 邻接）不同，数字不可直接比。</li>
+<li><strong>最小可复现实验</strong>：数据 任一血管/气道 3D 集；基线 nnU-Net 无拓扑约束 vs clDice；主指标 β0 误差 + 断裂病例比例 + Dice；单卡约 1 GPU-day（后处理分析为主）。</li>
+<li><strong>来源</strong>：<a href="#source-s36">S36</a> <a href="#source-s34">S34</a> <a href="#source-s35">S35</a></li>
+</ul>
+<h3 id="section-1-7-3">1.7.3 细血管断裂与低对比度</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 多尺度/高分辨率 patch 训练（细血管需要原分辨率局部信息）；② 各向同性重采样 + 沿血管走行的 patch 采样（提高细结构正样本比例）；③ 中心线追踪的后处理补全（把断裂段用图搜索连起来）⚠️待核。</li>
+<li><strong>必报指标</strong>：<strong>按血管管径分层的召回</strong>（&lt;1mm / 1–2mm / &gt;2mm）、细支断裂数/例、低对比度区域的 Dice。</li>
+<li><strong>该主题特有的坑</strong>：① 细支在整图 Dice 中权重极小，平均 Dice 0.9 的模型可能把 &lt;1mm 分支全丢；② 下采样（为省显存）会直接抹掉细支，任何"省显存"的改动都要重测细支召回；③ 对比剂时机/层厚造成的低对比度区域在训练集中占比低，模型在这些区域的表现需要用分层指标暴露。</li>
+<li><strong>最小可复现实验</strong>：数据 冠脉 CTA 或脑血管集；基线 nnU-Net 默认分辨率 vs 提高 x/y 分辨率；主指标 分层召回 + 细支断裂数；24GB 单卡约 3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s37">S37</a>（综述层 ⚠️）<a href="#source-s35">S35</a></li>
+</ul>
+<h3 id="section-1-7-4">1.7.4 追踪式 / 图方法 vs 体素分类</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 体素级分割 + 骨架化后处理（主流，见 1.7.1）；② 追踪式（vessel tracking）：从种子点沿方向场/中心线逐步推进，天然保证连通性但依赖初始化 ⚠️待核；③ 图方法（把体素图上的最短路径/最小生成树作为分割）⚠️待核。</li>
+<li><strong>必报指标</strong>：连通性（Betti/clDice）、<strong>覆盖率</strong>（追到的总长度 / GT 总长度）、每例漏追分支数、以及交互成本（若需种子点）。</li>
+<li><strong>该主题特有的坑</strong>：① 追踪式方法的评估常只报"追到的段"，不报<strong>漏掉的段</strong>，指标天然偏好保守；② 追踪方法在分叉处的决策错误会整条子树丢失，误差是"结构性"而非"体素性"；③ 与体素分类方法对比时，输入信息不同（追踪用种子点 = 弱监督信号），不算公平对比。</li>
+<li><strong>最小可复现实验</strong>：数据 视网膜血管 2D 集（成本最低）；基线 体素分割 + 骨架化；对照 追踪方法；主指标 覆盖率 + Betti 误差；单卡数小时。</li>
+<li><strong>来源</strong>：<a href="#source-s37">S37</a>（⚠️ 综述级）＋ 追踪方法的原始论文 ❌ 本次未核实</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.7.1 中心线敏感的训练损失”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.7.4 追踪式 / 图方法 vs 体素分类”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s34">[S34] <a href="https://doi.org/10.1109/CVPR46437.2021.01629" target="_blank" rel="noopener">Shit 等, clDice — A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s35">[S35] <a href="https://arxiv.org/abs/2404.03010" target="_blank" rel="noopener">Kirchhoff 等, Skeleton Recall Loss for Connectivity Conserving and Resource Efficient Segmentation of Thin Tubular Structures</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s36">[S36] <a href="https://arxiv.org/abs/2103.09992" target="_blank" rel="noopener">Hu 等, Topology-Aware Segmentation Using Discrete Morse Theory</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s37">[S37] <a href="https://doi.org/10.3390/jimaging11070209" target="_blank" rel="noopener">Epifanov 等, The Robust Vessel Segmentation and Centerline Extraction: One-Stage Deep Learning Approach</a> <span class="source-status" aria-label="来源状态：待核" title="⚠️">待核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-6.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-8.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

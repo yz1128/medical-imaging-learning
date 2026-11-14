@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3.5 生境与亚区影像组学 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-radiomics.html#subdirections">影像组学概览</a> / <a href="direction-radiomics-topics.html#subdir-details">九课目录</a> / 3.5</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 3.5 课 / 9</span><h1>生境与亚区影像组学</h1><p class="lesson-scope">范围提示：habitat imaging，体素聚类出亚区再分别提特征</p><div class="lesson-summary"><p><strong>一句话定位</strong>：把肿瘤切成若干亚区，看哪一块的空间异质性带信息。</p>
+<p><strong>必报指标</strong>：聚类特征与 k、生境体素占比、较全 ROI 的 ΔAUC。</p>
+<p><strong>典型实现</strong>：体素级聚类生境 [S37][S38]；瘤内/瘤周分区 [S39]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-3-5-0">3.5.0 写死项</a><a href="#section-3-5-1">3.5.1 体素级聚类生境（voxel-wise habitat）</a><a href="#section-3-5-2">3.5.2 亚区分割：瘤内分区与瘤周环</a><a href="#section-3-5-3">3.5.3 生境的空间指标（不只是&quot;每区特征&quot;）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-3-5">从问题到复现</h2><p><strong>这个子方向回答</strong>：把肿瘤当成"一整块"是不是浪费了空间异质性？把肿瘤切成若干亚区后，哪些亚区的特征携带信息？</p>
+<h3 id="section-3-5-0">3.5.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主产出</td>
+<td>生境图（每例一张标签图）+ 生境级特征表 + 与全 ROI 特征的增量对比</td>
+</tr>
+<tr>
+<td>判定标准</td>
+<td>生境定义必须可复现：特征空间、聚类算法、k、初始化、种子、样本池</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>聚类所用特征清单（与参数）、k 的选择依据、每生境体素占比与例数、生境级特征的稳定性、与全 ROI 模型的增量（ΔAUC/ΔC-index + 校准）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-3-5-1">3.5.1 体素级聚类生境（voxel-wise habitat）</h3>
+<ul>
+<li><strong>方法</strong>：对 ROI 内每个体素取多参数/多纹理特征 → 聚类（k-means / GMM / 层次）→ 每例得到生境标签图；Wu 等在灌注 MRI 上用瘤内空间异质性预测新辅助化疗后的无复发生存，是"生境 = 预后因子"的代表性证据 <a href="#source-s37">S37</a>；Napel 等把 radio(geno)mics、深度学习与 habitats 并列为三类范式 <a href="#source-s38">S38</a>。</li>
+<li><strong>必报</strong>：聚类特征与标准化方式、k 与选择准则（轮廓系数/肘部/预注册固定值）、初始化与种子、生境体积占比、生境级特征与结局的关联（含多重比较校正）。</li>
+<li><strong>坑</strong>：
+  1. <strong>在全体素池上拟合聚类</strong>（把所有病人体素混一起）→ 病人之间互相泄漏，且聚类中心被大体素肿瘤主导；正确做法是记录"全局聚类中心"作为固定词典，或按病人聚类后做生境匹配并说明。
+  2. k 用结局调 → 过拟合；k 用轮廓系数调 → 与结局无关但仍需固定并报告（两者都可，关键是先定后看）。
+  3. 生境标签对重采样与离散化极其敏感（体素级特征本身就是离散化后的量）→ 必须先过 <a href="direction-radiomics-3-2.html#section-3-2">§3.2</a>/<a href="direction-radiomics-3-3.html#section-3-3">§3.3</a> 的稳定性门。</li>
+<li><strong>来源</strong>：<a href="#source-s37">S37</a><a href="#source-s38">S38</a></li>
+</ul>
+<h3 id="section-3-5-2">3.5.2 亚区分割：瘤内分区与瘤周环</h3>
+<ul>
+<li><strong>方法</strong>：以距离变换把 ROI 分为核心/中间/边缘（或按固定 mm 的瘤周环），每区独立提特征；Braman 等在乳腺 DCE-MRI 上同时建模瘤内与瘤周 radiomics 预测 pCR <a href="#source-s39">S39</a>。</li>
+<li><strong>必报</strong>：环的宽度（mm，不是体素）、是否重采样后再扩环（必须声明顺序）、每区体素数下限、瘤周与瘤内特征的共线性。</li>
+<li><strong>坑</strong>：瘤周环宽度用体素单位 → 不同层厚的病人拿到不同物理宽度；扩环后再重采样会让环宽随插值变化（IBSI 顺序是先插值后处理 ROI <a href="#source-s2">S2</a>）。</li>
+<li><strong>来源</strong>：<a href="#source-s2">S2</a><a href="#source-s39">S39</a></li>
+</ul>
+<h3 id="section-3-5-3">3.5.3 生境的空间指标（不只是"每区特征"）</h3>
+<ul>
+<li><strong>方法</strong>：生境的体积占比、生境间边界长度/接触面积、生境的空间聚集度（如 Moran's I 类空间自相关，IBSI 在 local intensity 族里给了 Moran's I 与 Geary's C 的定义 <a href="#source-s3">S3</a>）、生境到瘤边的距离分布。</li>
+<li><strong>必报</strong>：指标定义与邻域定义（距离范数：Manhattan <code>LIFZ</code> / Euclidean <code>G9EV</code> / Chebyshev <code>PVMT</code> <a href="#source-s3">S3</a> <code>#grid-distances</code>）、与体积的相关性（避免把"肿瘤大"当"异质性高"）。</li>
+<li><strong>坑</strong>：空间指标与肿瘤体积高度相关；不报偏相关就会把"大肿瘤预后差"包装成"异质性预后差"。</li>
+<li><strong>来源</strong>：<a href="#source-s3">S3</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“3.5.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“3.5.3 生境的空间指标（不只是&quot;每区特征&quot;）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://ibsi.readthedocs.io/en/latest/02_Image_processing.html" target="_blank" rel="noopener">IBSI 在线参考手册 第 02 章 Image processing（插值 / 重分割 / 离散化）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对">已核</span></li>
+<li id="source-s3">[S3] <a href="https://ibsi.readthedocs.io/en/latest/03_Image_features.html" target="_blank" rel="noopener">IBSI 手册 第 03 章 Image features（11 族 × 特征数、参考值、grid distances）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对">已核</span></li>
+<li id="source-s37">[S37] <a href="https://doi.org/10.1148/radiol.2018172462" target="_blank" rel="noopener">Wu 等，Intratumoral Spatial Heterogeneity at Perfusion MR Imaging Predicts Recurrence-free Survival in Locally Advanced Breast Cancer Treated with Neoadjuvant Chemotherapy，Radiology 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s38">[S38] <a href="https://doi.org/10.1002/cncr.31630" target="_blank" rel="noopener">Napel 等，Quantitative imaging of cancer in the postgenomic era: Radio(geno)mics, deep learning, and habitats，Cancer 2018;124</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1186/s13058-017-0846-1" target="_blank" rel="noopener">Braman 等，Intratumoral and peritumoral radiomics for the pretreatment prediction of pathological complete response to neoadjuvant chemotherapy based on breast DCE-MRI，Breast Cancer Res 2017;19</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-prognosis-4-4.html">纵向特征接轨迹建模 →</a></p><nav class="lesson-pagination"><a href="direction-radiomics-3-4.html">← 上一课</a><a href="direction-radiomics-topics.html#subdir-details">九课目录</a><a href="direction-radiomics-3-6.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

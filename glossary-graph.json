@@ -1,16 +1,16 @@
 {
   "meta": {
     "about": "glossary.html 术语关系图谱数据；节点 id 与页面 term-card 锚点一一对应",
-    "nodes": 65,
-    "edges": 75,
+    "nodes": 73,
+    "edges": 90,
     "edge_types": {
-      "depends": 16,
-      "used_in": 26,
-      "contrast": 10,
+      "depends": 22,
+      "used_in": 31,
+      "contrast": 11,
       "part_of": 7,
       "derive": 6,
       "risk": 5,
-      "pipeline": 4,
+      "pipeline": 7,
       "convert": 1
     },
     "checked": {
@@ -495,6 +495,62 @@
       "group": "F 案例补充",
       "layer": "supplement",
       "anchor": "glossary.html#reconstruction-kernel"
+    },
+    {
+      "id": "hd95",
+      "label": "HD95",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#hd95"
+    },
+    {
+      "id": "assd",
+      "label": "ASSD",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#assd"
+    },
+    {
+      "id": "icc",
+      "label": "ICC / 组内相关系数",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#icc"
+    },
+    {
+      "id": "brier",
+      "label": "Brier 分数",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#brier"
+    },
+    {
+      "id": "ece",
+      "label": "ECE / 期望校准误差",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#ece"
+    },
+    {
+      "id": "competing-risk",
+      "label": "竞争风险",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#competing-risk"
+    },
+    {
+      "id": "time-auc",
+      "label": "时间依赖 AUC",
+      "group": "E 指标与研究可信度",
+      "layer": "core",
+      "anchor": "glossary.html#time-auc"
+    },
+    {
+      "id": "uda",
+      "label": "域适应 / UDA",
+      "group": "C 科研任务与问题",
+      "layer": "core",
+      "anchor": "glossary.html#uda"
     }
   ],
   "edges": [
@@ -1095,6 +1151,126 @@
       "target": "iou",
       "type": "convert",
       "note": "Dice = 2·IoU / (1 + IoU)",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "segmentation",
+      "target": "domain",
+      "type": "used_in",
+      "note": "分割模型可在跨中心数据上检验域泛化",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "classification",
+      "target": "domain",
+      "type": "used_in",
+      "note": "分类模型可在跨中心数据上检验域泛化",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "radiomics",
+      "target": "domain",
+      "type": "used_in",
+      "note": "组学特征与模型可在跨中心数据上检验稳定性",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "prognosis",
+      "target": "domain",
+      "type": "used_in",
+      "note": "预后模型可在独立中心检验泛化",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "segmentation",
+      "target": "prognosis",
+      "type": "pipeline",
+      "note": "分割得到的病灶区域可供预后模型使用",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "radiomics",
+      "target": "classification",
+      "type": "pipeline",
+      "note": "组学特征可作为分类器输入",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "classification",
+      "target": "prognosis",
+      "type": "pipeline",
+      "note": "诊断或分型结果可作为预后建模的候选输入",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "hd95",
+      "target": "segmentation",
+      "type": "depends",
+      "note": "分割边界误差的评价指标",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "assd",
+      "target": "segmentation",
+      "type": "depends",
+      "note": "分割边界误差的评价指标",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "icc",
+      "target": "radiomics",
+      "type": "depends",
+      "note": "重复提取特征的稳定性指标",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "brier",
+      "target": "calibration",
+      "type": "depends",
+      "note": "概率预测误差指标",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "ece",
+      "target": "calibration",
+      "type": "depends",
+      "note": "按分箱估计的校准误差",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "competing-risk",
+      "target": "prognosis",
+      "type": "used_in",
+      "note": "预后研究须识别竞争事件",
+      "default_visible": true,
+      "weight": "weak"
+    },
+    {
+      "source": "time-auc",
+      "target": "prognosis",
+      "type": "depends",
+      "note": "指定时间点的结局区分能力指标",
+      "default_visible": true,
+      "weight": "primary"
+    },
+    {
+      "source": "uda",
+      "target": "domain",
+      "type": "contrast",
+      "note": "域适应使用目标域数据，域泛化评价未见目标域",
       "default_visible": true,
       "weight": "primary"
     }

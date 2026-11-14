@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5.6 跨设备与跨协议 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.6</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.6 课 / 9</span><h1>跨设备与跨协议</h1><p class="lesson-scope">范围提示：扫描仪、序列参数、重建核</p><div class="lesson-summary"><p><strong>一句话定位</strong>：换厂商、重建核、扫描协议后让数值与外观可比。</p>
+<p><strong>必报指标</strong>：设备协议清单、估参所用数据、Δ_ext 与 Δ_adapt。</p>
+<p><strong>典型实现</strong>：ComBat 校正 [S42]、CycleGAN 翻译 [S45]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-6-0">5.6.0 写死项</a><a href="#section-5-6-1">5.6.1 采集端标准化（最便宜、最容易被跳过）</a><a href="#section-5-6-2">5.6.2 统计 harmonization（ComBat 系）与它的泄漏陷阱</a><a href="#section-5-6-3">5.6.3 深度 harmonization / 图像翻译与&quot;抹掉病灶&quot;风险</a><a href="#section-5-6-4">5.6.4 特征层面的可比性：IBSI 命名 + harmonization 的组合协议</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-5-6">从问题到复现</h2><p><strong>这个子方向回答</strong>：同一台机器的影像换个厂商/换个重建核/换个扫描协议，数值和外观都变了，怎么让下游可比。</p>
+<h3 id="section-5-6-0">5.6.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>强制起点（P1）</strong></td>
+<td>标准化/harmonization 之前先测原始影像上的不微调外部结果（<code>M_ext0</code>）；每一步处理（标准化→harmonization）都要报相对 <code>M_ext0</code> 的增量</td>
+</tr>
+<tr>
+<td>域偏移来源</td>
+<td>设备（厂商/机型/重建核/层厚）+ 协议（序列、期相、呼吸）</td>
+</tr>
+<tr>
+<td>数据条件</td>
+<td>D1a（有目标域无标签图像）或 D0（只能靠在源域内模拟）</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>设备与协议清单（<a href="direction-domain-generalization-foundation.html#section-5-0-1">§5.0.1</a> 字段）、harmonization 的参数估计集合、<strong>参数估计用了哪些数据</strong>（决定是否泄漏）、Δ_ext 与 Δ_adapt</td>
+</tr>
+<tr>
+<td>强制对照</td>
+<td>① 不微调外部基线（P1）；② 仅做采集端标准化（重采样/层厚）；③ harmonization；④ 三者组合</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>在全数据（含测试集）上估计 harmonization 参数后仍报"外部验证"——这就是泄漏（与 <a href="direction-prognosis-appendix.html#section-6-2">04 §6.2</a> 的 ComBat 约定同源）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-6-1">5.6.1 采集端标准化（最便宜、最容易被跳过）</h3>
+<ul>
+<li><strong>域偏移来源</strong>：层厚/像素间距/重建核/窗宽窗位的物理差异。</li>
+<li><strong>代表方法</strong>：统一重采样到同一体素间距、统一重建核（不可行时记录并做协变量）、CT 值裁剪与窗化、MRI 偏差场校正与强度归一化。</li>
+<li><strong>必报</strong>：标准化参数表（重采样插值方式、目标间距、窗宽窗位）、标准化前后特征/指标的 Δ、不同插值方式的敏感性。</li>
+<li><strong>坑</strong>：
+  1. 重采样插值（线性 vs 最近邻 vs B 样条）会改变纹理特征的数值，必须写清并做敏感性分析。
+  2. 各中心"已经做过"的预处理不一致，却只在方法里写一次"统一预处理"。
+  3. 把 MRI 的强度归一化当无害操作——它会改变组间对比，影响后续 harmonization 的可辨识性。</li>
+<li><strong>来源</strong>：<a href="#source-s44">S44</a>（影像生物标志物标准化的动机与必要性，⚠️ 具体条目未逐字核对）；<a href="#source-s52">S52</a></li>
+<li><strong>状态</strong>：工程约定 + 文献动机 ✅；各操作的最优选择 ⚠️。</li>
+</ul>
+<h3 id="section-5-6-2">5.6.2 统计 harmonization（ComBat 系）与它的泄漏陷阱</h3>
+<ul>
+<li><strong>域偏移来源</strong>：批次效应（扫描仪/中心），在特征层面表现为位置与尺度偏移。</li>
+<li><strong>数据条件</strong>：D1a/D3（需要各批次的特征，不需要标签）。</li>
+<li><strong>代表方法</strong>：ComBat（经验贝叶斯位置-尺度校正，参数可在协变量保护下估计）<a href="#source-s42">S42</a>；ComBat 在多中心扩散 MRI 上的推广与验证 <a href="#source-s43">S43</a>。</li>
+<li><strong>必报</strong>：批次变量定义（中心/机型/日期）、保护协变量（年龄/性别/疾病状态）清单、参数估计所用数据集、校正后特征的 ICC/重复性、下游 Δ。</li>
+<li><strong>坑</strong>：
+  1. <strong>把疾病状态也校正掉</strong>：不把结局/疾病状态放进保护协变量，ComBat 会把真实的组间差异当批次效应抹掉（与 <a href="direction-prognosis-appendix.html#section-6-2">04 §6.2</a> 的 ComBat 约定同源）<a href="#source-s42">S42</a><a href="#source-s43">S43</a>（⚠️）。
+  2. <strong>全数据估计参数</strong>：测试集参与参数估计 = 泄漏（P2 / <a href="direction-prognosis-appendix.html#section-6-2">04 §6.2</a>）。正确做法：训练折估计、测试折 transform。
+  3. 批次与标签完全混杂（某中心只有病例）时，ComBat 在原理上无法分离两者 → 这类设计下 harmonization 的结论不可解释。</li>
+<li><strong>来源</strong>：<a href="#source-s42">S42</a><a href="#source-s43">S43</a></li>
+<li><strong>状态</strong>：方法 ✅；混杂下的可辨识性 ⚠️（原理性论证，非实测）。</li>
+</ul>
+<h3 id="section-5-6-3">5.6.3 深度 harmonization / 图像翻译与"抹掉病灶"风险</h3>
+<ul>
+<li><strong>域偏移来源</strong>：同上，但在像素/图像层面处理。</li>
+<li><strong>数据条件</strong>：D1a/D3（需要各域无标签图像）。</li>
+<li><strong>代表方法</strong>：非配对图像翻译（CycleGAN）<a href="#source-s45">S45</a>；翻译 + 下游任务联合的适应 <a href="#source-s14">S14</a>（与 <a href="direction-domain-generalization-5-2.html#section-5-2-2">§5.2.2</a> 同源，此处从"协议归一"的角度复用）。</li>
+<li><strong>必报</strong>：<strong>病灶/结构保真度</strong>（合成病灶注入的检出率、器官体积变化率）、下游指标、翻译模型的失败案例清单。</li>
+<li><strong>坑</strong>：
+  1. 翻译会把"罕见表现"当噪声抹平 → 下游训练集里的少数类被系统性删除。
+  2. 用翻译后的图像做 harmonization 再提取特征，特征语义已改变，与原始特征不可混用（版本必须分开）。
+  3. 只用视觉指标（FID/SSIM）证明"翻译成功"，不证明任务保真。</li>
+<li><strong>来源</strong>：<a href="#source-s45">S45</a><a href="#source-s14">S14</a></li>
+<li><strong>状态</strong>：方法 ✅；保真度定量 ⚠️。</li>
+</ul>
+<h3 id="section-5-6-4">5.6.4 特征层面的可比性：IBSI 命名 + harmonization 的组合协议</h3>
+<ul>
+<li><strong>域偏移来源</strong>：特征提取参数不同（bin 数、重采样、插值）本身构成一个"软件域"。</li>
+<li><strong>代表方法</strong>：按 IBSI 统一特征定义与参数并公开 <a href="#source-s44">S44</a>；在统一特征版本上再做 ComBat <a href="#source-s42">S42</a>。</li>
+<li><strong>必报</strong>：特征提取软件与版本、IBSI 符合性声明、bin 数与离散化方式、特征版本号（变更即升版本）。</li>
+<li><strong>坑</strong>：
+  1. 特征定义变了却不升版本，历史结果与新结果被混在一张表里（04 已有同类约定）。
+  2. 先 harmonization 再筛选特征，与先筛选再 harmonization 结果不同，必须写死顺序。
+  3. 只 harmonize 特征不做下游重训，模型仍是在旧分布上训的。</li>
+<li><strong>来源</strong>：<a href="#source-s42">S42</a><a href="#source-s44">S44</a></li>
+<li><strong>状态</strong>：✅（标准化框架与 ComBat 方法）；组合协议的实证 ⚠️。</li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.6.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.6.4 特征层面的可比性：IBSI 命名 + harmonization 的组合协议”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s14">[S14] <a href="https://arxiv.org/abs/1711.03213" target="_blank" rel="noopener">Hoffman 等，CyCADA: Cycle-Consistent Adversarial Domain Adaptation，2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s42">[S42] <a href="https://doi.org/10.1093/biostatistics/kxj037" target="_blank" rel="noopener">Johnson 等，Adjusting batch effects in microarray expression data using empirical Bayes methods（ComBat），Biostatistics 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref（Crossref 记 2006 在线；引用按卷期）">已核</span></li>
+<li id="source-s43">[S43] <a href="https://doi.org/10.1016/j.neuroimage.2017.08.047" target="_blank" rel="noopener">Fortin 等，Harmonization of multi-site diffusion tensor imaging data，NeuroImage 2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.1148/radiol.2020191145" target="_blank" rel="noopener">Zwanenburg 等，The Image Biomarker Standardization Initiative（IBSI），Radiology 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
+<li id="source-s45">[S45] <a href="https://arxiv.org/abs/1703.10593" target="_blank" rel="noopener">Zhu 等，Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks（CycleGAN），2017</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-5.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-7.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

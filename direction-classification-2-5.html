@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2.5 切片到患者聚合 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.5</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.5 课 / 9</span><h1>切片到患者聚合</h1><p class="lesson-scope">范围提示：slice-level 训练、patient-level 决策；聚合方式（max/mean/attention）本身就是变量</p><div class="lesson-summary"><p><strong>一句话定位</strong>：一堆切片级概率怎么合成一个人的结论。</p>
+<p><strong>必报指标</strong>：患者级 AUC、Spec@Sens=0.90、ΔAUC。</p>
+<p><strong>典型实现</strong>：max / mean / top-3 mean 换算子复算 [S15]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-5-0">2.5.0 写死项</a><a href="#section-2-5-1">2.5.1 聚合算子族与它们的偏倚方向</a><a href="#section-2-5-2">2.5.2 实例数不均：聚合的方差机制</a><a href="#section-2-5-3">2.5.3 切片级 → 患者级&quot;崩掉&quot;的量化</a><a href="#section-2-5-4">2.5.4 分层聚合（多部位 / 双侧 / 多病灶类型）</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-2-5">从问题到复现</h2><p><strong>这个子方向回答</strong>：手上有一堆"片子级/切片级"的概率，怎么给出一个"这个人"的结论，以及这一步会带来多少虚假提升。</p>
+<h3 id="section-2-5-0">2.5.0 写死项</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>本方向取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务形态</td>
+<td>多实例 → 单结论的聚合；切片级 + 患者级</td>
+</tr>
+<tr>
+<td>临床决策点</td>
+<td>患者管理决策（治疗/随访），因此<strong>结论必须是患者级</strong></td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>患者级金标准（病理/随访），切片级标签往往由患者级标签回填（弱）</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>患者级 AUC/AUPRC + 患者级 Spec@Sens；切片级指标仅作诊断用</td>
+</tr>
+<tr>
+<td>必报</td>
+<td>聚合算子、每患者实例数分布、两级混淆矩阵、Δ = 切片级 − 患者级</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-2-5-1">2.5.1 聚合算子族与它们的偏倚方向</h3>
+<ul>
+<li><strong>方法</strong>：把聚合写成可替换的算子 <code>g({p_i})</code>，在同一个已冻结的实例级输出文件上换算子复算（成本极低，不需要重训）。经典 MIL 池化（max / mean）见综述 <a href="#source-s15">S15</a>；注意力池化见 ABMIL <a href="#source-s11">S11</a>；noisy-OR 与 LSE 是"软 max"的两个常见替代 ⚠️（本文未核到专门比较这三者的论文，标待核）。</li>
+<li><strong>必报</strong>：每档算子的患者级 AUC/AUPRC/Spec@Sens=0.90、该算子的超参（top-k 的 k、LSE 的 τ、注意力头的初始化）、以及"输出 vs 实例数 n"的相关性（见 2.5.2）。</li>
+<li><strong>坑</strong>：① 只报一种算子并称"最优"；② 算子与阈值同时调 → 无法判断增益来自算子还是阈值；③ 跨中心换算子后结论反转却不报。</li>
+<li><strong>最小可复现实验</strong>：Camelyon16 <a href="#source-s8">S8</a> 上冻结 ABMIL 的 patch 概率，离线换 6 种算子复算患者级指标。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a><a href="#source-s11">S11</a><a href="#source-s15">S15</a></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>算子</th>
+<th>定义</th>
+<th>偏倚方向</th>
+<th>何时合理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>max</strong></td>
+<td><code>max_i p_i</code></td>
+<td>随实例数 n 系统性<strong>升高</strong>（极值统计：零假设下 E[max] ≈ μ+σ√(2 ln n)）⚠️</td>
+<td>只要"任一处阳性"即为阳性（如转移筛查），且 n 在各组可比</td>
+</tr>
+<tr>
+<td><strong>mean</strong></td>
+<td><code>mean_i p_i</code></td>
+<td>被大量阴性实例<strong>稀释</strong>，病灶占比小 → 系统性偏低</td>
+<td>病变弥漫、每张片子信息量可比</td>
+</tr>
+<tr>
+<td><strong>top-k mean</strong></td>
+<td>取前 k 大均值</td>
+<td>介于 max 与 mean；k 需写死</td>
+<td>有小簇病灶但不想被单个假阳带偏</td>
+</tr>
+<tr>
+<td><strong>LSE(τ)</strong></td>
+<td><code>(1/τ)ln Σ e^{τp_i}</code></td>
+<td>τ→∞ 趋 max，τ→0 趋 mean；τ 可学</td>
+<td>想要"可调的软 max"</td>
+</tr>
+<tr>
+<td><strong>noisy-OR</strong></td>
+<td><code>1−Π(1−p_i)</code></td>
+<td>同 max 方向，但更平滑；独立假设强</td>
+<td>多个独立病灶各自触发</td>
+</tr>
+<tr>
+<td><strong>attention</strong></td>
+<td>学习权重加权（ABMIL 式）<a href="#source-s11">S11</a></td>
+<td>依赖训练分布，跨中心权重失配</td>
+<td>有足够训练数据、且需要弱定位</td>
+</tr>
+<tr>
+<td><strong>二层模型</strong></td>
+<td>用患者级特征（含临床变量）二次判别</td>
+<td>引入额外混杂，但可校正</td>
+<td>有多检查/时间序列信息（与 04 交互）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>写死</strong>：主结果必须至少给 <strong>max / mean / top-3 mean</strong> 三种算子的患者级指标；声称"用注意力聚合更好"时，必须同时给固定算子基线。</p>
+<h3 id="section-2-5-2">2.5.2 实例数不均：聚合的方差机制</h3>
+<ul>
+<li><strong>方法</strong>：把 n 当<strong>分层变量</strong>而不是特征。做法：按 n 分箱（如 1 / 2–3 / 4–9 / ≥10），每箱内独立选阈值并报指标；或对每个患者的实例概率做"n 校正"（如按 √n 缩放的极值校正）⚠️（校正形式本文未核到文献，标待核）。</li>
+<li><strong>问题</strong>：每个患者的切片数/图像数不同（1 张到 50 张），任何"取极值"或"取平均"的算子，其输出的<strong>分布</strong>都随 n 变化。于是阈值在不同 n 的人群上不等价。</li>
+<li><strong>必报</strong>：n 的分布（median/IQR/极值）、按 n 分层的患者级 Sens/Spec、以及"模型输出 vs n"的相关性（若显著，说明聚合引入了 n 依赖）。</li>
+<li><strong>坑</strong>：
+  1. 用 max 聚合却在测试集上强行统一阈值 → 检查多的人被系统性判阳，且这些人本就是重症（指示偏倚），于是"模型能预测严重度"是假象。
+  2. 把 n 当特征喂进二层模型，模型学的是"做了多少检查"而不是"病有多重"。
+  3. 患者级 bootstrap 不按患者重采样 → CI 过窄（约定 D11）。</li>
+<li><strong>最小可复现实验</strong>：Camelyon16 <a href="#source-s8">S8</a>（每患者 1–2 张切片）或 MIMIC-CXR <a href="#source-s4">S4</a>（多次检查）；构造"人为截断"实验：把每患者实例数随机截断到 1/2/5，比较同一模型的患者级 AUC 变化曲线。</li>
+<li><strong>来源</strong>：<a href="#source-s4">S4</a><a href="#source-s8">S8</a><a href="#source-s15">S15</a></li>
+</ul>
+<h3 id="section-2-5-3">2.5.3 切片级 → 患者级"崩掉"的量化</h3>
+<ul>
+<li><strong>方法</strong>：在同一个测试集、同一模型输出上，分别按切片与按患者计算同一指标，取差值；差值本身作为结果报告（不是一个"顺便提一下"的观察）。分解思路：先固定算子（如 max），再逐一替换机制（换 mean 看分母效应、按 n 分层看极值效应、换干净标签子集看标签效应）。</li>
+<li><strong>定义（项目约定，写死）</strong>：<code>ΔAUC = AUC_slide − AUC_patient</code>；<code>ΔSpec = Spec_slide@Sens=0.90 − Spec_patient@Sens=0.90</code>（同一阈值，测试集冻结）。</li>
+<li><strong>为什么会崩</strong>（四个机制，必须逐条排查）：
+  1. <strong>分母变了</strong>：切片级正例占比 ≠ 患者级患病率 → PR 曲线整体平移（<a href="direction-classification-2-1.html#section-2-1-3">§2.1.3</a>）。
+  2. <strong>聚合抬分</strong>：max/noisy-OR 在阴性患者身上靠"多次抽样"也能拿到高分（<a href="direction-classification-2-5.html#section-2-5-2">§2.5.2</a>）。
+  3. <strong>标签不同源</strong>：切片级标签由患者级标签回填，切片级"负"里混着"未取样"，等于标签噪声（<a href="direction-classification-2-4.html#section-2-4-3">§2.4.3</a>）。
+  4. <strong>阈值不可移植</strong>：切片级阈值在患者级没有定义，直接套用会产生灾难性特异度。</li>
+<li><strong>必报</strong>：ΔAUC 与 ΔSpec + 各自的 95% CI（patient-level bootstrap）；崩掉的机制判定（用上面四条逐条排除，给出证据）。</li>
+<li><strong>坑</strong>：只报"我们的模型切片级 AUC 0.97"，不提患者级 0.78；或在摘要里把两个层级混着说。</li>
+<li><strong>最小可复现实验</strong>：Camelyon16 <a href="#source-s8">S8</a> 上训练 slide 级模型，分别报 slide AUC、lesion FROC、patient AUC 三个数，并给出 ΔAUC 的 bootstrap CI。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a><a href="#source-s9">S9</a><a href="#source-s15">S15</a></li>
+</ul>
+<h3 id="section-2-5-4">2.5.4 分层聚合（多部位 / 双侧 / 多病灶类型）</h3>
+<ul>
+<li><strong>方法</strong>：当患者有多个部位或多个病灶类型时，先按部位分层聚合，再跨部位合并（AND/OR/概率融合）；避免把不同部位混进同一个 max。</li>
+<li><strong>必报</strong>：部位定义与数量、每部位实例数、分层结果 + 合并结果两套、合并规则。</li>
+<li><strong>坑</strong>：
+  1. 把左右侧、不同肺叶混成一个包，max 会跨部位"借用"证据，定位完全错误。
+  2. 部位级缺失（只拍了右侧）被当"右侧阴性"——与 <a href="direction-classification-2-2.html#section-2-2-2">§2.2.2</a> 的"缺失≠阴性"同源。
+  3. 合并规则（OR vs 加权）没写死，不同团队的数字不可比。</li>
+<li><strong>最小可复现实验</strong>：乳腺/淋巴等带部位信息的数据（Camelyon16 <a href="#source-s8">S8</a> 的切片级 + 患者级）；比较"全包 max" vs "按切片类型分层后 OR"的患者级特异度。</li>
+<li><strong>来源</strong>：<a href="#source-s8">S8</a><a href="#source-s15">S15</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.5.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.5.4 分层聚合（多部位 / 双侧 / 多病灶类型）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s8">[S8] <a href="https://doi.org/10.1001/jama.2017.14585" target="_blank" rel="noopener">Bejnordi 等，Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer（Camelyon16），JAMA 2017</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s9">[S9] <a href="https://doi.org/10.1038/s41591-019-0508-1" target="_blank" rel="noopener">Campanella 等，Clinical-grade computational pathology using weakly supervised deep learning on whole slide images，Nat Med 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/1802.04712" target="_blank" rel="noopener">Ilse 等，Attention-based Deep Multiple Instance Learning（ABMIL），2018</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等，Multiple instance learning: A survey of problem characteristics and applications，Pattern Recognition 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-4.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-6.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

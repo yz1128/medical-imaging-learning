@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1.2 病灶 / 肿瘤分割 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell lesson-page">
+<nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.2</nav>
+<section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.2 课 / 9</span><h1>病灶 / 肿瘤分割</h1><p class="lesson-scope">范围提示：小目标、边界模糊；Dice 对 3 mm 病灶几乎无感知，必须配 lesion-wise 指标</p><div class="lesson-summary"><p><strong>一句话定位</strong>：只标病灶掩膜，前景极小、可多发、可缺失。</p>
+<p><strong>必报指标</strong>：分层 lesion recall、FP/case、Dice 并列。</p>
+<p><strong>典型实现</strong>：nnU-Net cascade [S1]、Swin UNETR [S12]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-2-1">1.2.1 大器官内的小病灶（肝/胰转移灶、&lt;10mm）</a><a href="#section-1-2-2">1.2.2 多模态肿瘤亚区分割（BraTS 型嵌套标签）</a><a href="#section-1-2-3">1.2.3 病灶级评估口径（体素重叠 ≠ 临床检出）</a><a href="#section-1-2-4">1.2.4 标注者间变异与&quot;人类上限&quot;</a><a href="#lesson-sources">本课来源</a></nav>
+<section id="lesson-content" class="lesson-content"><h2 id="section-1-2">从问题到复现</h2><p><strong>输入/输出</strong>：输入单模态或多模态体数据；输出病灶掩膜（单类）或肿瘤亚区掩膜（多类，如 BraTS 的 ET/TC/WT 嵌套区域）<a href="#source-s9">S9</a>。
+<strong>任务设定</strong>：以 3D 多模态全监督为主；病灶常为"前景极小、可多发、可缺失"。监督强度 = 全监督切片级标注。
+<strong>临床动机</strong>：病灶负荷与体积测量、疗效评估的影像学终点（RECIST/RANO 类标准的定量输入）、放疗靶区与手术边界。</p>
+<h3 id="section-1-2-1">1.2.1 大器官内的小病灶（肝/胰转移灶、&lt;10mm）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 低分辨率→高分辨率级联（nnU-Net cascade：先低分辨率找候选，再在原分辨率精修）<a href="#source-s1">S1</a>；② 病灶偏置采样（每个 patch 强制包含至少一个病灶体素，或按病灶体积反比加权采样）；③ 病灶加权损失（focal / Tversky，提高小目标召回）。</li>
+<li><strong>必报指标</strong>：<strong>lesion-wise recall</strong> 与 <strong>每例假阳性数</strong>（FP/case），并按病灶直径分层（&lt;10mm / 10–20mm / &gt;20mm）报 recall；体素 Dice 并列报但不可单报。</li>
+<li><strong>该主题特有的坑</strong>：① <strong>先把 Dice 的聚合口径写清</strong>（<a href="direction-segmentation-foundation.html#section-0-2">§0.2</a> 写死项）：<strong>pooled foreground Dice</strong> 把整例所有前景体素合并算一个 Dice（分母 = 前景总体素）；<strong>per-lesion 聚合</strong>逐灶算 Dice 再取均值/中位数（须声明未匹配灶记 0 还是剔除）。两者差一个量级，算例（假设全部写出：体素间距 1×1×1 mm；一例 5 个肝转移灶，GT 前景总体积 12 000 体素 = 12.0 cm³；最小灶 3 mm 球，体积当量 14.1 mm³ ≈ 14 体素；预测在其余 4 灶上与 GT 完全重合、恰好漏掉该灶、无假阳）：<strong>pooled</strong> = 2×11 986/(11 986+12 000) = <strong>0.99942</strong>，1−Dice = 5.8×10⁻⁴（落在<strong>第四位</strong>小数）；<strong>per-lesion 均值</strong>（漏灶记 0）= (4×1+0)/5 = <strong>0.80</strong>，中位数 1.00（掩盖漏诊），若把未匹配灶剔除（条件指标）均值回到 1.00（更掩盖）；<strong>该小病灶自身 Dice = 0</strong>。所以正确的说法是"pooled 口径在病灶体积占前景比例小时不敏感"，<strong>不是</strong>"小病灶的 Dice 一定不敏感"。v1.0 此处曾给出一个<strong>以整幅图像体素总数当分母</strong>的算例，并把毫米直径与体素数按 1:1 换算——这两处都不成立（3 mm 球 = 14.1 mm³ ≈ 14 体素；30 体素对应直径 3.86 mm @1 mm³），该算例与结论已删（修正记录见 <code>docs/TAXONOMY-REWORK.md</code> B2）。落到第三位小数（1−Dice=10⁻³）需要前景总体积 ≈7.0×10³ 体素（漏 14 体素）或 ≈1.5×10⁴ 体素（漏 30 体素）。这就是必须引入 lesion-wise 口径的原因（指标陷阱见 <a href="#source-s6">S6</a>，指标定义集见 <a href="#source-s7">S7</a>）；② 肝/胰转移灶的公开标注本身<strong>不完整</strong>（只标部分病灶），此时"假阳性"可能是真病灶未标注，FP/case 会被高估 ⚠️待核（LiTS 原文对标注完整性有讨论 <a href="#source-s10">S10</a>）；③ 空片/空 patch 比例极高，不声明空 GT 处理规则（见 <a href="direction-segmentation-foundation.html#section-0-2">§0.2</a>）则 Dice 不可比。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS 肝肿瘤子集 <a href="#source-s10">S10</a>；基线 nnU-Net <code>3d_fullres</code>；主指标 分层 lesion recall + FP/case；24GB 单卡约 3–5 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s10">S10</a> <a href="#source-s1">S1</a> <a href="#source-s6">S6</a></li>
+</ul>
+<h3 id="section-1-2-2">1.2.2 多模态肿瘤亚区分割（BraTS 型嵌套标签）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① Transformer 长程建模——UNETR 用纯 Transformer 编码器处理 3D patch <a href="#source-s11">S11</a>；② Swin UNETR 用层级移位窗注意力，在 BraTS 上成为常见强基线 <a href="#source-s12">S12</a>；③ 医学影像配方化的 CNN 基线（nnU-Net 在 BraTS 上的适配版本）仍是最难超过的对照 <a href="#source-s2">S2</a>；④ 混合架构——TransUNet 把 CNN 特征图序列化后接 Transformer，是 2D/切片级强基线 <a href="#source-s13">S13</a>。</li>
+<li><strong>必报指标</strong>：三个嵌套区域各自的 Dice（ET / TC / WT）+ HD95；<strong>增强肿瘤（ET）单独报</strong>，因为它体积极小且决定治疗；ET 的 per-case 检出率。</li>
+<li><strong>该主题特有的坑</strong>：① 嵌套标签（ET ⊂ TC ⊂ WT）必须做层级一致性后处理，否则会出现 ET 跑到 WT 外面的非法预测；② 增强肿瘤可能整块缺失（无强化病例），空类处理会直接改变 ET 的 Dice；③ 各中心序列可用性不同（T1c 缺失、层厚不同），在 BraTS 上刷到的分数迁移到真实临床会明显下降 ⚠️待核（具体跌幅需引用各中心外部验证论文）。</li>
+<li><strong>最小可复现实验</strong>：数据 BraTS（需注册获取，下载流程未在本次核实中验证 ❌）；基线 Swin UNETR 官方实现 + nnU-Net 对照；主指标 ET Dice + HD95 + ET 检出率；A100 40GB 单卡约 2–3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s12">S12</a> <a href="#source-s11">S11</a> <a href="#source-s9">S9</a> <a href="#source-s2">S2</a></li>
+</ul>
+<h3 id="section-1-2-3">1.2.3 病灶级评估口径（体素重叠 ≠ 临床检出）</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 连通域后处理 + 最小体积阈值（把碎片合并/丢弃，直接影响 FP/case）；② 检测-分割联合训练（一个头出候选，一个头精修掩膜，见 1.8 级联）；③ 标准化的 lesion matching 评估脚本（同 1.2.1 的匹配规则）。</li>
+<li><strong>必报指标</strong>：lesion-wise precision / recall / F1、<strong>每例假阳性数</strong>、FROC（多阈值下 recall vs FP/例）；体素 Dice 必须并列，不允许用 Dice 代替检出率。</li>
+<li><strong>该主题特有的坑</strong>：① 匹配规则一改结论就翻：IoU&gt;0.1 与"中心点在病灶内"两种匹配会给出完全不同的 recall，因此 <a href="direction-segmentation-foundation.html#section-0-2">§0.2</a> 把匹配规则列为强制写死项；② 多发转移灶病例把 per-case 平均拉平——一例 20 个病灶漏 5 个、一例 1 个病灶漏 0 个，per-case Dice 无法区分严重程度，必须报"每例漏检病灶数分布"；③ 用小体积阈值过滤碎片会同时删掉真阳性小结节，阈值必须与召回分层一起报。</li>
+<li><strong>最小可复现实验</strong>：数据 LiTS 或自建肝转移队列；基线 nnU-Net 输出 + 固定连通域阈值；主指标 FP/case 与 lesion recall 的两阈值敏感性分析；24GB 单卡约 3 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s6">S6</a> <a href="#source-s10">S10</a></li>
+</ul>
+<h3 id="section-1-2-4">1.2.4 标注者间变异与"人类上限"</h3>
+<ul>
+<li><strong>核心方法族</strong>：① 概率标签融合——STAPLE 把多标注者掩膜与各标注者的性能水平联合估计，输出概率图 <a href="#source-s14">S14</a>；② 多标注者训练/评估（每例多个标注，模型对每个标注各算一次 Dice，取与"共识"的差）；③ 用观察者间一致性作为可实现上限的对齐基线。</li>
+<li><strong>必报指标</strong>：<strong>观察者间 Dice 分布</strong>（专家–专家）、模型–专家 Dice、模型–共识 Dice；模型 Dice 与专家间 Dice 的差距（gap）。三者必须同时出现。</li>
+<li><strong>该主题特有的坑</strong>：① 没有 inter-observer 基线，"Dice 0.85"到底算好还是差无法判断——这是分割论文最常见的评估空洞；② 单标注者数据集（含多数公开挑战赛）把标注噪声算进模型误差，模型可能"学得比标注更接近共识"却被判低分；③ 融合出的 STAPLE 共识不是金标准，只是加权平均，把它当 GT 会在边界模糊区域制造系统偏倚 ⚠️待核。</li>
+<li><strong>最小可复现实验</strong>：数据 任一带多标注的公开集（LIDC-IDRI 类的多放射科医生标注 ❌ 本次未核实具体访问方式）；基线 nnU-Net；主指标 专家间 Dice 分布 + 模型对共识的 Dice；24GB 单卡约 2 GPU-day。</li>
+<li><strong>来源</strong>：<a href="#source-s6">S6</a>（观察者间变异相关论述 ⚠️ 摘要级）<a href="#source-s7">S7</a></li>
+</ul></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.2.1 大器官内的小病灶（肝/胰转移灶、&lt;10mm）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.2.4 标注者间变异与&quot;人类上限&quot;”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1904.08128" target="_blank" rel="noopener">Isensee 等, Automated Design of Deep Learning Methods for Biomedical Image Segmentation（nnU-Net 预印本；与期刊版标题不同）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1186/s12880-015-0068-x" target="_blank" rel="noopener">Taha &amp; Hanbury, Metrics for evaluating 3D medical image segmentation: analysis, selection, and tool</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s9">[S9] <a href="https://doi.org/10.1109/TMI.2014.2377694" target="_blank" rel="noopener">Menze 等, The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1016/j.media.2022.102680" target="_blank" rel="noopener">Bilic 等, The Liver Tumor Segmentation Benchmark (LiTS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/2103.10504" target="_blank" rel="noopener">Hatamizadeh 等, UNETR: Transformers for 3D Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s12">[S12] <a href="https://doi.org/10.1007/978-3-031-08999-2_22" target="_blank" rel="noopener">Hatamizadeh 等, Swin UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors in MRI Images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s13">[S13] <a href="https://arxiv.org/abs/2102.04306" target="_blank" rel="noopener">Chen 等, TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
+<li id="source-s14">[S14] <a href="https://doi.org/10.1109/TMI.2004.828354" target="_blank" rel="noopener">Warfield 等, Simultaneous Truth and Performance Level Estimation (STAPLE): An Algorithm for the Validation of Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+<p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-1.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-3.html">下一课 →</a></nav>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>
