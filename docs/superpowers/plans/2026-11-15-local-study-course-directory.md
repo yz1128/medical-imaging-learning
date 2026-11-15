@@ -4,7 +4,7 @@
 
 **Goal:** 让 `content/courses.json` 驱动课程页、课程地图、搜索索引及五个 topics 页的索引和课程卡片，使修改一门课的标题或摘要只改一处内容源。
 
-**Architecture:** `content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」；`lesson_render` 从课程目录与卡片内容生成 `subdir-index` 和 `subdir-grid`，并把 topics 页写入构建输出。根目录中五个 topics HTML 改作手工维护的页面正文源，其课程卡片替换成 `<!-- course-cards:start -->` / `<!-- course-cards:end -->` 生成区域标记。独立的教学说明、对照表和「最容易踩的坑」继续由手工正文维护。
+**Architecture:** `content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」；`content/topic-pages/` 保存五个 topics 页的手工正文，`<!-- course-cards:start -->` / `<!-- course-cards:end -->` 标出生成区域。`lesson_render` 从课程目录与卡片内容生成 `subdir-index` 和 `subdir-grid`，写入输出目录中五个 `direction-*-topics.html`。根目录五个 topics HTML 是纯生成产物。独立的教学说明、对照表和「最容易踩的坑」继续由手工正文维护。
 
 **Tech Stack:** Python 3.13、标准库 `json`/`pathlib`/`html`/`re`/`shutil`、`unittest`、BeautifulSoup、现有 `build_site.py`、`lesson_render.py`、`course_catalog.py` 和 `build_navigation.py`。
 
@@ -26,12 +26,13 @@
 ## File Structure
 
 - Create: `content/course-cards.json`：45 门课卡片独有字段，键为课程 ID。
+- Create: `content/topic-pages/direction-*-topics.html`：五个 topics 页手工正文与生成标记。
 - Create: `course_cards.py`：加载并校验卡片内容，提供 `load_course_cards(root) -> dict`、`render_course_cards(catalog, cards, direction_number) -> str`。
-- Modify: `lesson_render.py`：移除 `validate_topics()` 对 HTML 卡片的重复比对；新增 `build_topics_page()` 与 `render_topics_sections()`，由 `build_all()` 生成五个 topics 页。
+- Modify: `lesson_render.py`：移除 `validate_topics()` 对 HTML 卡片的重复比对；新增 `build_topics_page()` 与 `render_topics_sections()`，由 `build_all()` 从 `content/topic-pages/` 生成五个 topics 页。
 - Modify: `build_site.py`：`generated_manifest()` 加入五个 `topics_page`。
 - Modify: `content/site-pages.json`：五个 topics 页从 `static_pages` 移入 `generated_pages`。
-- Modify: `course_catalog.py`：保留现有课程与源稿校验；删除「课程标题必须匹配源稿章节标题」的重复校验，使只改 `courses.json` 的展示标题能够构建。
-- Modify: 五个根目录 `direction-*-topics.html`：把 `#subdir-details` 中现有索引和九张卡片替换为一对生成标记，保留其他正文。
+- Modify: `course_catalog.py`：保留现有课程与源稿校验；把 topics 页存在性检查指向 `content/topic-pages/`；删除「课程标题必须匹配源稿章节标题」的重复校验，使只改 `courses.json` 的展示标题能够构建。
+- Modify: 五个根目录 `direction-*-topics.html`：作为纯生成产物由构建入口重建。
 - Modify: `test_build_site.py`、`test_content_consistency.py`：增加临时内容副本传播测试，并把原有 topics 范围检查改为读取构建输出。
 - Modify: `AGENTS.md`、`docs/course-authoring.md`、`docs/research-evidence/README.md`：记录课程卡片内容源、生成区域和新的生成文件数量。
 
@@ -50,7 +51,7 @@ def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
                       source_root: Path, out_root: Path) -> None: ...
 ```
 
-`render_course_cards()` 输出九张卡片的 HTML；`render_topics_sections()` 输出索引导航和包含九张卡片的 `subdir-grid`；`build_topics_page()` 在页面维护源中替换生成标记，写入 `out_root / direction["topics_page"]`。
+`render_course_cards()` 输出九张卡片的 HTML；`render_topics_sections()` 输出索引导航和包含九张卡片的 `subdir-grid`；`build_topics_page()` 读取 `source_root / "content" / "topic-pages" / direction["topics_page"]`，替换生成标记，写入 `out_root / direction["topics_page"]`，不回写维护源。
 
 ---
 
@@ -123,6 +124,25 @@ def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
             direction["topics_page"] for direction in self.catalog["directions"]
         }
         self.assertTrue(topics <= set(build_site.generated_manifest(self.catalog)))
+
+    def test_repeated_builds_leave_topic_sources_unchanged(self):
+        source_dir = ROOT / "content" / "topic-pages"
+        before = {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(source_dir.glob("*.html"))
+        }
+        with tempfile.TemporaryDirectory(prefix="study-repeat-first-") as first, \
+                tempfile.TemporaryDirectory(prefix="study-repeat-second-") as second:
+            build_site.build(ROOT, Path(first))
+            build_site.build(ROOT, Path(second))
+            for name in build_site.generated_manifest(self.catalog):
+                self.assertEqual((Path(first) / name).read_bytes(),
+                                 (Path(second) / name).read_bytes(), name)
+        after = {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(source_dir.glob("*.html"))
+        }
+        self.assertEqual(before, after)
 ```
 
 把现有 `test_topic_cards_still_link_every_lesson` 的读取路径由 `ROOT / direction["topics_page"]` 改为 `self.out / direction["topics_page"]`。保留其断言。
@@ -141,7 +161,7 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 .venv\Scripts\python.exe -B -m unittest test_build_site.BuildTests.test_catalog_title_propagates_to_every_course_view -v
 ```
 
-预期：构建报 `direction-segmentation-topics.html#sub-1-1: title differs from courses.json`，证明现有 `validate_topics()` 依赖手维护 HTML。再运行新增的 manifest 测试，预期因五个 topics 页未列入生成清单而失败。记录两条真实失败摘要。
+预期：构建报 `direction-segmentation-topics.html#sub-1-1: title differs from courses.json`，证明现有 `validate_topics()` 依赖手维护 HTML。再运行新增的 manifest 测试，预期因五个 topics 页未列入生成清单而失败；第三次构建一致性测试预期因 `content/topic-pages/` 尚不存在而失败。记录三条真实失败摘要。
 
 - [ ] **Step 4: 不提交，交给实现者**
 
@@ -193,22 +213,23 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 - Modify: `build_site.py`
 - Modify: `content/site-pages.json`
 - Modify: `course_catalog.py`
+- Create: 五个 `content/topic-pages/direction-*-topics.html`
 - Modify: 五个根目录 `direction-*-topics.html`
 
 **Interfaces:**
 - Consumes: `course_cards.load_course_cards()`、`course_cards.render_course_cards()`、`course_catalog.load_catalog()`、`build_site.generated_manifest()`。
 - Produces: `lesson_render.render_topics_sections()`、`lesson_render.build_topics_page()` 及五个生成 topics 页。
 
-- [ ] **Step 1: 把五个 topics 页改为含生成标记的页面维护源**
+- [ ] **Step 1: 把五个 topics 页手工正文移入 `content/topic-pages/`**
 
-在每个 `direction-*-topics.html` 的 `<section id="subdir-details" class="deep-lesson">` 内，保留 `<div class="section-head">…</div>`，把其后的 `<nav class="subdir-index">…</nav>` 与 `<div class="subdir-grid">…</div>` 替换为：
+把当前根目录五个 `direction-*-topics.html` 复制到 `content/topic-pages/`。在每个维护源的 `<section id="subdir-details" class="deep-lesson">` 内，保留 `<div class="section-head">…</div>`，把其后的 `<nav class="subdir-index">…</nav>` 与 `<div class="subdir-grid">…</div>` 替换为：
 
 ```html
 <!-- course-cards:start -->
 <!-- course-cards:end -->
 ```
 
-页面其余字节保持原样。五个文件中每对标记恰好出现一次，且顺序正确。
+页面其余字节保持原样。五个维护源中每对标记恰好出现一次，且顺序正确。根目录五个 topics HTML 保持当前生成状态，直到 Task 4 重建。
 
 - [ ] **Step 2: 实现 `lesson_render.render_topics_sections()`**
 
@@ -216,7 +237,7 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 
 - [ ] **Step 3: 实现 `lesson_render.build_topics_page()`**
 
-读取 `source_root / direction["topics_page"]`，用正则把 `<!-- course-cards:start -->[\s\S]*?<!-- course-cards:end -->` 替换为带同样标记、内容由 `render_topics_sections()` 生成的区块。标记缺失、重复或顺序错误时抛 `ValueError`。结果写入 `out_root / direction["topics_page"]`。构建不得回写 `source_root`。
+读取 `source_root / "content" / "topic-pages" / direction["topics_page"]`，用正则把 `<!-- course-cards:start -->[\s\S]*?<!-- course-cards:end -->` 替换为内容由 `render_topics_sections()` 生成的区块。标记缺失、重复或顺序错误时抛 `ValueError`。结果写入 `out_root / direction["topics_page"]`。构建不得回写 `source_root`；输出中不保留生成标记。
 
 - [ ] **Step 4: 修改 `build_all()`**
 
@@ -228,14 +249,14 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 
 - [ ] **Step 6: 解除课程展示标题与源稿章节标题的重复绑定**
 
-在 `course_catalog.validate_catalog()` 中删除 `_manuscript_sections()`、`title_key()` 以及读取五份 manuscript 来比较标题的代码块。保留课程 ID、`body_section`、课程记录数量、正文文件存在性、额外教学文件和所有其他字段校验。`normalize_title()` 保留，供现有标题规范化检查使用。
+在 `course_catalog.validate_catalog()` 中把 `(root / direction["topics_page"]).is_file()` 改为 `(root / "content" / "topic-pages" / direction["topics_page"]).is_file()`，错误信息给出新路径。删除 `_manuscript_sections()`、`title_key()` 以及读取五份 manuscript 来比较标题的代码块。保留课程 ID、`body_section`、课程记录数量、正文文件存在性、额外教学文件和所有其他字段校验。`normalize_title()` 保留，供现有标题规范化检查使用。
 
 - [ ] **Step 7: 同步维护文档**
 
 在 `AGENTS.md` 的「课程构建与内容源」段加入：
 
 ```markdown
-- 五个 topics 页的课程索引和九张课程卡片由 `content/courses.json` 与 `content/course-cards.json` 生成；`direction-*-topics.html` 中只手工维护导言、对照表和其他教学说明。改课程标题、范围或摘要后重建即可，不用同步修改卡片 HTML。
+- 五个 topics 页的课程索引和九张课程卡片由 `content/courses.json` 与 `content/course-cards.json` 生成；`content/topic-pages/direction-*-topics.html` 中只手工维护导言、对照表和其他教学说明。改课程标题、范围或摘要后重建即可，不用同步修改卡片 HTML。
 ```
 
 在 `docs/course-authoring.md` 的「1. 内容源层级」后加入：
@@ -243,10 +264,10 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 ```markdown
 ## 1.2 课程目录与 topics 页
 
-`content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。五个 `direction-*-topics.html` 中的 `course-cards:start` / `course-cards:end` 标记之间是生成区域；标记之外保留各页手工维护的教学说明。构建会重新生成五个 topics 页，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
+`content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。`content/topic-pages/` 中五个 topics 页的 `course-cards:start` / `course-cards:end` 标记之间是生成区域；标记之外保留各页手工维护的教学说明。构建从维护源生成根目录五个 `direction-*-topics.html`，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
 ```
 
-把 `AGENTS.md` 中「不要手改生成的 64 个页面」改为「不要手改生成的 69 个页面」；把 `AGENTS.md`、`docs/course-authoring.md` 和 `docs/research-evidence/README.md` 中 `64 generated files match` 或「64 个生成文件一致」改为 69。其余内容保持原样，不改写证据等级、测试计数或历史状态。
+把 `AGENTS.md` 中「不要手改生成的 64 个页面」改为「不要手改生成的 69 个页面」；把 `AGENTS.md`、`docs/course-authoring.md` 和 `docs/research-evidence/README.md` 中 `64 generated files match` 或「64 个生成文件一致」改为 69；把 `AGENTS.md` 与 `docs/course-authoring.md` 中「11 个手工页面 + 2 个通用生成页面」改为「6 个手工页面 + 7 个通用生成页面」。其余内容保持原样，不改写证据等级、测试计数或历史状态。
 
 ### Task 4: 重建生成页并完成验收
 
@@ -266,7 +287,7 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 .venv\Scripts\python.exe -B build_site.py --out E:\idea\medical-imaging-learning
 ```
 
-预期：`Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。确认五个 topics 页卡片区域已由构建生成，且手工教学说明保留。
+预期：`Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。确认五个根目录 topics 页包含完整课程卡片，五个 `content/topic-pages/` 维护源仍保留生成标记和手工教学说明。
 
 - [ ] **Step 2: 运行定向回归**
 
@@ -299,6 +320,6 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 
 ## Self-Review
 
-- **Spec coverage:** Task 2 建立卡片独有内容源；Task 3 让课程目录生成索引和卡片；Task 1 证明标题传播；Task 4 验证构建与页面兼容。
+- **Spec coverage:** Task 2 建立卡片独有内容源；Task 3 让课程目录从独立维护源生成索引和卡片；Task 1 证明标题传播及重复构建稳定；Task 4 验证构建与页面兼容。
 - **Placeholder scan:** 计划中的具体提取数据来自 `.task-backups/course-cards-draft.json`，实现代码用已列明的字段、函数和 HTML 结构；没有留待猜测的接口。
 - **Type consistency:** `load_course_cards(root)` 返回按课程 ID 索引的字典；`render_course_cards()`、`render_topics_sections()` 和 `build_topics_page()` 均接收 `catalog` 与 `cards` 的同一类型。
