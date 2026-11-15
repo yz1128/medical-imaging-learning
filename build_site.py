@@ -12,6 +12,7 @@ from pathlib import Path
 import build_navigation
 import lesson_render
 from course_catalog import load_catalog
+from site_catalog import validate_page_registry
 
 ROOT = Path(__file__).resolve().parent
 COPY_SUFFIXES = (".html", ".js", ".css")
@@ -49,6 +50,7 @@ def build(source_root: Path = ROOT, out_root: Path = ROOT) -> dict[str, int]:
     source_root = Path(source_root).resolve()
     out_root = Path(out_root).resolve()
     catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
+    validate_page_registry(catalog, generated_manifest(catalog), source_root)
     _copy_hand_site(source_root, out_root)
     result = lesson_render.build_all(source_root=source_root, out_root=out_root,
                                      template_root=source_root / "templates")

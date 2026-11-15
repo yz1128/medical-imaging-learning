@@ -86,6 +86,15 @@ class BuildTests(unittest.TestCase):
             for key in ("foundation_page", "appendix_page", "overview_page"):
                 self.assertTrue((self.out / direction[key]).is_file(), direction[key])
 
+    def test_generated_html_is_in_page_registry(self):
+        from site_catalog import page_names
+
+        generated_html = {
+            name for name in build_site.generated_manifest(self.catalog)
+            if name.endswith(".html")
+        }
+        self.assertTrue(generated_html <= page_names(ROOT))
+
     def test_lesson_anchors_and_internal_links_resolve(self):
         pages = {
             path.name: BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")

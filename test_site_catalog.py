@@ -20,6 +20,48 @@ class SiteCatalogTests(unittest.TestCase):
         self.assertIn('viewer.html', page_names())
         self.assertIn('direction-courses.html', page_names())
 
+    def test_page_names_uses_declared_registry_without_html_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "content").mkdir()
+            for name in ("site-pages.json", "courses.json"):
+                (root / "content" / name).write_text(
+                    (ROOT / "content" / name).read_text(encoding="utf-8"),
+                    encoding="utf-8",
+                )
+            self.assertEqual(list(root.glob("*.html")), [])
+            self.assertEqual(page_names(root), page_names(ROOT))
+            self.assertIn("direction-segmentation-1-1.html", page_names(root))
+            self.assertIn("viewer.html", page_names(root))
+
+    def test_registry_matches_generated_manifest(self):
+        from build_site import generated_manifest
+        from course_catalog import load_catalog
+        from site_catalog import validate_page_registry
+
+        catalog = load_catalog()
+        declared = validate_page_registry(catalog, generated_manifest(catalog), ROOT)
+        self.assertEqual(declared, page_names())
+        self.assertEqual(declared, {path.name for path in ROOT.glob("*.html")})
+
+    def test_invalid_registry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "content").mkdir()
+            (root / "content" / "courses.json").write_text(
+                (ROOT / "content" / "courses.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            registry = json.loads(
+                (ROOT / "content" / "site-pages.json").read_text(encoding="utf-8")
+            )
+            registry["static_pages"].append("../escape.html")
+            (root / "content" / "site-pages.json").write_text(
+                json.dumps(registry, ensure_ascii=False), encoding="utf-8"
+            )
+            with self.assertRaises(ValueError):
+                page_names(root)
+
     def test_accepts_public_pages_and_anchors(self):
         for name in ('viewer.html', 'direction-courses.html', 'direction-segmentation-1-1.html',
                      'direction-segmentation-topics.html', 'direction-segmentation-foundation.html',

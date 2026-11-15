@@ -23,6 +23,7 @@
 - 没有教学稿或题稿的课程会显示「尚未配置」，不得临时编造通用三题。JS 编辑器测试：`cd tests/js && npm test`。
 - 学习库新增 `progress` 表；课程页进度走 `GET /api/progress` 与 `POST /api/progress/{课程编号}`，未连本地服务时只存浏览器 localStorage。课程地图顶部按进度给出“继续学习”的一门课（优先“学习中”，否则第一门未完成；全部完成时导向实践项目），每课教学路径末尾给出下一课与理由。备份/恢复用 `study_backup.py export|verify|restore`；恢复默认只接受新库或空库，`--force` 覆盖也在单事务中执行，失败回滚。AI 配置和密钥不进入备份。
 - 搜索索引现在按 section + subsection 建条目，排除 `x.y.0 写死项` 与「自测与答案」；当前 865 条。不要为了凑数量把导航块或答案重新加入索引。
+- 公开页面清单由 `content/site-pages.json`（11 个手工页面、2 个通用生成页面）与 `content/courses.json`（课程、方向概览、章节、目录页面）共同确定；`site_catalog.py` 不再扫描根目录 HTML。新增或删除公开页面时先改对应 JSON，再运行 `build_site.py --check`。
 
 ## 角色分工
 

@@ -17,6 +17,10 @@
 
 `templates/` 与 `style.css` 控制页面结构；`site_shell.py` 控制导航；`lesson_materials.py` 校验教学、题库和证据字段。
 
+## 1.1 公开页面注册表
+
+手工维护的 11 个页面与 2 个通用生成页面列在 `content/site-pages.json`；课程页、方向概览、章节和目录页面从 `content/courses.json` 派生。`site_catalog.page_names()` 合并两者，笔记、AI 草稿和构建校验使用同一页面集合。新增页面后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
+
 ## 2. 新增一节课的教学层
 
 以 2.1 为例：
