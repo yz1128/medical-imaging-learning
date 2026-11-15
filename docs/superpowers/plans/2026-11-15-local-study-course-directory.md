@@ -33,7 +33,7 @@
 - Modify: `course_catalog.py`：保留现有课程与源稿校验；删除「课程标题必须匹配源稿章节标题」的重复校验，使只改 `courses.json` 的展示标题能够构建。
 - Modify: 五个根目录 `direction-*-topics.html`：把 `#subdir-details` 中现有索引和九张卡片替换为一对生成标记，保留其他正文。
 - Modify: `test_build_site.py`、`test_content_consistency.py`：增加临时内容副本传播测试，并把原有 topics 范围检查改为读取构建输出。
-- Modify: `AGENTS.md`、`docs/course-authoring.md`：记录课程卡片内容源与生成区域。
+- Modify: `AGENTS.md`、`docs/course-authoring.md`、`docs/research-evidence/README.md`：记录课程卡片内容源、生成区域和新的生成文件数量。
 
 ## Interfaces
 
@@ -246,7 +246,7 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 `content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。五个 `direction-*-topics.html` 中的 `course-cards:start` / `course-cards:end` 标记之间是生成区域；标记之外保留各页手工维护的教学说明。构建会重新生成五个 topics 页，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
 ```
 
-保留文档其余内容。不要改写证据等级、测试计数或历史状态。
+把 `AGENTS.md` 中「不要手改生成的 64 个页面」改为「不要手改生成的 69 个页面」；把 `AGENTS.md`、`docs/course-authoring.md` 和 `docs/research-evidence/README.md` 中 `64 generated files match` 或「64 个生成文件一致」改为 69。其余内容保持原样，不改写证据等级、测试计数或历史状态。
 
 ### Task 4: 重建生成页并完成验收
 
