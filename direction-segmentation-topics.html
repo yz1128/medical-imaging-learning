@@ -134,7 +134,7 @@
 <article class="subdir" id="sub-1-2">
 <span class="number">1.2 · SUB-DIRECTION</span>
 <h3>病灶 / 肿瘤分割</h3>
-<p class="subdir-scope">范围提示：小目标、边界模糊；Dice 对 3 mm 病灶几乎无感知，必须配 lesion-wise 指标</p>
+<p class="subdir-scope">范围提示：小目标、边界模糊；pooled Dice 在病灶体积占前景比例小时对漏灶不敏感，必须并列 lesion-wise recall 与 FP/case</p>
 <p><strong>一句话定位</strong>：只标病灶掩膜，前景极小、可多发、可缺失。</p>
 <p><strong>必报指标</strong>：分层 lesion recall、FP/case、Dice 并列。</p>
 <p><strong>典型实现</strong>：nnU-Net cascade [S1]、Swin UNETR [S12]。</p>

@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.4</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.4 课 / 9</span><h1>测试时适应 TTA</h1><p class="lesson-scope">范围提示：BN 统计更新、熵最小化、TENT 系</p><div class="lesson-summary"><p><strong>一句话定位</strong>：部署后逐样本推理时顺手改模型，不能回看全量。</p>
 <p><strong>必报指标</strong>：batch size、每样本前向次数、步数上限、顺序敏感性。</p>
-<p><strong>典型实现</strong>：Tent 熵最小化 [S27]、SAR 稳定化 [S30]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-4-0">5.4.0 写死项</a><a href="#section-5-4-1">5.4.1 BN 统计更新与 batch 大小的耦合（本方向第一坑）</a><a href="#section-5-4-2">5.4.2 熵最小化系（Tent / SAR）与崩溃风险</a><a href="#section-5-4-3">5.4.3 自监督辅助任务的 TTA（TTT 系）与算力账</a><a href="#section-5-4-4">5.4.4 持续/在线 TTA 与误差累积</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：Tent 熵最小化 [S27]、SAR 稳定化 [S30]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="5.4"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>区分 D1b 与 D1a，说明 TTA 的外部基线怎样在线建立</li><li>手算 batch=1 归一化的后果，解释 BN 统计在小 batch 下为何不可靠</li><li>设计顺序敏感性、类别塌缩与资源账的核对方案</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-domain-generalization-foundation.html#section-0">第 0 课：域偏移、外部验证与指标口径</a> · <a href="direction-domain-generalization-5-8.html">5.8 性能衰减量化：Δ 与置信区间</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清在线流、外部基线与可更新的参数范围。</p><ol class="lesson-layer-links"><li><a href="#topic-5-6">先分清：TTA 只允许看当前样本，且步数与学习率要预先写死</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">手算 batch=1 的标准化，再运行顺序依赖与塌缩模拟。</p><ol class="lesson-layer-links"><li><a href="#topic-5-7">手算：batch=1 的归一化为什么把两个样本抹成一样</a></li><li><a href="#topic-5-8">能运行的核对代码：顺序依赖与类别塌缩检查</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把 batch 分层、顺序重复、塌缩检查与延迟写进部署实验。</p><ol class="lesson-layer-links"><li><a href="#topic-5-9">把 5.4 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-domain-generalization-5-5.html">5.5 联邦与分布式多中心 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-4-0">5.4.0 写死项</a><a href="#section-5-4-1">5.4.1 BN 统计更新与 batch 大小的耦合（本方向第一坑）</a><a href="#section-5-4-2">5.4.2 熵最小化系（Tent / SAR）与崩溃风险</a><a href="#section-5-4-3">5.4.3 自监督辅助任务的 TTA（TTT 系）与算力账</a><a href="#section-5-4-4">5.4.4 持续/在线 TTA 与误差累积</a><a href="#topic-5-6">先分清：TTA 只允许看当前样本，且步数与学习率要预先写死</a><a href="#topic-5-7">手算：batch=1 的归一化为什么把两个样本抹成一样</a><a href="#topic-5-8">能运行的核对代码：顺序依赖与类别塌缩检查</a><a href="#topic-5-9">把 5.4 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-5-4">从问题到复现</h2><p><strong>这个子方向回答</strong>：模型已经部署，目标域样本只能一个一个来，能不能在推理时"顺手"把模型调一点。</p>
 <h3 id="section-5-4-0">5.4.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -93,15 +94,88 @@
   3. 只报平均性能不报性能随时间的方差，无法发现"中途崩过一次又恢复"。</li>
 <li><strong>来源</strong>：<a href="#source-s29">S29</a><a href="#source-s31">S31</a><a href="#source-s32">S32</a></li>
 <li><strong>状态</strong>：方法 ✅；遗忘量级 ⚠️。</li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.4.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.4.4 持续/在线 TTA 与误差累积”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe &amp; Szegedy，Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift，2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅ arXiv API 返回题名一致">已核</span></li>
-<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2006.10726" target="_blank" rel="noopener">Wang 等，Tent: Fully Test-time Adaptation by Entropy Minimization，2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1909.13231" target="_blank" rel="noopener">Sun 等，Test-Time Training with Self-Supervision for Generalization under Distribution Shifts，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s29">[S29] <a href="https://arxiv.org/abs/2203.13591" target="_blank" rel="noopener">Wang 等，Continual Test-Time Domain Adaptation（CoTTA），2022</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s30">[S30] <a href="https://arxiv.org/abs/2302.12400" target="_blank" rel="noopener">Niu 等，Towards Stable Test-Time Adaptation in Dynamic Wild World（SAR），2023</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s31">[S31] <a href="https://doi.org/10.52202/068431-1976" target="_blank" rel="noopener">Gong 等，NOTE: Robust Continual Test-Time Adaptation Against Temporal Correlation，NeurIPS 2022</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s32">[S32] <a href="https://doi.org/10.1007/s11263-024-02181-w" target="_blank" rel="noopener">Liang 等，A Comprehensive Survey on Test-Time Adaptation Under Distribution Shifts，IJCV 2024</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-5-6">先分清：TTA 只允许看当前样本，且步数与学习率要预先写死</h3>
+<p>测试时适应对应 <strong>D1b</strong>：模型已经部署，目标域样本只能在线逐样本或小 batch 到达，不能回看全量。它和 D1a 的 UDA 不是一回事：UDA 可以离线看完整目标域再对齐，TTA 每来一例就得决定这一例怎么处理。</p>
+<p>因此，TTA 的基线也必须在线建立：在线流开头 N 例（N 事先写死）先跑冻结模型得到 <code>M_ext0</code>，之后才开启适应。能改的东西通常有三类：重估 BN 的 running mean/var（不反传，最便宜）<a href="#source-s1">S1</a>；只更新 BN 仿射参数，例如 Tent 用预测熵做目标 <a href="#source-s27">S27</a>；用自监督辅助任务在测试样本上做几步更新，例如 TTT <a href="#source-s28">S28</a>。还要加一个常被漏掉的对照：冻结模型 + 后处理（如温度缩放），它常常不训练就拿到一部分收益。</p>
+<p>必报项包括 batch size、每样本前向/反传次数、更新步数上限，以及<strong>到达顺序敏感性</strong>：同一批数据换一个顺序，模型参数会变。batch 很小时 BN 统计本身就不稳，本站写死：batch&lt;8 时必须同时报“更新 BN 统计”与“冻结 BN 统计”两组。熵最小化还可能把预测推向单一类别 <a href="#source-s30">S30</a>；持续适应会遗忘旧域 <a href="#source-s29">S29</a><a href="#source-s31">S31</a>。这些都不是靠一个准确率能看出来的。</p>
+<h3 id="topic-5-7">手算：batch=1 的归一化为什么把两个样本抹成一样</h3>
+<p>下面是<strong>教学构造数据</strong>。取两个单样本 patch，每个 patch 只有两个像素：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>patch</th>
+<th>像素值</th>
+<th style="text-align: right;">均值</th>
+<th style="text-align: right;">方差（除以 n）</th>
+<th>标准化后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10, 14</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td>−1, +1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>100, 104</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">4</td>
+<td>−1, +1</td>
+</tr>
+</tbody>
+</table></div>
+<p>batch=1 时，只能用这个样本自己的均值与方差做归一化，于是两个灰度范围完全不同的 patch 变成了同一个向量。个体间的强度差异信息被抹掉了。把四个像素放进同一个 batch（10, 14, 100, 104），均值 57、方差 2029，标准化结果约为 −1.043、−0.955、+0.955、+1.043，两个 patch 才重新可区分。这就是 batch 越小、BN 统计越不稳的直观原因，也是 3D 医学影像用很小 patch batch 时最常见的翻车点。</p>
+<h3 id="topic-5-8">能运行的核对代码：顺序依赖与类别塌缩检查</h3>
+<p>下面是一个<strong>教学构造的最小模拟</strong>，只更新一个全局偏置，用来演示两件事：同一批样本换到达顺序会得到不同参数；熵最小化在类别不平衡的流上会把少数类推向多数类。它不是 Tent 的复现，真实 TTA 还要处理多层 BN 与学习率调度。</p>
+<pre><code class="language-python">import math
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+def entropy_grad(z):
+    p = sigmoid(z)
+    if not 0 &lt; p &lt; 1:
+        return 0.0
+    return p * (1 - p) * math.log((1 - p) / p)
+
+def run(order, lr=2.0, epochs=10):
+    w, b = 1.0, 0.0  # 教学构造：固定 w，只模拟 BN 仿射偏置的更新
+    for _ in range(epochs):
+        for x in order:
+            b -= lr * entropy_grad(w * x + b)
+    preds = {x: int(w * x + b &gt; 0) for x in order}
+    return w, b, preds
+
+order_a = [2.0, 1.5, 1.0, 0.5, -2.0]  # 4 个正类先到
+order_b = list(reversed(order_a))      # 负类先到
+for name, order in (("A", order_a), ("B", order_b)):
+    w, b, preds = run(order)
+    positive = sum(preds.values())
+    flag = "collapse" if positive in (0, len(preds)) else "no collapse"
+    print(f"order {name}: b={b:.3f} positives={positive}/{len(preds)} {flag}")
+
+frozen = {x: int(1.0 * x &gt; 0) for x in order_a}
+print(f"frozen positives={sum(frozen.values())}/{len(frozen)}")
+
+assert run(order_a)[1] != run(order_b)[1]
+assert sum(run(order_a)[2].values()) == len(order_a)
+</code></pre>
+<p>运行后两种顺序的偏置不同，而且都出现 5/5 判为阳性：原本 x=−2 的阴性样本被塌缩成阳性。真实实验要同时打印预测类别分布、置信度分布与“适应后比适应前更差”的样本比例；只看总体准确率会漏掉这种单类塌缩。</p>
+<h3 id="topic-5-9">把 5.4 变成一次可复现练习</h3>
+<p>先写死在线流的 N、最大更新步数、学习率上限与 batch 大小，再按 batch ∈ {1, 2, 8, 32} 各跑一遍。每个 batch 下至少四组对照：冻结模型、只重估 BN 统计、目标 TTA 方法、冻结模型加后处理。用至少 5 种到达顺序重复，报告参数或指标的方差；统计预测类别分布与 ECE，检查是否塌缩或过度自信。资源账要写清每样本前向/反传次数、延迟（ms/例）与显存峰值。若做持续 TTA，还要按天或按批画性能曲线，并定期回测旧域，量化遗忘；同一患者相邻切片不能当成独立样本，否则教师—学生的伪标签会自洽放大。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="5.4-q1" data-question-id="5.4-q1"><p class="question-meta">概念 · 选择题</p><h3>部署 TTA 之前，下面哪一项必须预先写死，不能按目标域表现回头再改？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="TTA 只能用目标域无标签样本，步数与学习率若按目标域指标回调，就等于用目标域信息调参；本站要求预先写死。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 目标域的真实标签</button><button type="button" class="quiz-option" data-choice="B">B. 更新步数上限与学习率</button><button type="button" class="quiz-option" data-choice="C">C. 测试集全部图像</button><button type="button" class="quiz-option" data-choice="D">D. 新中心的患病率</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. 更新步数上限与学习率</p><p><strong>为什么</strong>：TTA 只能用目标域无标签样本，步数与学习率若按目标域指标回调，就等于用目标域信息调参；本站要求预先写死。</p><p><strong>解题步骤</strong></p><ol><li>先声明在线流的 N 与 batch 大小</li><li>预先写死最大更新步数与学习率上限</li><li>开启适应后不按目标域指标回退步数</li><li>把适应前后两组结果并列报告</li></ol><p><strong>常见误解</strong></p><ul><li>TTA 是测试时适应，所以可以边看指标边调步数</li><li>只要不使用标签，怎么调都不算泄漏</li></ul><p><strong>自查点</strong></p><ul><li>我能说出 TTA 允许使用与不允许使用的信息</li><li>我能解释为什么按目标域表现调步数等于自欺</li></ul></div></details></article><article class="lesson-question" id="5.4-q2" data-question-id="5.4-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：两个单样本 patch 的像素值分别为 [10, 14] 与 [100, 104]。若 batch=1、按每个样本自己的均值和方差（除以 n）做标准化，请分别计算均值、方差与标准化后的两个值。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：patch 1：均值 12、方差 4，标准化后为 −1 与 +1；patch 2：均值 102、方差 4，标准化后同样为 −1 与 +1。</p><p><strong>为什么</strong>：batch=1 时每个样本只能用自己的统计量，两个灰度范围完全不同的 patch 被映射成同一个向量，个体强度差异被抹掉。</p><p><strong>解题步骤</strong></p><ol><li>patch 1：均值 (10+14)/2=12，方差 ((10−12)²+(14−12)²)/2=4，标准差 2</li><li>标准化：(10−12)/2=−1，(14−12)/2=+1</li><li>patch 2：均值 (100+104)/2=102，方差同样为 4</li><li>标准化：(100−102)/2=−1，(104−102)/2=+1</li></ol><p><strong>常见误解</strong></p><ul><li>两个 patch 的灰度差很多，标准化后也应该保留差异</li><li>batch=1 的标准化不会改变样本间的关系</li></ul><p><strong>自查点</strong></p><ul><li>我能复算两组均值和方差</li><li>我能解释为什么 batch=1 时归一化会抹掉个体差异</li></ul></div></details></article><article class="lesson-question" id="5.4-q3" data-question-id="5.4-q3"><p class="question-meta">解释 · 简答题</p><h3>某 TTA 方法在目标域上的总体准确率提高了 2 个百分点，但预测阳性率从 30% 变成 100%。请解释可能发生了什么，以及你会补报哪些指标来判断这次适应是否可信。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：这是熵最小化导致的类别塌缩：模型把所有样本推向同一类，总体准确率可能因多数类占比高而上升，但少数类被完全牺牲。应补报预测类别分布、每类敏感度/特异度、置信度分布与 ECE、适应后比适应前更差的样本比例，并检查是否因类别不平衡或含噪样本触发崩溃。</p><p><strong>为什么</strong>：总体准确率会被多数类主导；阳性率从 30% 到 100% 说明决策边界已经塌缩，必须看类别分布与校准，而不是只看一个总指标。</p><p><strong>解题步骤</strong></p><ol><li>打印适应前后的预测类别分布</li><li>分报告敏感度与特异度，确认少数类是否还能被检出</li><li>计算 ECE 或可靠性图，检查是否过度自信</li><li>统计适应后指标反而变差的样本比例</li><li>在类别不平衡的流上复跑，并尝试按类阈值或样本筛选</li></ol><p><strong>常见误解</strong></p><ul><li>总体准确率提高就说明 TTA 有效</li><li>预测阳性率变化只是阈值问题，与适应方法无关</li></ul><p><strong>自查点</strong></p><ul><li>我能解释为什么塌缩会让总体准确率看起来变好</li><li>我能列出至少三项防止漏判的补充指标</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>Tent 只更新 BN 仿射参数，并以预测熵最小化为目标做测试时适应。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文：S27 为 Wang 等 2020（arXiv 2006.10726）；原文实验与提升数值未核，不能引用具体收益。">题录已核</span></td><td><a href="#source-s27">[S27]</a></td><td>docs/taxonomy/05-generalization.md §5.4 · 5.4.2 熵最小化系（Tent / SAR）与崩溃风险</td><td>只确认题录，未逐段核对原文：S27 为 Wang 等 2020（arXiv 2006.10726）；原文实验与提升数值未核，不能引用具体收益。</td></tr><tr><td>持续 TTA 可能遗忘源域能力，回测旧域的指标可用于量化遗忘。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文：S29 为 CoTTA（Wang 等 2022，arXiv 2203.13591），S31 为 NOTE（Gong 等 2022，DOI 10.52202/068431-1976）；遗忘量级在源稿中标待核。">题录已核</span></td><td><a href="#source-s29">[S29]</a> <a href="#source-s31">[S31]</a></td><td>docs/taxonomy/05-generalization.md §5.4 · 5.4.4 持续/在线 TTA 与误差累积</td><td>只确认题录，未逐段核对原文：S29 为 CoTTA（Wang 等 2022，arXiv 2203.13591），S31 为 NOTE（Gong 等 2022，DOI 10.52202/068431-1976）；遗忘量级在源稿中标待核。</td></tr><tr><td>本站写死：batch&lt;8 时必须同时报告“更新 BN 统计”与“冻结 BN 统计”两组对照。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；源稿明确说明该条未找到可引用定量文献（§9.1），不冒充文献结论。">项目约定</span></td><td>—</td><td>docs/taxonomy/05-generalization.md §5.4 · 5.4.1 BN 统计更新与 batch 大小的耦合（本方向第一坑）</td><td>本站评价规则，不冒充文献结论；源稿明确说明该条未找到可引用定量文献（§9.1），不冒充文献结论。</td></tr><tr><td>构造算例中两个单样本 patch（像素 10/14 与 100/104）在 batch=1 下标准化后都变成 −1/+1，个体强度差异被抹掉。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；每个 patch 只有两个像素，演示的是归一化算术，不是 TTA 性能实验。">教学构造</span></td><td>—</td><td>docs/lesson-extras/5-4.md · 手算：batch=1 的归一化为什么把两个样本抹成一样</td><td>构造算例，不是真实队列结果；每个 patch 只有两个像素，演示的是归一化算术，不是 TTA 性能实验。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1502.03167" target="_blank" rel="noopener">Ioffe &amp; Szegedy，Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift，2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ arXiv API 返回题名一致">题录已核</span></li>
+<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2006.10726" target="_blank" rel="noopener">Wang 等，Tent: Fully Test-time Adaptation by Entropy Minimization，2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1909.13231" target="_blank" rel="noopener">Sun 等，Test-Time Training with Self-Supervision for Generalization under Distribution Shifts，2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s29">[S29] <a href="https://arxiv.org/abs/2203.13591" target="_blank" rel="noopener">Wang 等，Continual Test-Time Domain Adaptation（CoTTA），2022</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s30">[S30] <a href="https://arxiv.org/abs/2302.12400" target="_blank" rel="noopener">Niu 等，Towards Stable Test-Time Adaptation in Dynamic Wild World（SAR），2023</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s31">[S31] <a href="https://doi.org/10.52202/068431-1976" target="_blank" rel="noopener">Gong 等，NOTE: Robust Continual Test-Time Adaptation Against Temporal Correlation，NeurIPS 2022</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s32">[S32] <a href="https://doi.org/10.1007/s11263-024-02181-w" target="_blank" rel="noopener">Liang 等，A Comprehensive Survey on Test-Time Adaptation Under Distribution Shifts，IJCV 2024</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-3.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-5.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

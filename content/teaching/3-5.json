@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "3.5",
+  "objectives": [
+    "区分全 ROI、生境与亚区三种建模单位，并说清各自的必报参数",
+    "用构造数据复算一次 k-means 迭代，说明初始化、k 与平票规则如何改变生境占比",
+    "设计包含稳定性门、全 ROI 增量比较和空间指标的生境实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.2 分割敏感性分析",
+      "href": "direction-radiomics-3-2.html"
+    },
+    {
+      "label": "3.3 可重复性与批次效应",
+      "href": "direction-radiomics-3-3.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清全 ROI、生境与亚区各自回答的问题，再谈聚类参数。",
+      "headings": [
+        "先分清：全 ROI、生境与亚区回答不同问题"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用 7 个体素复算一次 k-means 与平票规则，再运行确定性代码核对占比。",
+      "headings": [
+        "手算：一次 k-means 迭代与平票规则",
+        "能运行的核对代码：固定种子的 k-means 与生境占比"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把生境词典、稳定性门、增量比较与空间指标组织成可复现实验。",
+      "headings": [
+        "把 3.5 变成一次可复现练习"
+      ]
+    }
+  ]
+}

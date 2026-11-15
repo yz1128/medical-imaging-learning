@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "3.3",
+  "objectives": [
+    "区分 test–retest 重复性、多中心批次效应与采集参数敏感性",
+    "用构造数据计算批次 SMD，并说明校正参数为何只能在训练折估计",
+    "设计包含体模实验、重复扫描和校正前后对照的可复现研究"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.2 分割敏感性分析",
+      "href": "direction-radiomics-3-2.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清重复性、批次效应与采集参数敏感性，再讨论校正。",
+      "headings": [
+        "先分清：重复性、批次效应与校正边界"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造批次复算 SMD 与位置平移，再运行训练折校正与重扫变化代码。",
+      "headings": [
+        "手算：两个批次的 SMD 从 -3.0 变成 0",
+        "能运行的核对代码：SMD 与训练折校正"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把重复扫描、体模参数实验和训练折 ComBat 组织成一次完整研究。",
+      "headings": [
+        "把 3.3 变成一次可复现练习"
+      ]
+    }
+  ]
+}

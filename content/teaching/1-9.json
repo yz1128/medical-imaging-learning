@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.9",
+  "objectives": [
+    "说清跨中心分割的评价单位：逐中心 Dice、最差中心、ΔDice 与不微调基线",
+    "复算合并平均与逐中心汇总，解释为什么合并平均会掩盖最差中心",
+    "设计一套包含外部中心、源域回测与站点效应检查的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清逐中心指标、最差中心、ΔDice 与不微调基线，不把合并平均当结论。",
+      "headings": [
+        "先分清：逐中心指标、ΔDice 与不微调基线"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算病例加权平均与逐中心平均，再运行代码核对最差中心与 ΔDice。",
+      "headings": [
+        "手算：合并平均怎样掩盖最差中心",
+        "能运行的逐中心汇总核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把外部中心、源域回测、联邦对照与站点校正写进一份可复现实验。",
+      "headings": [
+        "把 1.9 变成一次可复现练习"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "3.1",
+  "objectives": [
+    "为每个影像组学特征记录 IBSI 名、参数、软件版本与 parameter_hash",
+    "解释灰度离散化为什么会让同名特征产生不同数值",
+    "用体模和两套实现核对特征，而不是只凭缩写宣称 IBSI 兼容"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.0 写死项：IBSI 术语、插值与离散化",
+      "href": "direction-radiomics-foundation.html#section-3-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先建立特征字典，分清特征名、参数和软件版本。",
+      "headings": [
+        "先分清：特征名、参数和版本"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用手算和代码观察离散化对一阶特征的影响。",
+      "headings": [
+        "手算：一阶特征对离散化有多敏感",
+        "能运行的最小核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "用数字体模、两套实现和参数敏感性检查建立可复现特征清单。",
+      "headings": [
+        "把 3.1 变成一次可复现练习"
+      ]
+    }
+  ]
+}

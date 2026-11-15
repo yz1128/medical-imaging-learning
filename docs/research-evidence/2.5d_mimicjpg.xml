@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/+9ZgnTz6YDUcd1OOOUD5jipcjNg</id>
+  <title>arXiv Query: search_query=&amp;id_list=1901.07042&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-13T13:20:49Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=1901.07042" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1901.07042v5</id>
+    <title>MIMIC-CXR-JPG, a large publicly available database of labeled chest radiographs</title>
+    <updated>2019-11-14T17:34:51Z</updated>
+    <link href="https://arxiv.org/abs/1901.07042v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1901.07042v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Chest radiography is an extremely powerful imaging modality, allowing for a detailed inspection of a patient's thorax, but requiring specialized training for proper interpretation. With the advent of high performance general purpose computer vision algorithms, the accurate automated analysis of chest radiographs is becoming increasingly of interest to researchers. However, a key challenge in the development of these techniques is the lack of sufficient data. Here we describe MIMIC-CXR-JPG v2.0.0, a large dataset of 377,110 chest x-rays associated with 227,827 imaging studies sourced from the Beth Israel Deaconess Medical Center between 2011 - 2016. Images are provided with 14 labels derived from two natural language processing tools applied to the corresponding free-text radiology reports. MIMIC-CXR-JPG is derived entirely from the MIMIC-CXR database, and aims to provide a convenient processed version of MIMIC-CXR, as well as to provide a standard reference for data splits and image labels. All images have been de-identified to protect patient privacy. The dataset is made freely available to facilitate and encourage a wide range of research in medical computer vision.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-01-21T19:01:00Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Alistair E. W. Johnson</name>
+    </author>
+    <author>
+      <name>Tom J. Pollard</name>
+    </author>
+    <author>
+      <name>Nathaniel R. Greenbaum</name>
+    </author>
+    <author>
+      <name>Matthew P. Lungren</name>
+    </author>
+    <author>
+      <name>Chih-ying Deng</name>
+    </author>
+    <author>
+      <name>Yifan Peng</name>
+    </author>
+    <author>
+      <name>Zhiyong Lu</name>
+    </author>
+    <author>
+      <name>Roger G. Mark</name>
+    </author>
+    <author>
+      <name>Seth J. Berkowitz</name>
+    </author>
+    <author>
+      <name>Steven Horng</name>
+    </author>
+  </entry>
+</feed>

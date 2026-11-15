@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.5",
+  "objectives": [
+    "说清交互式与提示式分割的提示类型、交互轮数与评价单位",
+    "复算 IoU-点击数曲线与 NoC@85/90，解释首点 IoU 为何不能单独决定模型优劣",
+    "设计一份写清模拟器、提示扰动与延迟的可复现交互实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清提示类型、交互轮数与交互成本，不把首点 IoU 当成全部结论。",
+      "headings": [
+        "先分清：提示类型、交互轮数与评价单位"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算两条 IoU-点击数曲线的 NoC，再运行代码核对目标阈值与结果。",
+      "headings": [
+        "手算：IoU-点击数曲线与 NoC@85/90",
+        "能运行的 NoC 核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把模拟器、提示扰动、延迟与用户研究写进一份可复现的交互实验。",
+      "headings": [
+        "把 1.5 变成一次可复现练习"
+      ]
+    }
+  ]
+}

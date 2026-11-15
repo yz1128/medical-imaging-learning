@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/XYBIzS9idJn2hw3CQWJ0LyA/WyQ</id>
+  <title>arXiv Query: search_query=&amp;id_list=2012.07421&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-13T14:04:33Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2012.07421" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2012.07421v3</id>
+    <title>WILDS: A Benchmark of in-the-Wild Distribution Shifts</title>
+    <updated>2021-07-16T17:58:22Z</updated>
+    <link href="https://arxiv.org/abs/2012.07421v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2012.07421v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Distribution shifts -- where the training distribution differs from the test distribution -- can substantially degrade the accuracy of machine learning (ML) systems deployed in the wild. Despite their ubiquity in the real-world deployments, these distribution shifts are under-represented in the datasets widely used in the ML community today. To address this gap, we present WILDS, a curated benchmark of 10 datasets reflecting a diverse range of distribution shifts that naturally arise in real-world applications, such as shifts across hospitals for tumor identification; across camera traps for wildlife monitoring; and across time and location in satellite imaging and poverty mapping. On each dataset, we show that standard training yields substantially lower out-of-distribution than in-distribution performance. This gap remains even with models trained by existing methods for tackling distribution shifts, underscoring the need for new methods for training models that are more robust to the types of distribution shifts that arise in practice. To facilitate method development, we provide an open-source package that automates dataset loading, contains default model architectures and hyperparameters, and standardizes evaluations. Code and leaderboards are available at https://wilds.stanford.edu.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-12-14T11:14:56Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Pang Wei Koh</name>
+    </author>
+    <author>
+      <name>Shiori Sagawa</name>
+    </author>
+    <author>
+      <name>Henrik Marklund</name>
+    </author>
+    <author>
+      <name>Sang Michael Xie</name>
+    </author>
+    <author>
+      <name>Marvin Zhang</name>
+    </author>
+    <author>
+      <name>Akshay Balsubramani</name>
+    </author>
+    <author>
+      <name>Weihua Hu</name>
+    </author>
+    <author>
+      <name>Michihiro Yasunaga</name>
+    </author>
+    <author>
+      <name>Richard Lanas Phillips</name>
+    </author>
+    <author>
+      <name>Irena Gao</name>
+    </author>
+    <author>
+      <name>Tony Lee</name>
+    </author>
+    <author>
+      <name>Etienne David</name>
+    </author>
+    <author>
+      <name>Ian Stavness</name>
+    </author>
+    <author>
+      <name>Wei Guo</name>
+    </author>
+    <author>
+      <name>Berton A. Earnshaw</name>
+    </author>
+    <author>
+      <name>Imran S. Haque</name>
+    </author>
+    <author>
+      <name>Sara Beery</name>
+    </author>
+    <author>
+      <name>Jure Leskovec</name>
+    </author>
+    <author>
+      <name>Anshul Kundaje</name>
+    </author>
+    <author>
+      <name>Emma Pierson</name>
+    </author>
+    <author>
+      <name>Sergey Levine</name>
+    </author>
+    <author>
+      <name>Chelsea Finn</name>
+    </author>
+    <author>
+      <name>Percy Liang</name>
+    </author>
+  </entry>
+</feed>

@@ -15,64 +15,21 @@ END = '<!-- subdirections:end -->'
 ANCHOR = '<section id="next"'
 CSS_MARKER = '/* sub-directions skeleton (t_e833db94) */'
 
-# 方向名 / 页面 / (标题, 范围提示) —— 名称与编号逐字来自卡 t_91de2bca
-DIRECTIONS = (
-    ('direction-segmentation.html', '图像分割', (
-        ('器官与解剖结构分割', '多类 OAR、层级标签（器官→亚区）'),
-        ('病灶 / 肿瘤分割', '小目标、边界模糊；Dice 对 3 mm 病灶几乎无感知，必须配 lesion-wise 指标'),
-        ('病例级 3D 分割', '各向异性体素、稀疏层厚、层间一致性'),
-        ('弱监督与半监督', 'scribble、bbox、图像级标签；伪标签和一致性正则'),
-        ('交互式与提示式分割', 'SAM 系 click/box prompt；用「IoU–交互次数」曲线评估'),
-        ('不确定性估计与失败检测', 'MC dropout、deep ensemble；指标是失败检出的 AUROC，不是平均 Dice'),
-        ('管状与拓扑约束结构', '血管、气道、神经；clDice、Betti error，Dice 高但断线的模型不能用'),
-        ('检测-分割级联', '病灶检测 → ROI 分割，解决全图小目标'),
-        ('跨中心稳健分割', '与 05 交叉，是独立子方向而非附注'),
-    )),
-    ('direction-classification.html', '图像分类', (
-        ('二分类异常筛查', '工作点选择、FROC；临床先定「漏诊代价」'),
-        ('多病种多标签', '标签共现、部分标注缺失、正标签不完整'),
-        ('分型与分级', '分子分型（IDH、1p/19q）、组织学分级；类间差异只有纹理级别'),
-        ('弱监督分类', '图像级标签 + MIL、注意力池化'),
-        ('切片到患者聚合', 'slice-level 训练、patient-level 决策；聚合方式（max/mean/attention）本身就是变量'),
-        ('长尾与不均衡', '重采样、focal、阈值重校准'),
-        ('校准与不确定性', 'ECE、温度缩放、conformal prediction 预测集'),
-        ('可解释与读者研究', 'Grad-CAM 一致性、放射科医生辅助实验'),
-        ('基础模型微调分类', 'RadImageNet、BiomedCLIP 迁移，含全量微调 vs 线性探针对比'),
-    )),
-    ('direction-radiomics.html', '影像组学', (
-        ('IBSI 特征族与标准化', '一阶、形状、GLCM/GLRLM/GLDM、小波'),
-        ('分割敏感性分析', '分割扰动下的特征 ICC，决定整条链是否可信'),
-        ('可重复性与批次效应', 'test-retest、ComBat、扫描参数依赖'),
-        ('特征筛选与建模', 'mRMR、LASSO、稳定性选择；EPV 约束 + 嵌套 CV'),
-        ('生境与亚区影像组学', 'habitat imaging，体素聚类出亚区再分别提特征'),
-        ('深度影像组学 DLR', 'CNN 特征与手工特征拼接、可解释性折中'),
-        ('delta 与纵向影像组学', '治疗前后差值特征，与 04 交叠'),
-        ('多组学融合 radiogenomics', '影像 + 基因 + 临床'),
-        ('报告与可复现', 'IBSI 命名、CLEAR checklist、参数与代码公开'),
-    )),
-    ('direction-prognosis.html', '预后预测', (
-        ('生存分析', 'Cox、DeepSurv、RSF；C-index、时间依赖 AUC、时间点校准'),
-        ('复发与进展', 'RFS/PFS，结局定义与随访间隔必须写死'),
-        ('治疗反应', 'pCR、ORR；反应标准（RECIST/RANO）与时点绑定'),
-        ('纵向轨迹建模', '多时点影像、joint model（纵向指标 + 生存联合）'),
-        ('竞争风险与多状态', 'CIF、死因竞争，别用 1-KM'),
-        ('混杂与因果', '倾向评分、IPTW、目标试验模拟'),
-        ('验证设计', '时间外推验证、外部验证、嵌套 CV；时间泄漏最常见来源是「用未来信息做预处理」'),
-        ('临床效用', '列线图、DCA、NRI/IDI、风险分层'),
-        ('试验富集', '用模型做入组富集，评估样本量与效应量变化'),
-    )),
-    ('direction-domain-generalization.html', '迁移学习与域泛化', (
-        ('预训练与微调', 'ImageNet vs 医学自监督；冻结层数、学习率策略'),
-        ('无监督域适应 UDA', '对抗对齐、自训练、风格归一化'),
-        ('域泛化 DG', '多源训练、IRM/因果不变性、元学习、强增强'),
-        ('测试时适应 TTA', 'BN 统计更新、熵最小化、TENT 系'),
-        ('联邦与分布式多中心', '数据不出院、异构标签'),
-        ('跨设备与跨协议', '扫描仪、序列参数、重建核'),
-        ('跨人群（亚组与公平性）', '儿童 vs 成人、罕见病、亚组公平性审计'),
-        ('性能衰减量化', '先建「不微调的外部基线」，再谈提升'),
-        ('基础模型 few-shot / 零样本', '提示、线性探针、轻量 adapter'),
-    )),
-)
+# 方向名 / 页面 / (标题, 范围提示) 全部来自课程目录，避免与课程页分叉。
+def directions(root: Path = ROOT):
+    from course_catalog import courses_for, load_catalog
+
+    catalog = load_catalog(root / "content" / "courses.json", root=root)
+    return tuple(
+        (
+            direction["overview_page"],
+            direction["name"],
+            tuple((course["title"], course["scope"])
+                  for course in courses_for(catalog, direction["number"])),
+        )
+        for direction in catalog["directions"]
+    )
+
 
 CSS_BLOCK = (
     '.subdir-index{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 22px}\n'
@@ -180,7 +137,8 @@ def insert_block(html: str, page: str, block: str, force: bool) -> tuple[str, st
 def main(argv: list[str]) -> int:
     force = '--force' in argv
     changed = 0
-    for page_no, (page, direction_name, items) in enumerate(DIRECTIONS, start=1):
+    direction_list = directions(ROOT)
+    for page_no, (page, direction_name, items) in enumerate(direction_list, start=1):
         path = ROOT / page
         assert len(items) == 9, f'{page}: 细分项数 {len(items)}，要求 9'
         html = path.read_text(encoding='utf-8')
@@ -206,7 +164,7 @@ def main(argv: list[str]) -> int:
                               + CSS_BLOCK.replace('\n', '\r\n')).encode('utf-8'))
         print(f'append  style.css  追加 {CSS_BLOCK.count(chr(10)) + 1} 行样式')
         changed += 1
-    print(f'done: {changed} 个文件已写入，{len(DIRECTIONS)} 个方向页检查完毕')
+    print(f'done: {changed} 个文件已写入，{len(direction_list)} 个方向页检查完毕')
     return 0
 
 

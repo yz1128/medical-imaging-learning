@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "4.3",
+  "objectives": [
+    "区分反应评估与反应预测，并为 ORR/pCR 写清判定标准、评估窗口与不可评估者处理",
+    "用同一组构造数据复算两种分母下的 ORR 与 DCR，并解释 95% CI 为什么很宽",
+    "把基线或早期 Δ 特征的反应预测组织成一次不泄漏结局的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.0 写死项：反应标准与 pCR 定义",
+      "href": "direction-prognosis-foundation.html#section-4-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清“已经治疗后影像的评估”和“只用治疗前信息的预测”。",
+      "headings": [
+        "先分清：反应评估与反应预测不是同一任务"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算两种分母下的 ORR/DCR，再运行 Wilson 区间核对代码。",
+      "headings": [
+        "手算：ORR 的分母换一下，结论就变了",
+        "能运行的 ORR 与 Wilson 区间核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把 pCR 定义、Δ 特征时点、ICC 与替代终点边界组织成可复现实验。",
+      "headings": [
+        "把 4.3 变成一次可复现练习"
+      ]
+    }
+  ]
+}

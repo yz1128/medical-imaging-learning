@@ -1,0 +1,444 @@
+{
+ "1.4a": [
+  {
+   "doi": "10.1016/j.media.2019.02.009",
+   "title": "Constrained-CNN losses for weakly supervised segmentation",
+   "year": 2019,
+   "container": "Medical Image Analysis",
+   "vol": "54",
+   "page": "88-99"
+  },
+  {
+   "doi": "10.1016/j.neunet.2020.07.011",
+   "title": "Discretely-constrained deep network for weakly supervised segmentation",
+   "year": 2020,
+   "container": "Neural Networks",
+   "vol": "130",
+   "page": "297-308"
+  },
+  {
+   "doi": "10.2139/ssrn.7635758",
+   "title": "Weakly Supervised Radar Temporal Action Segmentation via Transcript-constrained Global Alignment",
+   "year": 2026,
+   "container": "",
+   "vol": null,
+   "page": null
+  }
+ ],
+ "1.4b": [
+  {
+   "doi": "10.1016/j.media.2020.101766",
+   "title": "Uncertainty-aware multi-view co-training for semi-supervised medical image segmentation and domain adaptation",
+   "year": 2020,
+   "container": "Medical Image Analysis",
+   "vol": "65",
+   "page": "101766"
+  },
+  {
+   "doi": "10.2139/ssrn.7361646",
+   "title": "When Does Uncertainty-Aware Pseudo-Labeling Help? A Foundation-Free Study of Semi-Supervised Domain Generalization in Medical Image Segmentation",
+   "year": 2026,
+   "container": "",
+   "vol": null,
+   "page": null
+  },
+  {
+   "doi": "10.1111/exsy.70298",
+   "title": "<scp>UADC</scp>\n                    : Uncertainty‐Aware Diverse Co‐Training for Semi‐Supervised Medical Image Segmentation",
+   "year": 2026,
+   "container": "Expert Systems",
+   "vol": "43",
+   "page": null
+  }
+ ],
+ "1.6a": [
+  {
+   "doi": "10.1109/tmi.2020.3006437",
+   "title": "Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation",
+   "year": 2020,
+   "container": "IEEE Transactions on Medical Imaging",
+   "vol": "39",
+   "page": "3868-3878"
+  },
+  {
+   "doi": "10.2139/ssrn.7150021",
+   "title": "Confidence–Uncertainty Boundary Calibration for Bayesian Deep Learning in Medical Image Analysis",
+   "year": 2026,
+   "container": "",
+   "vol": null,
+   "page": null
+  },
+  {
+   "doi": "10.1016/j.media.2020.101653",
+   "title": "Deep learning uncertainty and confidence calibration for the five-class polyp classification from colonoscopy",
+   "year": 2020,
+   "container": "Medical Image Analysis",
+   "vol": "62",
+   "page": "101653"
+  }
+ ],
+ "1.6b": [
+  {
+   "doi": "10.1016/j.media.2019.101557",
+   "title": "Exploring uncertainty measures in deep networks for Multiple sclerosis lesion detection and segmentation",
+   "year": 2020,
+   "container": "Medical Image Analysis",
+   "vol": "59",
+   "page": "101557"
+  },
+  {
+   "doi": "10.1007/978-3-030-00928-1_74",
+   "title": "Exploring Uncertainty Measures in Deep Networks for Multiple Sclerosis Lesion Detection and Segmentation",
+   "year": 2018,
+   "container": "Lecture Notes in Computer Science",
+   "vol": null,
+   "page": "655-663"
+  },
+  {
+   "doi": "10.26226/morressier.59a3edabd462b8028d894d68",
+   "title": "A deep learning approach for multiple sclerosis lesion segmentation",
+   "year": 2017,
+   "container": "",
+   "vol": null,
+   "page": null
+  }
+ ],
+ "1.7a": [
+  {
+   "doi": "10.1109/cvpr46437.2021.01629",
+   "title": "clDice - a Novel Topology-Preserving Loss Function for Tubular Structure Segmentation",
+   "year": 2021,
+   "container": "2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "vol": null,
+   "page": "16555-16564"
+  },
+  {
+   "doi": "10.1109/access.2026.3744318",
+   "title": "Adaptive Multi-Factor Component Tree Loss Function for Topology-Preserving Medical Image Segmentation",
+   "year": 2026,
+   "container": "IEEE Access",
+   "vol": "14",
+   "page": "161979-162000"
+  },
+  {
+   "doi": "10.1109/access.2026.3744318/mm2",
+   "title": "Adaptive Multi-Factor Component Tree Loss Function for Topology-Preserving Medical Image Segmentation_supp2-3744318.mp4",
+   "year": null,
+   "container": "",
+   "vol": null,
+   "page": null
+  }
+ ],
+ "1.8a": [
+  {
+   "doi": "10.1007/978-3-658-36932-3_10",
+   "title": "Abstract: nnDetection",
+   "year": 2022,
+   "container": "Informatik aktuell",
+   "vol": null,
+   "page": "50-50"
+  },
+  {
+   "doi": "10.1007/978-3-030-87240-3_51",
+   "title": "nnDetection: A Self-configuring Method for Medical Object Detection",
+   "year": 2021,
+   "container": "Lecture Notes in Computer Science",
+   "vol": null,
+   "page": "530-539"
+  },
+  {
+   "doi": "10.1038/s41598-024-74577-0",
+   "title": "The potential of federated learning for self-configuring medical object detection in heterogeneous data distributions",
+   "year": 2024,
+   "container": "Scientific Reports",
+   "vol": "14",
+   "page": null
+  }
+ ],
+ "2.1a": [
+  {
+   "doi": "10.1140/epjp/i2013-13110-5",
+   "title": "Automatic detection of lung nodules in computed tomography images: training and validation of algorithms using public research databases",
+   "year": 2013,
+   "container": "The European Physical Journal Plus",
+   "vol": "128",
+   "page": null
+  },
+  {
+   "doi": "10.1016/j.ins.2012.05.008",
+   "title": "Genetic programming-based feature transform and classification for the automatic detection of pulmonary nodules on computed tomography images",
+   "year": 2012,
+   "container": "Information Sciences",
+   "vol": "212",
+   "page": "57-78"
+  },
+  {
+   "doi": "10.1016/0149-936x(77)90029-7",
+   "title": "Detection of pulmonary nodules by computed tomography",
+   "year": 1977,
+   "container": "Journal of Computed Tomography",
+   "vol": "1",
+   "page": "158"
+  }
+ ],
+ "2.6a": [
+  {
+   "doi": "10.1016/j.neunet.2018.07.011",
+   "title": "A systematic study of the class imbalance problem in convolutional neural networks",
+   "year": 2018,
+   "container": "Neural Networks",
+   "vol": "106",
+   "page": "249-259"
+  },
+  {
+   "doi": "10.1016/j.ecoinf.2021.101350",
+   "title": "A systematic study of the class imbalance problem: Automatically identifying empty camera trap images using convolutional neural networks",
+   "year": 2021,
+   "container": "Ecological Informatics",
+   "vol": "64",
+   "page": "101350"
+  },
+  {
+   "doi": "10.1145/3468264.3477212",
+   "title": "Documenting evidence of a reuse of ‘a systematic study of the class imbalance problem in convolutional neural networks’",
+   "year": 2021,
+   "container": "Proceedings of the 29th ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+   "vol": null,
+   "page": "1595-1595"
+  }
+ ],
+ "2.6b": [
+  {
+   "doi": "10.1109/iccv.2017.324",
+   "title": "Focal Loss for Dense Object Detection",
+   "year": 2017,
+   "container": "2017 IEEE International Conference on Computer Vision (ICCV)",
+   "vol": null,
+   "page": "2999-3007"
+  },
+  {
+   "doi": "10.1016/j.neucom.2021.12.102",
+   "title": "Soft focal loss: Evaluating sample quality for dense object detection",
+   "year": 2022,
+   "container": "Neurocomputing",
+   "vol": "480",
+   "page": "271-280"
+  },
+  {
+   "doi": "10.1109/tpami.2018.2858826",
+   "title": "Focal Loss for Dense Object Detection",
+   "year": 2020,
+   "container": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "vol": "42",
+   "page": "318-327"
+  }
+ ],
+ "3.3a": [
+  {
+   "doi": "10.1093/biostatistics/kxj037",
+   "title": "Adjusting batch effects in microarray expression data using empirical Bayes methods",
+   "year": 2006,
+   "container": "Biostatistics",
+   "vol": "8",
+   "page": "118-127"
+  },
+  {
+   "doi": "10.1002/9780470685983.ch10",
+   "title": "Adjusting Batch Effects in Microarray Experiments with Small Sample Size Using Empirical Bayes Methods",
+   "year": 2009,
+   "container": "Wiley Series in Probability and Statistics",
+   "vol": null,
+   "page": "113-129"
+  },
+  {
+   "doi": "10.1186/s12859-018-2263-6",
+   "title": "Alternative empirical Bayes models for adjusting for batch effects in genomic studies",
+   "year": 2018,
+   "container": "BMC Bioinformatics",
+   "vol": "19",
+   "page": null
+  }
+ ],
+ "3.8b": [
+  {
+   "doi": "10.1101/577197",
+   "title": "Deep Learning with Multimodal Representation for Pancancer Prognosis Prediction",
+   "year": 2019,
+   "container": "",
+   "vol": null,
+   "page": null
+  },
+  {
+   "doi": "10.1093/bioinformatics/btz342",
+   "title": "Deep learning with multimodal representation for pancancer prognosis prediction",
+   "year": 2019,
+   "container": "Bioinformatics",
+   "vol": "35",
+   "page": "i446-i454"
+  },
+  {
+   "doi": "10.1093/bioadv/vbad006",
+   "title": "Pancancer survival prediction using a deep learning architecture with multimodal representation and integration",
+   "year": 2023,
+   "container": "Bioinformatics Advances",
+   "vol": "3",
+   "page": null
+  }
+ ],
+ "4.4a": [
+  {
+   "doi": "10.18637/jss.v072.i07",
+   "title": "The<i>R</i>Package<b>JMbayes</b>for Fitting Joint Models for Longitudinal and Time-to-Event Data Using MCMC",
+   "year": 2016,
+   "container": "Journal of Statistical Software",
+   "vol": "72",
+   "page": null
+  },
+  {
+   "doi": "10.32614/cran.package.jmbayes",
+   "title": "JMbayes: Joint Modeling of Longitudinal and Time-to-Event Data under a Bayesian Approach",
+   "year": 2012,
+   "container": "CRAN: Contributed Packages",
+   "vol": null,
+   "page": null
+  },
+  {
+   "doi": "10.1016/j.csda.2011.09.007",
+   "title": "Fast fitting of joint models for longitudinal and event time data using a pseudo-adaptive Gaussian quadrature rule",
+   "year": 2012,
+   "container": "Computational Statistics &amp; Data Analysis",
+   "vol": "56",
+   "page": "491-501"
+  }
+ ],
+ "4.4b": [
+  {
+   "doi": "10.1146/annurev.publhealth.20.1.145",
+   "title": "TIME-DEPENDENT COVARIATES IN THE COX PROPORTIONAL-HAZARDS REGRESSION MODEL",
+   "year": 1999,
+   "container": "Annual Review of Public Health",
+   "vol": "20",
+   "page": "145-157"
+  },
+  {
+   "doi": "10.2139/ssrn.311301",
+   "title": "Time-Dependent and Time-Invariant Covariates within a Proportional Hazards Model: A Financial Distress Application",
+   "year": 2002,
+   "container": "",
+   "vol": null,
+   "page": null
+  },
+  {
+   "doi": "10.1002/(sici)1097-0258(19961215)15:23<2589::aid-sim373>3.3.co;2-f",
+   "title": "ASSESSING INTERACTIONS OF BINARY TIME‐DEPENDENT COVARIATES WITH TIME IN COX PROPORTIONAL HAZARDS REGRESSION MODELS USING CUBIC SPLINE FUNCTIONS",
+   "year": 1996,
+   "container": "Statistics in Medicine",
+   "vol": "15",
+   "page": "2589-2601"
+  }
+ ],
+ "4.8b": [
+  {
+   "doi": "10.1016/j.eururo.2018.08.038",
+   "title": "Reporting and Interpreting Decision Curve Analysis: A Guide for Investigators",
+   "year": 2018,
+   "container": "European Urology",
+   "vol": "74",
+   "page": "796-804"
+  },
+  {
+   "doi": "10.1186/s41512-019-0064-7",
+   "title": "A simple, step-by-step guide to interpreting decision curve analysis",
+   "year": 2019,
+   "container": "Diagnostic and Prognostic Research",
+   "vol": "3",
+   "page": null
+  },
+  {
+   "doi": "10.3390/healthcare11162244",
+   "title": "Optimizing Clinical Decision Making with Decision Curve Analysis: Insights for Clinical Investigators",
+   "year": 2023,
+   "container": "Healthcare",
+   "vol": "11",
+   "page": "2244"
+  }
+ ],
+ "5.5a": [
+  {
+   "doi": "10.1038/s41598-020-69250-1",
+   "title": "Federated learning in medicine: facilitating multi-institutional collaborations without sharing patient data",
+   "year": 2020,
+   "container": "Scientific Reports",
+   "vol": "10",
+   "page": null
+  },
+  {
+   "doi": "10.1093/neuonc/noz175.737",
+   "title": "NIMG-68. FEDERATED LEARNING IN NEURO-ONCOLOGY FOR MULTI-INSTITUTIONAL COLLABORATIONS WITHOUT SHARING PATIENT DATA",
+   "year": 2019,
+   "container": "Neuro-Oncology",
+   "vol": "21",
+   "page": "vi176-vi177"
+  },
+  {
+   "doi": "10.64898/2026.04.24.26351702",
+   "title": "Multi-Hospital Electronic Health Record Foundation Models Without Data Sharing: A Comparison of Federated Learning and Inference-Time Ensembling",
+   "year": 2026,
+   "container": "",
+   "vol": null,
+   "page": null
+  }
+ ],
+ "5.7a": [
+  {
+   "doi": "10.1038/s41591-021-01595-0",
+   "title": "Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations",
+   "year": 2021,
+   "container": "Nature Medicine",
+   "vol": "27",
+   "page": "2176-2182"
+  },
+  {
+   "doi": "10.1080/08839514.2021.2009164",
+   "title": "Understanding Bias and Variance of Learning-to-Rank Algorithms: An Empirical Framework",
+   "year": 2021,
+   "container": "Applied Artificial Intelligence",
+   "vol": "36",
+   "page": null
+  },
+  {
+   "doi": "10.1148/ryai.2021210004",
+   "title": "Quantifying Pulmonary Edema on Chest Radiographs",
+   "year": 2021,
+   "container": "Radiology: Artificial Intelligence",
+   "vol": "3",
+   "page": "e210004"
+  }
+ ],
+ "2.5a2": [
+  {
+   "doi": "10.1007/s10791-026-10434-0",
+   "title": "CardioGraphFormer based automated cardiomegaly detection from chest radiographs using graph-enhanced deep learning",
+   "year": 2026,
+   "container": "Discover Computing",
+   "vol": "29",
+   "page": null
+  },
+  {
+   "doi": "10.1109/icisc65841.2025.11188317",
+   "title": "Vision Transformer Implementation for Automated Pneumonia Detection Using Chest Radiographs",
+   "year": 2025,
+   "container": "2025 9th International Conference on Inventive Systems and Control (ICISC)",
+   "vol": null,
+   "page": "1075-1081"
+  },
+  {
+   "doi": "10.1093/med/9780199687039.003.0019",
+   "title": "Clinical assessment and monitoring of chest radiographs",
+   "year": 2015,
+   "container": "Oxford Medicine Online",
+   "vol": null,
+   "page": null
+  }
+ ]
+}

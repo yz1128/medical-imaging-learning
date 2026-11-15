@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.1</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.1 课 / 9</span><h1>二分类异常筛查</h1><p class="lesson-scope">范围提示：工作点选择、FROC；临床先定「漏诊代价」</p><div class="lesson-summary"><p><strong>一句话定位</strong>：有没有异常，工作点定在哪，换人群还成不成立。</p>
 <p><strong>必报指标</strong>：R2/R3 两点 Sens/Spec、AUPRC 带患病率。</p>
-<p><strong>典型实现</strong>：ResNet-50 迁移 + 双阈值三档输出 [S3][S28]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-1-0">2.1.0 写死项</a><a href="#section-2-1-1">2.1.1 筛查口径：为什么主指标不是 AUC</a><a href="#section-2-1-2">2.1.2 工作点与&quot;三档输出&quot;（rule-out / 不确定 / rule-in）</a><a href="#section-2-1-3">2.1.3 患病率迁移下的 PPV/NPV 重算</a><a href="#section-2-1-4">2.1.4 患者级筛查：多张片子怎么合成一个结论</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：ResNet-50 迁移 + 双阈值三档输出 [S3][S28]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="2.1"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>把异常筛查写成可评价的二分类任务，并固定检查级或患者级统计单位</li><li>用固定敏感度或每千例假阳数描述工作点，而不是只报 AUC</li><li>根据目标人群患病率重算 PPV/NPV，并解释患病率对筛查收益的影响</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-classification-foundation.html#section-0">第 0 课：敏感度、特异度、PPV 与数据划分</a> · <a href="direction-classification-foundation.html#section-2-0">2.0 写死项：标签来源、患者划分与评价单位</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清筛查目标、工作点和患病率，不把 AUC 当成上线结论。</p><ol class="lesson-layer-links"><li><a href="#topic-2-6">先分清：这是筛查，不是确诊</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">用构造队列复算 PPV，再运行代码检查患病率变化时的结果。</p><ol class="lesson-layer-links"><li><a href="#topic-2-7">手算：患病率怎样改变 PPV</a></li><li><a href="#topic-2-8">能运行的最小核对代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把工作点、患者级聚合与患病率重算写进一张复现实验卡。</p><ol class="lesson-layer-links"><li><a href="#topic-2-9">把 2.1 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-classification-2-2.html">2.2 多病种多标签 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-1-0">2.1.0 写死项</a><a href="#section-2-1-1">2.1.1 筛查口径：为什么主指标不是 AUC</a><a href="#section-2-1-2">2.1.2 工作点与&quot;三档输出&quot;（rule-out / 不确定 / rule-in）</a><a href="#section-2-1-3">2.1.3 患病率迁移下的 PPV/NPV 重算</a><a href="#section-2-1-4">2.1.4 患者级筛查：多张片子怎么合成一个结论</a><a href="#topic-2-6">先分清：这是筛查，不是确诊</a><a href="#topic-2-7">手算：患病率怎样改变 PPV</a><a href="#topic-2-8">能运行的最小核对代码</a><a href="#topic-2-9">把 2.1 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-2-1">从问题到复现</h2><p><strong>这个子方向回答</strong>：这张图（或这个人）"有没有问题"，工作点定在哪，以及换个人群还成不成立。</p>
 <h3 id="section-2-1-0">2.1.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -86,18 +87,76 @@
   3. 患者级阳性定义（"任一次检查阳性"vs"最后一次检查阳性"）不写清，两个团队的数字不可比。</li>
 <li><strong>最小可复现实验</strong>：MIMIC-CXR <a href="#source-s4">S4</a>（同一患者多次检查）上训练检查级模型，比较 {max, mean, noisy-OR} 三种聚合的患者级 AUC 与 Spec@Sens=0.90，并画"患者级指标 vs 每患者检查数"的分层曲线。</li>
 <li><strong>来源</strong>：<a href="#source-s4">S4</a><a href="#source-s15">S15</a></li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.1.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.1.4 患者级筛查：多张片子怎么合成一个结论”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
-<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">已核</span></li>
-<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s5">[S5] <a href="https://doi.org/10.1038/s41597-022-01498-w" target="_blank" rel="noopener">Nguyen 等，VinDr-CXR: An open dataset of chest X-rays with radiologists&#x27; annotations，Sci Data 2022</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s6">[S6] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等，Multiple instance learning: A survey of problem characteristics and applications，Pattern Recognition 2018</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
-<li id="source-s47">[S47] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves，Biometrics 1988</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s49">[S49] <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener">Bossuyt 等，STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies，BMJ 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-2-6">先分清：这是筛查，不是确诊</h3>
+<p>二分类异常筛查的输出只有“阳性/阴性”一个结论。本课把它当作<strong>分诊或排除的辅助信号</strong>来评价，而不是当作确诊结论。读这一节先固定四件事：标签来自报告抽取还是专家标注；统计单位是检查还是患者；目标人群患病率是多少；工作点定在哪个敏感度或每千例假阳数。AUC 描述的是排序能力，不能直接回答“阈值设在哪里、每天会多出多少复核”。因此本节的主指标是固定敏感度下的特异度与 PPV，AUC/AUPRC 只作辅助。<a href="#source-s21">S21</a><a href="#source-s47">S47</a></p>
+<h3 id="topic-2-7">手算：患病率怎样改变 PPV</h3>
+<p>下面是<strong>教学构造数据</strong>，不是任何真实队列的结果。假设筛查 10 000 人，敏感度 0.90、特异度 0.95：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>患病率</th>
+<th style="text-align: right;">真阳性</th>
+<th style="text-align: right;">假阴性</th>
+<th style="text-align: right;">假阳性</th>
+<th style="text-align: right;">真阴性</th>
+<th style="text-align: right;">PPV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1%</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">495</td>
+<td style="text-align: right;">9 405</td>
+<td style="text-align: right;">90/585 ≈ 15.4%</td>
+</tr>
+<tr>
+<td>10%</td>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">8 550</td>
+<td style="text-align: right;">900/1 350 ≈ 66.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一个模型、同一个阈值，只因目标人群患病率不同，PPV 就从 15.4% 变成 66.7%。特异度 0.95 看起来很高，但在 1% 患病率下仍会产生 495 个假阳性。报告筛查结果时，必须同时给患病率来源和 PPV/NPV 重算表，不能把病例-对照设计下的 PPV 直接搬到体检人群。</p>
+<h3 id="topic-2-8">能运行的最小核对代码</h3>
+<pre><code class="language-python">def counts(n, prevalence, sensitivity, specificity):
+    diseased = round(n * prevalence)
+    healthy = n - diseased
+    tp = round(diseased * sensitivity)
+    fn = diseased - tp
+    fp = round(healthy * (1 - specificity))
+    tn = healthy - fp
+    return tp, fn, fp, tn
+
+def ppv(tp, fp):
+    return tp / (tp + fp)
+
+for pi in (0.01, 0.10):
+    tp, fn, fp, tn = counts(10_000, pi, 0.90, 0.95)
+    print(pi, f"PPV={ppv(tp, fp):.3f}", f"NPV={tn/(tn+fn):.3f}")
+
+assert round(ppv(*counts(10_000, 0.01, 0.90, 0.95)[::2]), 3) == 0.154
+</code></pre>
+<p>这段代码只核对算术。真实评估还要按患者重算敏感度/特异度、给 95% CI，并检查概率校准。</p>
+<h3 id="topic-2-9">把 2.1 变成一次可复现练习</h3>
+<p>选一个获准使用的胸部影像单标签子任务，按患者划分开发与测试集；先固定两个工作点（例如敏感度 0.90 与每千例 20 个假阳），报告两点的 sens/spec、每千例假阳数、AUC 与 AUPRC <a href="#source-s21">S21</a><a href="#source-s47">S47</a>。再把源人群的 sens/spec 代入 Bayes 公式，重算目标患病率 0.5%、1%、5%、20% 下的 PPV/NPV。最后检查患者级聚合：同一患者多次检查用 max、mean 还是 OR，必须写清，并报告每患者检查数分布。<a href="#source-s3">S3</a><a href="#source-s1">S1</a><a href="#source-s5">S5</a></p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="2.1-q1" data-question-id="2.1-q1"><p class="question-meta">概念 · 选择题</p><h3>异常筛查为什么不能只报一个 AUC 就结束？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="筛查上线必须选阈值。AUC 不告诉你阈值处敏感度、特异度和 PPV，因此还要报固定敏感度或每千例假阳数下的工作点表现。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. AUC 只适用于多分类任务</button><button type="button" class="quiz-option" data-choice="B">B. AUC 描述排序能力，但不指定工作点，无法回答固定敏感度下会有多少假阳性</button><button type="button" class="quiz-option" data-choice="C">C. AUC 一定低于 AUPRC</button><button type="button" class="quiz-option" data-choice="D">D. AUC 不能用于患者级评价</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. AUC 描述排序能力，但不指定工作点，无法回答固定敏感度下会有多少假阳性</p><p><strong>为什么</strong>：筛查上线必须选阈值。AUC 不告诉你阈值处敏感度、特异度和 PPV，因此还要报固定敏感度或每千例假阳数下的工作点表现。</p><p><strong>解题步骤</strong></p><ol><li>先明确筛查目标与可接受漏诊率</li><li>在开发集选工作点，在测试集报该点的 sens/spec 与每千例假阳</li><li>再补充 AUC/AUPRC 作为排序能力的辅助描述</li></ol><p><strong>常见误解</strong></p><ul><li>AUC 高就可以直接上线</li><li>AUC 与 AUPRC 必然同向变化</li></ul><p><strong>自查点</strong></p><ul><li>我能说出 AUC 没有回答的那个问题</li><li>我能给出一个具体工作点的报告格式</li></ul></div></details></article><article class="lesson-question" id="2.1-q2" data-question-id="2.1-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：筛查 10 000 人，患病率 1%，敏感度 0.90、特异度 0.95。请算出真阳性、假阳性、PPV，并把患病率改为 10% 后重算 PPV。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：患病率 1%：TP=90，FP=495，PPV=90/(90+495)≈15.4%；患病率 10%：TP=900，FP=450，PPV=900/(900+450)=66.7%。</p><p><strong>为什么</strong>：敏感度和特异度描述检验本身，PPV 还取决于患病率。患病率越低，同样的假阳性率会产生相对更多的假阳性。</p><p><strong>解题步骤</strong></p><ol><li>1%：患病 100 人，健康 9 900 人</li><li>TP=100×0.90=90，FN=10；FP=9 900×0.05=495，TN=9 405</li><li>PPV=90/(90+495)≈0.154</li><li>10%：患病 1 000 人，TP=900，FP=9 000×0.05=450，PPV=900/1 350≈0.667</li></ol><p><strong>常见误解</strong></p><ul><li>特异度 0.95 就意味着 PPV 至少 95%</li><li>PPV 是检验固有属性，不随人群变化</li></ul><p><strong>自查点</strong></p><ul><li>我能写出 PPV 的分子和分母</li><li>我能解释为什么同一模型在两个人群中的 PPV 不同</li></ul></div></details></article><article class="lesson-question" id="2.1-q3" data-question-id="2.1-q3"><p class="question-meta">解释 · 简答题</p><h3>某模型 AUC=0.91，但在敏感度 0.90 时特异度只有 0.60，目标人群患病率约 1%。在讨论上线前，你最需要补报哪些数字？请至少写出三项，并说明每一项回答什么问题。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：至少补报：该工作点的混淆矩阵与每千例假阳数（回答复核负担）、按目标患病率重算的 PPV/NPV（回答阳性结果可信度）、概率校准曲线（回答风险分数是否可解释），以及患者级聚合规则和置信区间。</p><p><strong>为什么</strong>：AUC 高只说明排序较好，不能说明阈值处的假阳性可接受，也不能说明阳性预测值足够高。</p><p><strong>解题步骤</strong></p><ol><li>固定工作点，报告 sens/spec、TP/FP/FN/TN</li><li>按 1% 患病率重算 PPV/NPV 和每千例假阳</li><li>检查校准与患者级聚合，再给 95% CI</li></ol><p><strong>常见误解</strong></p><ul><li>AUC 0.91 足以证明筛查有效</li><li>把病例-对照研究中的 PPV 直接当成体检人群的 PPV</li></ul><p><strong>自查点</strong></p><ul><li>我能把 AUC 与工作点表现分开表述</li><li>我能解释每千例假阳数与 PPV 分别影响什么决策</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>同一敏感度/特异度下，PPV 随目标人群患病率变化；低患病率会放大假阳性的相对负担。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="由 Bayes 公式和 10 000 人构造算例计算；不是任何真实筛查队列的结果。">教学构造</span></td><td>—</td><td>docs/lesson-extras/2-1.md · 手算：患病率怎样改变 PPV</td><td>由 Bayes 公式和 10 000 人构造算例计算；不是任何真实筛查队列的结果。</td></tr><tr><td>类别不平衡时，PR 曲线比 ROC 曲线更能反映与阳性预测相关的表现。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认了 Saito &amp; Rehmsmeier 2015 的题录；本页 §2.1.1 将 AUPRC 列为患病率 &lt;10% 时必报，但未逐段复核原文实验。">题录已核</span></td><td><a href="#source-s21">[S21]</a></td><td>docs/taxonomy/02-decision.md §2.1 · 2.1.1 筛查口径：为什么主指标不是 AUC</td><td>只确认了 Saito &amp; Rehmsmeier 2015 的题录；本页 §2.1.1 将 AUPRC 列为患病率 &lt;10% 时必报，但未逐段复核原文实验。</td></tr><tr><td>筛查报告应固定工作点，并列报告 sens/spec、每千例假阳数与 PPV/NPV。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则；§2.1.1 与 2.1 练习页都要求固定工作点并并列报告 sens/spec、每千例假阳数与 PPV/NPV，不声称某篇文献直接规定这一模板。">项目约定</span></td><td>—</td><td>docs/lesson-extras/2-1.md · 把 2.1 变成一次可复现练习</td><td>本站评价规则；§2.1.1 与 2.1 练习页都要求固定工作点并并列报告 sens/spec、每千例假阳数与 PPV/NPV，不声称某篇文献直接规定这一模板。</td></tr><tr><td>AUC 不指定阈值，不能单独回答筛查上线后的复核负担。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="对 AUC 定义的教学解释，不借用某篇论文抬高证据等级。">项目约定</span></td><td>—</td><td>docs/lesson-extras/2-1.md · 先分清：这是筛查，不是确诊</td><td>对 AUC 定义的教学解释，不借用某篇论文抬高证据等级。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1901.07031" target="_blank" rel="noopener">Irvin 等，CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison，2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="AX ✅">题录已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1109/CVPR.2017.369" target="_blank" rel="noopener">Wang 等，ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks，CVPR 2017</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="AX ✅（journal_ref 与 DOI 由 arXiv 元数据给出）">题录已核</span></li>
+<li id="source-s4">[S4] <a href="https://doi.org/10.1038/s41597-019-0322-0" target="_blank" rel="noopener">Johnson 等，MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports，Sci Data 2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s5">[S5] <a href="https://doi.org/10.1038/s41597-022-01498-w" target="_blank" rel="noopener">Nguyen 等，VinDr-CXR: An open dataset of chest X-rays with radiologists&#x27; annotations，Sci Data 2022</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s6">[S6] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s15">[S15] <a href="https://doi.org/10.1016/j.patcog.2017.10.009" target="_blank" rel="noopener">Carbonneau 等，Multiple instance learning: A survey of problem characteristics and applications，Pattern Recognition 2018</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="AX ✅">题录已核</span></li>
+<li id="source-s47">[S47] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves，Biometrics 1988</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s49">[S49] <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener">Bossuyt 等，STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies，BMJ 2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><span></span><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-2.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

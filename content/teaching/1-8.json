@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.8",
+  "objectives": [
+    "说清检测阶段、条件分割指标与端到端指标的区别，理解检测 recall 的上限作用",
+    "复算检测 recall、条件召回、端到端 recall 与 FP/例，并完成漏检归因",
+    "设计包含匹配规则敏感性、框松紧与 FROC 的可复现级联实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.2 病灶 / 肿瘤分割",
+      "href": "direction-segmentation-1-2.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清检测上限、条件指标与端到端指标，不把条件 Dice 当成系统性能。",
+      "headings": [
+        "先分清：检测上限、条件指标与端到端指标"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算两阶段漏检归因与 FP/例，再运行代码核对条件指标与端到端指标的差距。",
+      "headings": [
+        "手算：两阶段漏检归因与 FP/例",
+        "能运行的级联归因核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把匹配规则敏感性、框松紧与 FROC 写进一份可复现的级联实验。",
+      "headings": [
+        "把 1.8 变成一次可复现练习"
+      ]
+    }
+  ]
+}

@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-radiomics.html#subdirections">影像组学概览</a> / <a href="direction-radiomics-topics.html#subdir-details">九课目录</a> / 3.2</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 3.2 课 / 9</span><h1>分割敏感性分析</h1><p class="lesson-scope">范围提示：分割扰动下的特征 ICC，决定整条链是否可信</p><div class="lesson-summary"><p><strong>一句话定位</strong>：分清特征里哪些属于肿瘤、哪些是勾画带来的。</p>
 <p><strong>必报指标</strong>：读者数与经验、Dice、每特征 ICC(2,1)+95%CI。</p>
-<p><strong>典型实现</strong>：多读者 ICC(2,1) [S17][S18]；概率掩膜传播 [S16]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-3-2-0">3.2.0 写死项</a><a href="#section-3-2-1">3.2.1 观察者间扰动下的 ICC（最小可执行版）</a><a href="#section-3-2-2">3.2.2 自动分割 vs 手工分割的特征漂移</a><a href="#section-3-2-3">3.2.3 分割不确定性的传播（概率掩膜）</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：多读者 ICC(2,1) [S17][S18]；概率掩膜传播 [S16]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="3.2"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>区分 Dice 等重叠指标与特征值稳定性，说清 ICC(2,1) 的口径和必报信息</li><li>用构造数据复算 Dice、一阶均值相对变化与 ICC(2,1)，解释 Dice 高仍可能特征漂移</li><li>设计同时覆盖观察者间、自动分割和概率掩膜扰动的稳定性实验</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-radiomics-foundation.html#section-0">第 0 课：影像组学流程、ROI 与重采样</a> · <a href="direction-radiomics-3-1.html">3.1 IBSI 特征族与标准化</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先把肿瘤信号、勾画噪声和分割模型版本分开，再选稳定性指标。</p><ol class="lesson-layer-links"><li><a href="#topic-3-5">先分清：肿瘤信号、勾画噪声与分割模型版本</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">用一例构造掩膜复算 Dice 与均值漂移，再运行 ICC(2,1) 核对代码。</p><ol class="lesson-layer-links"><li><a href="#topic-3-6">手算：Dice 0.889 时一阶均值变了 17.7%</a></li><li><a href="#topic-3-7">能运行的核对代码：Dice、相对变化与 ICC(2,1)</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把最小算例扩成含多读者、自动掩膜和概率掩膜的稳定性研究。</p><ol class="lesson-layer-links"><li><a href="#topic-3-8">把 3.2 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-radiomics-3-3.html">3.3 可重复性与批次效应 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-3-2-0">3.2.0 写死项</a><a href="#section-3-2-1">3.2.1 观察者间扰动下的 ICC（最小可执行版）</a><a href="#section-3-2-2">3.2.2 自动分割 vs 手工分割的特征漂移</a><a href="#section-3-2-3">3.2.3 分割不确定性的传播（概率掩膜）</a><a href="#topic-3-5">先分清：肿瘤信号、勾画噪声与分割模型版本</a><a href="#topic-3-6">手算：Dice 0.889 时一阶均值变了 17.7%</a><a href="#topic-3-7">能运行的核对代码：Dice、相对变化与 ICC(2,1)</a><a href="#topic-3-8">把 3.2 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-3-2">从问题到复现</h2><p><strong>这个子方向回答</strong>：特征里有多少是"肿瘤本身的",有多少是"谁勾的、用什么模型勾的"？</p>
 <h3 id="section-3-2-0">3.2.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -55,15 +56,116 @@
 <li><strong>必报</strong>：采样数 N、δ、每特征 SD/ICC、对下游模型性能的影响（ΔAUC 或 ΔC-index 的分布）。</li>
 <li><strong>坑</strong>：把 N 个掩膜的特征<strong>取平均</strong>后再建模，会同时丢掉不确定性并制造"平滑特征"；正确做法是把不确定性作为特征（SD）或做敏感性分析。</li>
 <li><strong>来源</strong>：<a href="#source-s2">S2</a><a href="#source-s16">S16</a></li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“3.2.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“3.2.3 分割不确定性的传播（概率掩膜）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://ibsi.readthedocs.io/en/latest/02_Image_processing.html" target="_blank" rel="noopener">IBSI 在线参考手册 第 02 章 Image processing（插值 / 重分割 / 离散化）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对">已核</span></li>
-<li id="source-s4">[S4] <a href="https://ibsi.readthedocs.io/en/latest/04_Radiomics_reporting_guidelines_and_nomenclature.html" target="_blank" rel="noopener">IBSI 手册 第 04 章 Radiomics reporting guidelines and nomenclature（76 条报告条目 + 命名语法 + 族缩写与永久 ID）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 页面原文抓取核对（含脚注 11 的合规定义）">已核</span></li>
-<li id="source-s16">[S16] <a href="https://doi.org/10.1016/j.radonc.2019.08.008" target="_blank" rel="noopener">Traverso 等，Sensitivity of radiomic features to inter-observer variability and image pre-processing（Radiother Oncol 2020;143:88-94）</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验（题目/卷/页；正文数值 ⚠️ 待核）">已核</span></li>
-<li id="source-s17">[S17] <a href="https://doi.org/10.1016/j.jcm.2016.02.012" target="_blank" rel="noopener">Koo &amp; Li，A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research，J Chiropr Med 2016;15:155-163</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验（非开放获取，分级阈值 ⚠️ 待核）">已核</span></li>
-<li id="source-s18">[S18] <a href="https://doi.org/10.1037/1082-989X.1.1.30" target="_blank" rel="noopener">McGraw &amp; Wong，Forming inferences about some intraclass correlation coefficients，Psychol Methods 1996;1:30-46</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
-<li id="source-s19">[S19] <a href="https://doi.org/10.2307/2532051" target="_blank" rel="noopener">Lin，A Concordance Correlation Coefficient to Evaluate Reproducibility，Biometrics 1989;45:255-268</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li>
-<li id="source-s30">[S30] <a href="https://doi.org/10.1186/1471-2105-7-91" target="_blank" rel="noopener">Varma &amp; Simon，Bias in error estimation when using cross-validation for model selection，BMC Bioinformatics 2006;7:91</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref 校验">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-3-5">先分清：肿瘤信号、勾画噪声与分割模型版本</h3>
+<p>分割敏感性分析要回答的不是“肿瘤本身稳不稳定”，而是“同一条测量链在换人勾、换模型勾、换一次概率采样之后，同一个特征值还能不能复现”。因此先把三件事分开：读者之间的勾画差异、手工与自动掩膜的差异、概率掩膜采样带来的差异。三者都必须在<strong>不含结局</strong>的重复数据上估计；用结局来挑“稳定特征”会把标签信息带进筛选，属于泄漏 <a href="#source-s30">S30</a>。</p>
+<p>重叠指标和特征值指标回答不同问题。Dice 衡量两个掩膜的重叠，特征 ICC 衡量同一个特征在不同掩膜下是否给出同等数值。Dice 高并不能保证特征稳定，形状类和高阶纹理类通常比一阶均值更敏感。主分析用 ICC(2,1)（双向随机、绝对一致性、单次测量），同时报 CCC；模型选择理由按 McGraw &amp; Wong 的规则写清，不能只写一个“ICC” <a href="#source-s17">S17</a><a href="#source-s18">S18</a><a href="#source-s19">S19</a>。</p>
+<p>报告项至少包括：勾画人数与经验、每例是否重复、共识流程（IBSI 报告条目 48b）<a href="#source-s4">S4</a>、每例 Dice、每个特征的 ICC 与 95% CI、失效特征清单。自动分割还要写清模型版本；概率掩膜还要写清采样数 N 与二值化阈值 δ <a href="#source-s2">S2</a><a href="#source-s16">S16</a>。</p>
+<h3 id="topic-3-6">手算：Dice 0.889 时一阶均值变了 17.7%</h3>
+<p>下面是<strong>教学构造数据</strong>。一幅 3×3 的示意图像，灰度值如下：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>行\列</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10</td>
+<td>20</td>
+<td>200</td>
+</tr>
+<tr>
+<td>3</td>
+<td>10</td>
+<td>30</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>掩膜 A 取中心 2×2 四个体素，值为 20、200、30、100；掩膜 B 在 A 的基础上多取右上角灰度 10 的体素，共 5 个体素。</p>
+<ul>
+<li>交集 4 个体素，Dice = <code>2×4/(4+5)=8/9≈0.889</code>。</li>
+<li>A 的一阶均值 = <code>(20+200+30+100)/4=87.5</code>。</li>
+<li>B 的一阶均值 = <code>(350+10)/5=72.0</code>。</li>
+<li>相对变化 = <code>|72.0−87.5|/87.5≈17.7%</code>。</li>
+</ul>
+<p>一个边界体素就让一阶均值变了 17.7%，而 Dice 仍有 0.889。这个算例只演示算术：真实研究要在 ≥20 例、≥3 名读者上逐特征算 ICC(2,1) 与 95% CI，不能拿单例结论代替稳定性分析 <a href="#source-s17">S17</a><a href="#source-s18">S18</a>。形状类与高阶纹理类在这类边界扰动下通常更敏感，应单独列出失效清单 <a href="#source-s16">S16</a>。</p>
+<h3 id="topic-3-7">能运行的核对代码：Dice、相对变化与 ICC(2,1)</h3>
+<p>下面代码同样使用<strong>教学构造数据</strong>；只用 Python 标准库，可直接运行。</p>
+<pre><code class="language-python">import math
+
+def dice(a, b):
+    return 2 * len(a &amp; b) / (len(a) + len(b))
+
+image = [[10, 10, 10],
+         [10, 20, 200],
+         [10, 30, 100]]
+mask_a = {(1, 1), (1, 2), (2, 1), (2, 2)}
+mask_b = mask_a | {(0, 2)}
+
+def roi_mean(mask):
+    return sum(image[r][c] for r, c in mask) / len(mask)
+
+d = dice(mask_a, mask_b)
+mean_a = roi_mean(mask_a)
+mean_b = roi_mean(mask_b)
+relative = abs(mean_b - mean_a) / mean_a
+print(f"dice={d:.3f} mean_a={mean_a:.1f} mean_b={mean_b:.1f} relative_change={relative:.3f}")
+
+def icc_2_1(ratings):
+    """ratings: cases x raters; two-way random, absolute agreement, single rater."""
+    n = len(ratings)
+    k = len(ratings[0])
+    grand = sum(sum(row) for row in ratings) / (n * k)
+    row_means = [sum(row) / k for row in ratings]
+    col_means = [sum(ratings[i][j] for i in range(n)) / n for j in range(k)]
+    ss_rows = k * sum((value - grand) ** 2 for value in row_means)
+    ss_cols = n * sum((value - grand) ** 2 for value in col_means)
+    ss_total = sum((value - grand) ** 2 for row in ratings for value in row)
+    ss_error = ss_total - ss_rows - ss_cols
+    ms_rows = ss_rows / (n - 1)
+    ms_cols = ss_cols / (k - 1)
+    ms_error = ss_error / ((n - 1) * (k - 1))
+    return (ms_rows - ms_error) / (
+        ms_rows + (k - 1) * ms_error + k * (ms_cols - ms_error) / n
+    )
+
+ratings = [[10, 10, 10],
+           [20, 20, 21],
+           [30, 31, 31]]
+icc = icc_2_1(ratings)
+print(f"icc21={icc:.3f}")
+
+assert round(d, 3) == 0.889
+assert (mean_a, mean_b) == (87.5, 72.0)
+assert round(relative, 3) == 0.177
+assert round(icc, 3) == 0.998
+</code></pre>
+<p>这段代码只核对最小组件：Dice、一个一阶特征和 3 例 × 3 读者的 ICC(2,1)。真实分析还要读三维掩膜、检查仿射与体素间距，并对每个特征单独报 CI；不要用一个 ICC 概括所有特征。</p>
+<h3 id="topic-3-8">把 3.2 变成一次可复现练习</h3>
+<p>先写死分割协议：读者人数与经验、是否重复勾画、共识流程、掩膜版本号。最小可执行设计是 ≥3 名读者独立勾画同一批 ≥20 例，按 ICC(2,1) 双向随机绝对一致性逐特征报点估计与 95% CI，并同时报 CCC <a href="#source-s17">S17</a><a href="#source-s18">S18</a><a href="#source-s19">S19</a>。</p>
+<p>在同一批病例上比较手工掩膜与自动掩膜，记录自动模型版本；报 Dice、HD95、每特征 |Δ| 相对 SD 与 Bland–Altman 界限，列出对边界最敏感的特征族 <a href="#source-s16">S16</a>。若使用概率掩膜，固定采样数 N 与二值化阈值 δ，生成 N 个二值掩膜，报每特征类内 SD 与跨掩膜 ICC，以及下游 ΔAUC 或 ΔC-index 的分布；不要把 N 个掩膜的特征取平均后当成唯一输入 <a href="#source-s2">S2</a><a href="#source-s16">S16</a>。</p>
+<p>最后按本站工程门槛（项目约定：ICC(2,1)&lt;0.75 只进敏感性分析）落一张失效特征清单，并保存读者清单、掩膜、代码、随机种子与统计脚本。整个过程中不得使用结局变量 <a href="#source-s30">S30</a>。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="3.2-q1" data-question-id="3.2-q1"><p class="question-meta">概念 · 选择题</p><h3>同一例中（教学构造数据）两个掩膜的 Dice 为 0.889，但一阶均值从 87.5 变成 72.0。以下哪项解释最准确？</h3><div class="quiz lesson-quiz" data-quiz data-answer="A" data-explain="Dice 只衡量掩膜重叠，特征 ICC 衡量同一特征在不同掩膜下是否给出同等数值。一个边界体素可以显著改变一阶均值，而 Dice 仍然较高，所以两者必须并列报告。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. Dice 与特征值稳定性回答的是不同问题，Dice 高不能保证特征不变</button><button type="button" class="quiz-option" data-choice="B">B. Dice 算错了，应该先合并掩膜再算</button><button type="button" class="quiz-option" data-choice="C">C. 一阶均值对边界扰动不敏感，所以这个变化说明代码有错</button><button type="button" class="quiz-option" data-choice="D">D. 只要 Dice 大于 0.8，就应直接删掉稳定性分析</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：A. Dice 与特征值稳定性回答的是不同问题，Dice 高不能保证特征不变</p><p><strong>为什么</strong>：Dice 只衡量掩膜重叠，特征 ICC 衡量同一特征在不同掩膜下是否给出同等数值。一个边界体素可以显著改变一阶均值，而 Dice 仍然较高，所以两者必须并列报告。</p><p><strong>解题步骤</strong></p><ol><li>先确认 Dice 的分子是交集的两倍、分母是两个掩膜的体素总数</li><li>再分别计算两个掩膜内的特征值</li><li>最后比较特征值相对变化，而不是只看重叠指标</li></ol><p><strong>常见误解</strong></p><ul><li>Dice 高就说明所有组学特征都稳定</li><li>特征均值属于形状特征，所以不会受边界影响</li></ul><p><strong>自查点</strong></p><ul><li>我能用一句话说明 Dice 与 ICC 各自回答什么问题</li><li>我能举出一个 Dice 高但特征值变化明显的边界情形</li></ul></div></details></article><article class="lesson-question" id="3.2-q2" data-question-id="3.2-q2"><p class="question-meta">计算 · 简答题</p><h3>以下均为教学构造数据。一幅 3×3 图像为：第一行 10、20、10；第二行 10、40、200；第三行 10、60、100。掩膜 A 取中心 2×2 的四个体素；掩膜 B 在 A 的基础上再取第一行前两个体素。请计算 Dice、A 与 B 的一阶均值、以及相对变化（均值差绝对值除以 A 的均值），保留三位小数。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：Dice=0.800；A 的均值=100.000；B 的均值≈71.667；相对变化≈0.283（28.3%）。</p><p><strong>为什么</strong>：掩膜 A 有 4 个体素，值和为 400；掩膜 B 有 6 个体素，和为 430。交集仍为 4，所以 Dice=2×4/(4+6)=0.800。均值差为 28.333，除以 100 得 0.283。</p><p><strong>解题步骤</strong></p><ol><li>A 的和=40+200+60+100=400，均值=400/4=100.000</li><li>B 再取 10 与 20，和=430，均值=430/6≈71.667</li><li>Dice=2×4/(4+6)=8/10=0.800</li><li>相对变化=|71.667−100.000|/100.000≈0.283</li></ol><p><strong>常见误解</strong></p><ul><li>把 Dice 的分母写成两个掩膜交集的两倍</li><li>把 B 的均值仍按 4 个体素计算</li><li>认为相对变化的分母应该用两个均值的平均</li></ul><p><strong>自查点</strong></p><ul><li>我能不看答案复算四个数字</li><li>我能解释为什么增加两个低灰度体素会把均值拉低</li></ul></div></details></article><article class="lesson-question" id="3.2-q3" data-question-id="3.2-q3"><p class="question-meta">解释 · 简答题</p><h3>一篇研究只报告“本队列特征的平均 ICC 为 0.87”，就宣称所有特征稳定。请指出这个结论至少缺少哪些信息，并说明为什么平均 ICC 不能代替逐特征稳定性画像。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：不能。至少缺少：ICC 模型与定义（ICC(2,1)、双向随机、绝对一致性还是一致性）、95% CI、读者数与每例重复次数、勾画经验与共识流程、每例分割 Dice、逐个特征的 ICC 与失效清单、扰动类型（观察者间、自动分割或概率掩膜），以及是否使用结局变量。平均 ICC 会把稳定与不稳定特征混在一起，且 ICC 依赖样本间方差，跨队列不可直接比较。</p><p><strong>为什么</strong>：ICC 不是特征的固有常数，它依赖被测量对象的异质性和评分者结构。只报平均值既掩盖了个别特征的低稳定性，也无法判断报告口径是否与自己的使用场景一致。</p><p><strong>解题步骤</strong></p><ol><li>先核对 ICC 模型、定义与报告单位</li><li>再核对读者数、重复次数、共识流程和分割重叠</li><li>要求逐特征 ICC 与 95% CI，并列出失效特征</li><li>确认稳定性估计没有使用结局变量</li></ol><p><strong>常见误解</strong></p><ul><li>平均 ICC 高就代表每个特征都稳定</li><li>ICC 是特征本身的固定属性，换队列也相同</li></ul><p><strong>自查点</strong></p><ul><li>我能写出至少五项 ICC 报告必填信息</li><li>我能解释为什么 ICC 不能脱离队列异质性单独比较</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>观察者间分割扰动下，应对每个特征计算 ICC(2,1)（双向随机、绝对一致性），并报告点估计与 95% CI。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录/文献身份（S17 Koo &amp; Li 2016；S18 McGraw &amp; Wong 1996），未逐段核对原文；ICC 模型选择理由按源稿引述，具体公式与分级阈值不在本 claim 的支持范围内。">题录已核</span></td><td><a href="#source-s17">[S17]</a> <a href="#source-s18">[S18]</a></td><td>docs/taxonomy/03-quantification.md §3.2 · 3.2.1 观察者间扰动下的 ICC（最小可执行版）</td><td>只确认题录/文献身份（S17 Koo &amp; Li 2016；S18 McGraw &amp; Wong 1996），未逐段核对原文；ICC 模型选择理由按源稿引述，具体公式与分级阈值不在本 claim 的支持范围内。</td></tr><tr><td>ICC(2,1) &lt; 0.75 的特征默认只进敏感性分析，不进主模型。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；0.75 是工程门槛（taxonomy §0.2 与 §3.13.3 也注明 ICC 分级阈值未核到可引用原文表），不是文献强制值。">项目约定</span></td><td>—</td><td>docs/lesson-extras/3-2.md · 把 3.2 变成一次可复现练习</td><td>本站评价规则，不冒充文献结论；0.75 是工程门槛（taxonomy §0.2 与 §3.13.3 也注明 ICC 分级阈值未核到可引用原文表），不是文献强制值。</td></tr><tr><td>在 3×3 示意图像上，掩膜从 4 个体素扩到 5 个体素，Dice 仍为 0.889，而一阶均值从 87.5 变为 72.0，相对变化约 17.7%。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；只演示单例算术，真实研究需 ≥20 例、≥3 名读者逐特征估计 ICC(2,1) 与 95% CI。">教学构造</span></td><td>—</td><td>docs/lesson-extras/3-2.md · 手算：Dice 0.889 时一阶均值变了 17.7%</td><td>构造算例，不是真实队列结果；只演示单例算术，真实研究需 ≥20 例、≥3 名读者逐特征估计 ICC(2,1) 与 95% CI。</td></tr><tr><td>“Dice 0.9 仍可能让纹理特征漂移 20%+”这一量级在源稿中标为待核，需按本队列实测，不能引用二手数字。</td><td><span class="source-status evidence-badge evidence-pending" aria-label="证据等级：待核" title="待核：源稿 §3.2.2 只给出方向性判断并把量级标为 ⚠️；S16 仅题录核对，未提供可复用的具体漂移数值。">待核</span></td><td>—</td><td>docs/taxonomy/03-quantification.md §3.2 · 3.2.2 自动分割 vs 手工分割的特征漂移</td><td>待核：源稿 §3.2.2 只给出方向性判断并把量级标为 ⚠️；S16 仅题录核对，未提供可复用的具体漂移数值。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s2">[S2] <a href="https://ibsi.readthedocs.io/en/latest/02_Image_processing.html" target="_blank" rel="noopener">IBSI 在线参考手册 第 02 章 Image processing（插值 / 重分割 / 离散化）</a> <span class="source-status evidence-badge evidence-verified-text" aria-label="证据等级：原文已核" title="✅ 页面原文抓取核对">原文已核</span></li>
+<li id="source-s4">[S4] <a href="https://ibsi.readthedocs.io/en/latest/04_Radiomics_reporting_guidelines_and_nomenclature.html" target="_blank" rel="noopener">IBSI 手册 第 04 章 Radiomics reporting guidelines and nomenclature（76 条报告条目 + 命名语法 + 族缩写与永久 ID）</a> <span class="source-status evidence-badge evidence-verified-text" aria-label="证据等级：原文已核" title="✅ 页面原文抓取核对（含脚注 11 的合规定义）">原文已核</span></li>
+<li id="source-s16">[S16] <a href="https://doi.org/10.1016/j.radonc.2019.08.008" target="_blank" rel="noopener">Traverso 等，Sensitivity of radiomic features to inter-observer variability and image pre-processing（Radiother Oncol 2020;143:88-94）</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref 校验（题目/卷/页；正文数值 ⚠️ 待核）">题录已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1016/j.jcm.2016.02.012" target="_blank" rel="noopener">Koo &amp; Li，A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research，J Chiropr Med 2016;15:155-163</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref 校验（非开放获取，分级阈值 ⚠️ 待核）">题录已核</span></li>
+<li id="source-s18">[S18] <a href="https://doi.org/10.1037/1082-989X.1.1.30" target="_blank" rel="noopener">McGraw &amp; Wong，Forming inferences about some intraclass correlation coefficients，Psychol Methods 1996;1:30-46</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref 校验">题录已核</span></li>
+<li id="source-s19">[S19] <a href="https://doi.org/10.2307/2532051" target="_blank" rel="noopener">Lin，A Concordance Correlation Coefficient to Evaluate Reproducibility，Biometrics 1989;45:255-268</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref 校验">题录已核</span></li>
+<li id="source-s30">[S30] <a href="https://doi.org/10.1186/1471-2105-7-91" target="_blank" rel="noopener">Varma &amp; Simon，Bias in error estimation when using cross-validation for model selection，BMC Bioinformatics 2006;7:91</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref 校验">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-prognosis-4-4.html">纵向特征接轨迹建模 →</a></p><nav class="lesson-pagination"><a href="direction-radiomics-3-1.html">← 上一课</a><a href="direction-radiomics-topics.html#subdir-details">九课目录</a><a href="direction-radiomics-3-3.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "3.2",
+  "objectives": [
+    "区分 Dice 等重叠指标与特征值稳定性，说清 ICC(2,1) 的口径和必报信息",
+    "用构造数据复算 Dice、一阶均值相对变化与 ICC(2,1)，解释 Dice 高仍可能特征漂移",
+    "设计同时覆盖观察者间、自动分割和概率掩膜扰动的稳定性实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.1 IBSI 特征族与标准化",
+      "href": "direction-radiomics-3-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先把肿瘤信号、勾画噪声和分割模型版本分开，再选稳定性指标。",
+      "headings": [
+        "先分清：肿瘤信号、勾画噪声与分割模型版本"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一例构造掩膜复算 Dice 与均值漂移，再运行 ICC(2,1) 核对代码。",
+      "headings": [
+        "手算：Dice 0.889 时一阶均值变了 17.7%",
+        "能运行的核对代码：Dice、相对变化与 ICC(2,1)"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把最小算例扩成含多读者、自动掩膜和概率掩膜的稳定性研究。",
+      "headings": [
+        "把 3.2 变成一次可复现练习"
+      ]
+    }
+  ]
+}

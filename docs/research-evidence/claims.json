@@ -1,0 +1,1879 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-15",
+  "legend": {
+    "原文已核": "已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。",
+    "题录已核": "只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。",
+    "教学构造": "为讲解而构造的数据、算例或演示，不是真实队列结果。",
+    "项目约定": "本站为了统一评价而写死的规则，不冒充文献结论。",
+    "待核": "已知需要核对，但当前没有足够证据。",
+    "冲突": "来源之间或来源与本页表述之间存在冲突，尚未裁决。",
+    "未找到": "按当前检索未找到可引用的来源。"
+  },
+  "courses": {
+    "1.1": [
+      {
+        "id": "1.1-c1",
+        "claim": "多器官分割只报 pooled foreground Dice 会掩盖小器官漏检，应同时保留逐器官结果。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-1.md · 手算：总体好看时，小器官可能完全失败",
+        "note": "构造算例中 pooled≈0.857，而小器官 Dice=0、macro=0.45；这是算术演示，不是队列发现。"
+      },
+      {
+        "id": "1.1-c2",
+        "claim": "nnU-Net 3d_fullres 可以作为腹部多器官分割的基线之一。",
+        "support": "题录已核",
+        "sources": [
+          2
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.1 · 1.1.1 全身/多器官通用分割与标签体系",
+        "note": "只确认题录与文献身份，未逐段核对原文；本页 §1.1.1 将其列为最小可复现实验基线，具体数据集性能未在本页复核。"
+      },
+      {
+        "id": "1.1-c3",
+        "claim": "评价至少并列 per-organ Dice、macro 汇总、最差器官和整块漏检次数。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-1.md · 把 1.1 变成一次可复现练习",
+        "note": "本站评价清单，不声称是文献强制标准；§1.1.1 的必报指标与 1.1 练习页都按此清单执行。"
+      }
+    ],
+    "1.2": [
+      {
+        "id": "1.2-c1",
+        "claim": "大器官内的小病灶可用低分辨率→高分辨率级联：先低分辨率找候选，再在原分辨率精修（nnU-Net cascade）。",
+        "support": "题录已核",
+        "sources": [
+          1
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.2 · 1.2.1 大器官内的小病灶（肝/胰转移灶、<10mm）",
+        "note": "只确认题录，未逐段核对原文；S1 为 nnU-Net 预印本，cascade 的具体配置与性能未在本页复核。"
+      },
+      {
+        "id": "1.2-c2",
+        "claim": "病灶分割必须同时报 lesion-wise recall 与每例假阳性数（FP/case），并按病灶直径 <10mm / 10–20mm / >20mm 分层报 recall；体素 Dice 只能并列报。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/01-spatial.md §1.2 · 1.2.1 大器官内的小病灶（肝/胰转移灶、<10mm）",
+        "note": "本站评价规则，不冒充文献结论；分层切点与体素 Dice 并列要求来自本页写死的报告约定，不是某篇论文的统一标准。"
+      },
+      {
+        "id": "1.2-c3",
+        "claim": "构造算例中，一例 4 个病灶漏掉 18 体素小灶时，pooled foreground Dice≈0.995，而漏灶记 0 的 per-lesion 均值为 0.75。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-2.md · 手算：漏掉一个小病灶，pooled Dice 会藏掉多少",
+        "note": "构造算例，不是真实队列结果；数字来自该 h3 的教学构造数据（4 灶体素数 18/150/300/1532，漏最小灶且无假阳）。"
+      },
+      {
+        "id": "1.2-c4",
+        "claim": "BraTS 型任务输出 ET、TC、WT 三个嵌套亚区，标签满足 ET ⊂ TC ⊂ WT。",
+        "support": "题录已核",
+        "sources": [
+          9
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.2 · 1.2.2 多模态肿瘤亚区分割（BraTS 型嵌套标签）",
+        "note": "只确认题录，未逐段核对原文；S9 支持 BraTS 基准本身，层级一致性后处理的具体做法未在本页复核。"
+      }
+    ],
+    "1.3": [
+      {
+        "id": "1.3-c1",
+        "claim": "滑窗推理加高斯加权融合是 nnU-Net 的默认全例推理策略，融合权重按到 patch 中心的距离衰减。",
+        "support": "题录已核",
+        "sources": [
+          2
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.3 · 1.3.1 显存受限下的全例推理（滑窗与融合）",
+        "note": "只确认题录，未逐段核对原文；S2 为 Nature Methods 期刊版，默认参数细节未在本页复核。"
+      },
+      {
+        "id": "1.3-c2",
+        "claim": "病例级 3D 分割报告必须同时给整例 Dice/HD95、接缝区表面误差与层间一致性，并把重叠率、patch 大小与融合权重写进实验设置。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-3.md · 先分清：整例掩膜、滑窗推理与接缝",
+        "note": "本站评价规则，不冒充文献结论；三行指标与实验设置清单是本页写死的报告约定。"
+      },
+      {
+        "id": "1.3-c3",
+        "claim": "构造算例中，512×512×300 体数据、128³ patch，overlap=0.5 需 196 个窗，overlap=0.25 只需 75 个窗。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-3.md · 手算：重叠率、窗数与整层偏移",
+        "note": "构造算例，不是真实队列结果；窗数由该 h3 的步长公式直接算出，真实实验还受边界补齐与硬件影响。"
+      },
+      {
+        "id": "1.3-c4",
+        "claim": "MONAI 的 SlidingWindowInferer 把窗大小、重叠率与 blending 参数化。",
+        "support": "题录已核",
+        "sources": [
+          8
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.3 · 1.3.1 显存受限下的全例推理（滑窗与融合）",
+        "note": "只确认题录，未逐段核对原文；S8 为 MONAI 框架论文，具体 API 行为未在本页复核。"
+      }
+    ],
+    "1.4": [
+      {
+        "id": "1.4-c1",
+        "claim": "Mean Teacher 用学生网络参数的 EMA 得到教师，教师对无标注数据给出一致性目标。",
+        "support": "题录已核",
+        "sources": [
+          15
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.4 · 1.4.1 一致性正则化半监督（Mean Teacher 系）",
+        "note": "只确认题录，未逐段核对原文；EMA 衰减率等超参设置未在本页复核。"
+      },
+      {
+        "id": "1.4-c2",
+        "claim": "半监督实验至少并列全监督上界、仅标注子集下界与方法位，并报 Dice vs 标注比例曲线，不能只报单一比例。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-4.md · 先分清：监督强度、标注预算与评价曲线",
+        "note": "本站评价规则，不冒充文献结论；三条基线与曲线报告要求是本页写死的评价约定。"
+      },
+      {
+        "id": "1.4-c3",
+        "claim": "构造算例中，无标注集 1,000,000 个前景体素、伪标签 precision 从 0.80 降到 0.70、recall 从 0.50 升到 0.55 时，阳性数量增长约 26%，但 precision 下降 10 个百分点。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-4.md · 手算：5% 标注预算与伪标签混淆矩阵",
+        "note": "构造算例，不是真实队列结果；混淆矩阵由该 h3 的 precision/recall 假设反推，真实自训练需逐轮实测。"
+      },
+      {
+        "id": "1.4-c4",
+        "claim": "UA-MT 在 3D 左心房分割上把体素级不确定性作为一致性损失的权重，抑制高不确定区域。",
+        "support": "题录已核",
+        "sources": [
+          16
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.4 · 1.4.1 一致性正则化半监督（Mean Teacher 系）",
+        "note": "只确认题录，未逐段核对原文；LA 数据集上的具体增益未在本页复核。"
+      },
+      {
+        "id": "1.4-c5",
+        "claim": "伪标签偏误的定量下降曲线（如难类 precision 随迭代下降）目前未取得可引用实证。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/01-spatial.md §1.4 · 1.4.4 自训练与伪标签偏误",
+        "note": "缺专门实证来源：taxonomy §3.1 第 5 条将该项列为未找到，§1.4.4 明标待核；正文不给具体数字，不能当已核依据。"
+      }
+    ],
+    "1.5": [
+      {
+        "id": "1.5-c1",
+        "claim": "MedSAM 在 11 种模态、百万级医学掩膜上微调 SAM 的编码器-解码器，做通用医学提示分割。",
+        "support": "题录已核",
+        "sources": [
+          24
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.5 · 1.5.2 提示式基础模型的零样本 / 少样本迁移",
+        "note": "只确认题录，未逐段核对原文；MedSAM 的微调数据构成与各模态性能未在本页复核。"
+      },
+      {
+        "id": "1.5-c2",
+        "claim": "交互式分割一律报 IoU-vs-点击数曲线与 NoC@85/NoC@90，3D 场景按交互轮数计，不按体素点击数计。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-5.md · 先分清：提示类型、交互轮数与评价单位",
+        "note": "本站评价规则，不冒充文献结论；§0.2 写死交互式指标与 NoC 阈值，3D 按交互轮数计来自本课报告约定。"
+      },
+      {
+        "id": "1.5-c3",
+        "claim": "构造算例中，模型 A 首点 IoU 0.62 但 NoC@90=4；模型 B 首点 IoU 0.76 却永远达不到 IoU 0.90。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-5.md · 手算：IoU-点击数曲线与 NoC@85/90",
+        "note": "构造算例，不是真实队列结果；两个模型的逐轮 IoU 均为该 h3 的假设值，真实交互曲线还取决于模拟器。"
+      },
+      {
+        "id": "1.5-c4",
+        "claim": "RITM 用掩膜引导的迭代训练策略，无需在线生成交互轨迹即可训练。",
+        "support": "题录已核",
+        "sources": [
+          21
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.5 · 1.5.1 点击式迭代细化（经典交互分割）",
+        "note": "只确认题录，未逐段核对原文；RITM 的具体训练管线未在本页复核。"
+      }
+    ],
+    "1.6": [
+      {
+        "id": "1.6-c1",
+        "claim": "MC dropout 在推理时保留 dropout、做多次前向，用来近似贝叶斯后验。",
+        "support": "题录已核",
+        "sources": [
+          28
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.6 · 1.6.1 体素级不确定性与校准",
+        "note": "只确认题录，未逐段核对原文；前向次数 T 与具体实现未在本页复核。"
+      },
+      {
+        "id": "1.6-c2",
+        "claim": "不确定性报告必须固定校准口径（体素级/病例级/结构级）、失败阈值与 ECE 分箱规则。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-6.md · 先分清：体素级不确定性与病例级失败风险",
+        "note": "本站评价规则，不冒充文献结论；三个口径、失败阈值与 ECE 分箱规则是本课写死的报告约定。"
+      },
+      {
+        "id": "1.6-c3",
+        "claim": "构造算例中，10 个体素按 [0.5,0.6) 与 [0.6,1.0) 两箱计算，ECE=0.15；6 个病例的失败检出 AUROC≈0.889。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-6.md · 手算：ECE 与失败检出 AUROC",
+        "note": "构造算例，不是真实队列结果；ECE 与 AUROC 均按该 h3 的假设数据复算，换分箱或换失败阈值都会改变数字。"
+      },
+      {
+        "id": "1.6-c4",
+        "claim": "Deep ensembles 用多个独立初始化模型集成，通常校准更好，但计算成本随模型数 ×N 增长。",
+        "support": "题录已核",
+        "sources": [
+          29
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.6 · 1.6.1 体素级不确定性与校准",
+        "note": "只确认题录，未逐段核对原文；校准更好的比较范围未在本页复核。"
+      }
+    ],
+    "1.7": [
+      {
+        "id": "1.7-c1",
+        "claim": "clDice 用骨架化（soft-skeleton）计算拓扑精度/灵敏度，把中心线互相覆盖作为损失项，直接优化连通性。",
+        "support": "题录已核",
+        "sources": [
+          34
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.7 · 1.7.1 中心线敏感的训练损失",
+        "note": "只确认题录，未逐段核对原文；骨架化实现与腐蚀次数未在本页复核。"
+      },
+      {
+        "id": "1.7-c2",
+        "claim": "管状结构报告必须同时看体素层（Dice、HD95）、中心线层（clDice、拓扑精度/灵敏度）与拓扑层（β0、β1、分支数误差），并按管径分层报召回。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-7.md · 先分清：体素重叠、连通分量与管径",
+        "note": "本站评价规则，不冒充文献结论；三层指标与管径分层是本页写死的报告约定。"
+      },
+      {
+        "id": "1.7-c3",
+        "claim": "构造算例中，宽 2 体素、长 100 层的二维细管中间断一层，Dice≈0.995，但连通分量从 1 变成 2，β0 误差 +1。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-7.md · 手算：断一处细管，Dice 与 Betti 各变多少",
+        "note": "构造算例，不是真实队列结果；连通分量按该 h3 与代码段的二维 4 邻接定义复算。"
+      },
+      {
+        "id": "1.7-c4",
+        "claim": "Skeleton Recall Loss 只在参考骨架上算召回，算力与显存开销更低且对细结构更友好。",
+        "support": "题录已核",
+        "sources": [
+          35
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.7 · 1.7.1 中心线敏感的训练损失",
+        "note": "只确认题录，未逐段核对原文；开销更低的测量条件未在本页复核。"
+      },
+      {
+        "id": "1.7-c5",
+        "claim": "中心线追踪后处理仍是待核方法，追踪式分割的原始论文本次也未核实；S37 是单方法论文而非系统综述，不能当系统综述依据。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/01-spatial.md §1.7 · 1.7.4 追踪式 / 图方法 vs 体素分类",
+        "note": "§1.7.3 把中心线追踪后处理标为 ⚠️ 待核，§1.7.4 把追踪方法原始论文标 ❌ 未核实；S37 在来源表状态为 ⚠️（单方法论文，非系统综述），本课也说明不能当系统综述依据。来源表与正文现均按单方法论文表述。"
+      }
+    ],
+    "1.8": [
+      {
+        "id": "1.8-c1",
+        "claim": "nnDetection 把 nnU-Net 的自配置思路搬到 3D 目标检测，可直接作为级联的第一阶段。",
+        "support": "题录已核",
+        "sources": [
+          39
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.8 · 1.8.1 ROI 两阶段级联（检测框 → 局部分割）",
+        "note": "只确认题录，未逐段核对原文；nnDetection 的 patch 推理与 NMS 细节未在本页复核。"
+      },
+      {
+        "id": "1.8-c2",
+        "claim": "Mask R-CNN 把检测与掩膜分支并联，属于通用两阶段实例分割范式。",
+        "support": "题录已核",
+        "sources": [
+          38
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.8 · 1.8.1 ROI 两阶段级联（检测框 → 局部分割）",
+        "note": "只确认题录，未逐段核对原文；Mask R-CNN 在 3D 医学数据上的适配未在本页复核。"
+      },
+      {
+        "id": "1.8-c3",
+        "claim": "级联必须同时报端到端 lesion-wise recall、FP/case 与两阶段各自的漏检归因，不能只报匹配病灶上的分割 Dice。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-8.md · 先分清：检测上限、条件指标与端到端指标",
+        "note": "本站评价规则，不冒充文献结论；端到端指标、FP/case 与归因表是本页写死的报告约定。"
+      },
+      {
+        "id": "1.8-c4",
+        "claim": "构造算例中，100 个病灶、检测阶段找回 88 个、分割阶段最终命中 85 个时，端到端 recall=0.85，条件分割 recall≈0.966。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-8.md · 手算：两阶段漏检归因与 FP/例",
+        "note": "构造算例，不是真实队列结果；数字按该 h3 的 50 例 100 病灶假设复算，匹配规则改变后需重算。"
+      },
+      {
+        "id": "1.8-c5",
+        "claim": "手工级联可用 3D 检测器出框，再在原分辨率 patch 上跑 nnU-Net 分割。",
+        "support": "题录已核",
+        "sources": [
+          2
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.8 · 1.8.1 ROI 两阶段级联（检测框 → 局部分割）",
+        "note": "只确认题录，未逐段核对原文；S2 仅覆盖 nnU-Net 分割成分，3D 检测器出框与 patch 参数为页面工程组合描述，具体配置未在本页复核。"
+      }
+    ],
+    "1.9": [
+      {
+        "id": "1.9-c1",
+        "claim": "TENT 在测试时用熵最小化在线更新 BN 统计/仿射参数，无需目标域标签。",
+        "support": "题录已核",
+        "sources": [
+          42
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.9 · 1.9.2 测试时自适应（TTA）",
+        "note": "只确认题录，未逐段核对原文；在线更新的具体参数与稳定性未在本页复核。"
+      },
+      {
+        "id": "1.9-c2",
+        "claim": "跨中心结果必须逐中心单独报 Dice，并给出最差中心、ΔDice、跨中心方差与不微调（no-adaptation）基线。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/1-9.md · 手算：合并平均怎样掩盖最差中心",
+        "note": "本站评价规则，不冒充文献结论；每个中心单列、最差中心、ΔDice、跨中心方差与强制 no-adaptation 基线是本页写死的报告约定。"
+      },
+      {
+        "id": "1.9-c3",
+        "claim": "构造算例中，三中心 Dice 0.90/0.88/0.61、病例数 100/100/20 时，按病例加权合并平均≈0.865，掩盖了最差中心 0.61 与 ΔDice 0.29。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/1-9.md · 手算：合并平均怎样掩盖最差中心",
+        "note": "构造算例，不是真实队列结果；加权与逐中心均值均按该 h3 的假设数据复算，真实中心构成会改变数字。"
+      },
+      {
+        "id": "1.9-c4",
+        "claim": "ComBat 类方法在特征层按站点估计位置/尺度效应并校正。",
+        "support": "题录已核",
+        "sources": [
+          45
+        ],
+        "location": "docs/taxonomy/01-spatial.md §1.9 · 1.9.4 站点效应归一化（图像层与特征层）",
+        "note": "只确认题录，未逐段核对原文；站点小样本下的估计稳定性未在本页复核。"
+      },
+      {
+        "id": "1.9-c5",
+        "claim": "风格增广、FedAvg/个性化联邦与直方图匹配（Nyúl 类）的代表文献与期刊版仍待核。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/01-spatial.md §1.9 · 1.9.1 域泛化（不微调外部基线）",
+        "note": "§3.3 待核清单明确列出 1.9.1/1.9.3/1.9.4 的这三类代表文献与期刊版尚未核实；正文对应小节只给 ⚠️ 标记，不能当已核依据。"
+      }
+    ],
+    "2.1": [
+      {
+        "id": "2.1-c1",
+        "claim": "同一敏感度/特异度下，PPV 随目标人群患病率变化；低患病率会放大假阳性的相对负担。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-1.md · 手算：患病率怎样改变 PPV",
+        "note": "由 Bayes 公式和 10 000 人构造算例计算；不是任何真实筛查队列的结果。"
+      },
+      {
+        "id": "2.1-c2",
+        "claim": "类别不平衡时，PR 曲线比 ROC 曲线更能反映与阳性预测相关的表现。",
+        "support": "题录已核",
+        "sources": [
+          21
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.1 · 2.1.1 筛查口径：为什么主指标不是 AUC",
+        "note": "只确认了 Saito & Rehmsmeier 2015 的题录；本页 §2.1.1 将 AUPRC 列为患病率 <10% 时必报，但未逐段复核原文实验。"
+      },
+      {
+        "id": "2.1-c3",
+        "claim": "筛查报告应固定工作点，并列报告 sens/spec、每千例假阳数与 PPV/NPV。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/2-1.md · 把 2.1 变成一次可复现练习",
+        "note": "本站评价规则；§2.1.1 与 2.1 练习页都要求固定工作点并并列报告 sens/spec、每千例假阳数与 PPV/NPV，不声称某篇文献直接规定这一模板。"
+      },
+      {
+        "id": "2.1-c4",
+        "claim": "AUC 不指定阈值，不能单独回答筛查上线后的复核负担。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/2-1.md · 先分清：这是筛查，不是确诊",
+        "note": "对 AUC 定义的教学解释，不借用某篇论文抬高证据等级。"
+      }
+    ],
+    "2.2": [
+      {
+        "id": "2.2-c1",
+        "claim": "多标签场景可对每标签单独做后处理校准（温度缩放或等渗），并检查校准与判别力是否同时改善。",
+        "support": "题录已核",
+        "sources": [
+          22
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.2 · 2.2.4 多标签校准与标签相关性的双重麻烦",
+        "note": "只确认题录，未逐段核对原文；S22 的温度缩放方法未在本页逐段复核，本条只覆盖每标签校准这一方法要点。"
+      },
+      {
+        "id": "2.2-c2",
+        "claim": "多标签任务必须给每标签患病率、每标签阈值、缺失率与共现矩阵，主指标为每标签 AUPRC 加 macro-AUPRC。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.2 · 2.2.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；每标签阈值不得共用 0.5，AUC 仅作辅助。"
+      },
+      {
+        "id": "2.2-c3",
+        "claim": "把报告未提及直接当阴性，会把 12 个专家确认阳性压成 8 个记录阳性，92 个强制阴性中有 4 个实为阳性，污染率约 4.3%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-2.md · 手算：缺失标签被当成阴性会污染什么",
+        "note": "构造算例，不是真实队列结果；数据为 100 次检查、12 个专家确认阳性、8 个报告抽取阳性。"
+      },
+      {
+        "id": "2.2-c4",
+        "claim": "CheXpert 数据集自带 uncertainty 标签，部分标注处置可用它对照未知丢弃、u-Ones 与掩码三种策略。",
+        "support": "题录已核",
+        "sources": [
+          1
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.2 · 2.2.2 部分标注 / 缺失标签的处置（本方向第一坑）",
+        "note": "只确认题录，未逐段核对原文；uncertainty 标签的具体定义与表号在本页标为待核，未逐字核对。"
+      },
+      {
+        "id": "2.2-c5",
+        "claim": "多标签层级结构（子标签阳性则父标签阳性）在本页未核到专门的方法学出处，标为待核。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.2 · 2.2.1 标签体系与层级结构",
+        "note": "待核：正文自述未核到专门的方法学出处；缺一条可引用的层级多标签方法学文献，不能把本条当已核结论。"
+      }
+    ],
+    "2.3": [
+      {
+        "id": "2.3-c1",
+        "claim": "有序分级可以用序数回归或名义 softmax，序数回归已有综述与实验比较可供方法对照。",
+        "support": "题录已核",
+        "sources": [
+          44
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax",
+        "note": "只确认题录，未逐段核对原文；S44 的具体实验排序与结论未在本页复核。"
+      },
+      {
+        "id": "2.3-c2",
+        "claim": "ISUP 2019 共识给出前列腺癌 5 级分级体系的定义，可作为分级实验的标签依据。",
+        "support": "题录已核",
+        "sources": [
+          45
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax",
+        "note": "只确认题录，未逐段核对原文；5 级体系的具体定义未逐段复核。"
+      },
+      {
+        "id": "2.3-c3",
+        "claim": "分级任务必须同时报告二次加权 kappa、准确率、±1 级内比例和相邻级混淆计数，不能只报准确率。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax",
+        "note": "本站评价规则，不冒充文献结论；分级任务还须报每级样本数与读者间一致性。"
+      },
+      {
+        "id": "2.3-c4",
+        "claim": "3 级 8 样本的构造混淆矩阵算得准确率 0.75、±1 级内比例 1.00、QWK≈0.818，说明 QWK 与准确率的惩罚方式不同。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-3.md · 手算：QWK 为什么让“错一级”付出更小代价",
+        "note": "构造算例，不是真实队列结果；混淆矩阵与 QWK 计算见 extra 手算段。"
+      },
+      {
+        "id": "2.3-c5",
+        "claim": "分型实验所需的公开分型数据集（如 HAM10000 类）在本页未核到题录，标为待核。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.3 · 2.3.3 分型：加\"不确定/无法判读\"类",
+        "note": "待核：正文写明 HAM10000 类数据集的题录未核，缺可引用的数据集题录；实验建议退化为自行重标 100 例。"
+      }
+    ],
+    "2.4": [
+      {
+        "id": "2.4-c1",
+        "claim": "MIL 家族包括 max/mean 池化、ABMIL 注意力池化、DSMIL、TransMIL 与 HIPT 等方法。",
+        "support": "题录已核",
+        "sources": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.4 · 2.4.1 WSI 级标签 → 切片级分类（MIL 家族）",
+        "note": "只确认题录，未逐段核对原文；各方法的机制转述在本页按摘要，未逐字核对。"
+      },
+      {
+        "id": "2.4-c2",
+        "claim": "弱监督切片分类必须报告切片级与患者级两套指标、每切片 patch 数分布以及 patch 尺寸、倍率与采样策略 k。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.4 · 2.4.1 WSI 级标签 → 切片级分类（MIL 家族）",
+        "note": "本站评价规则，不冒充文献结论；切片级与患者级两套指标缺一不可。"
+      },
+      {
+        "id": "2.4-c3",
+        "claim": "阳性 patch 占 1% 时，随机抽 10 个 patch 至少命中一个阳性的概率约 9.6%，抽 100 个约 63.4%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-4.md · 手算：采样 k 个 patch 时看见阳性区域的概率",
+        "note": "构造算例，不是真实队列结果；按有放回抽样近似，阳性 patch 占比 1%。"
+      },
+      {
+        "id": "2.4-c4",
+        "claim": "CLAM 的机制在本页按摘要转述，未逐字核对原文，标为待核。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.4 · 2.4.1 WSI 级标签 → 切片级分类（MIL 家族）",
+        "note": "待核：正文在 2.4.1 标 CLAM 机制按摘要转述，§6.3 又把实例级聚类损失细节列为待核；缺原文对应段落或公式定位。"
+      }
+    ],
+    "2.5": [
+      {
+        "id": "2.5-c1",
+        "claim": "max/mean 是经典 MIL 池化算子，ABMIL 使用注意力池化对包内实例加权求和。",
+        "support": "题录已核",
+        "sources": [
+          15,
+          11
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.5 · 2.5.1 聚合算子族与它们的偏倚方向",
+        "note": "只确认题录，未逐段核对原文；S15 的 MIL 综述与 S11 的注意力池化细节未逐段复核。"
+      },
+      {
+        "id": "2.5-c2",
+        "claim": "主结果至少给 max、mean、top-3 mean 三种聚合算子的患者级指标，声称注意力聚合更好时必须同时给固定算子基线。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.5 · 2.5.1 聚合算子族与它们的偏倚方向",
+        "note": "本站评价规则，不冒充文献结论；三种固定算子基线是主结果的最低要求。"
+      },
+      {
+        "id": "2.5-c3",
+        "claim": "ΔAUC 定义为 AUC_slide − AUC_patient，ΔSpec 定义为 Spec_slide@Sens=0.90 − Spec_patient@Sens=0.90，且必须在同一测试集、同一阈值下计算并给 95% CI。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.5 · 2.5.3 切片级 → 患者级\"崩掉\"的量化",
+        "note": "本站评价规则，不冒充文献结论；Δ 的 95% CI 用 patient-level bootstrap（≥1000 次）。"
+      },
+      {
+        "id": "2.5-c4",
+        "claim": "构造的两名阴性患者分别有 2 张和 6 张切片，阈值 0.32 时只有切片更多的 B 被 max 判阳，mean 与 top-3 mean 下两人均为阴性。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-5.md · 手算：同一个阴性患者，切片数不同会得到不同聚合值",
+        "note": "构造算例，不是真实队列结果；两名患者均设为非真阳性，概率为示意值。"
+      },
+      {
+        "id": "2.5-c5",
+        "claim": "2.5.3 的最小可复现实验建议在 Camelyon16 上训练 slide 级模型，同时报告 slide 级 AUC、病灶级 FROC 与患者级 AUC，并给出 ΔAUC 的 bootstrap CI。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.5 · 2.5.3 切片级 → 患者级\"崩掉\"的量化",
+        "note": "本站实验设计约定，不冒充文献结论；本页只给实验建议，Camelyon16 的数据规模与划分细节未在本页复核。"
+      }
+    ],
+    "2.6": [
+      {
+        "id": "2.6-c1",
+        "claim": "focal loss、class-balanced loss、LDAM 与 logit adjustment 是长尾分类中四类常见的损失重加权方法。",
+        "support": "题录已核",
+        "sources": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.6 · 2.6.1 损失重加权族：focal / class-balanced / LDAM / logit adjustment",
+        "note": "只确认题录，未逐段核对原文；各损失的实现形式与超参未逐段复核。"
+      },
+      {
+        "id": "2.6-c2",
+        "claim": "类不均衡方法哪一类更有效存在冲突：系统性实验在 CNN 上比较过采样、欠采样、两阶段训练与阈值法，发现过采样在几乎全部场景占优、欠采样的最优比例取决于不平衡程度，且未测试损失重加权；LDAM、class-balanced、logit adjustment 则报告专门损失带来显著提升。",
+        "support": "冲突",
+        "sources": [
+          20,
+          17,
+          18,
+          19
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.6 · 2.6.1 损失重加权族：focal / class-balanced / LDAM / logit adjustment",
+        "note": "冲突：S20（Buda 2018）的摘要与实验方法只比较 oversampling、undersampling、two-phase training 与 thresholding，方法清单不含 loss reweighting；§6.2 C1 已据此修正，不再把“重加权无显著收益”归给 S20。S17–S19 报专门损失提升的具体数值均未逐段核对；正文要求同一划分自带对照，不替读者裁决。"
+      },
+      {
+        "id": "2.6-c3",
+        "claim": "先验校正不改变排序，评价其有效性应看 AUPRC、校准与工作点，不能用 AUC 提升来证明校正有效。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.6 · 2.6.2 阈值与先验校正（比换损失更可靠）",
+        "note": "本站评价规则，不冒充文献结论；单调变换的严格条件与并列值处理在本页标为待核。"
+      },
+      {
+        "id": "2.6-c4",
+        "claim": "训练先验 0.50、目标先验 0.01 时，p=0.20 经先验校正降到约 0.0025，三个构造分数的排序保持不变。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-6.md · 手算：先验校正会把概率搬到哪里",
+        "note": "构造算例，不是真实队列结果；训练先验 0.50、目标先验 0.01，分数为 0.20/0.40/0.80。"
+      }
+    ],
+    "2.7": [
+      {
+        "id": "2.7-c1",
+        "claim": "温度缩放是单参数后处理校准，在验证集上最小化负对数似然，理论上不改变排序。",
+        "support": "题录已核",
+        "sources": [
+          22
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.7 · 2.7.1 后处理校准与 ECE 的已知缺陷",
+        "note": "只确认题录，未逐段核对原文；\"不改变排序\"的严格条件在本页标为待核，未引原文定理。"
+      },
+      {
+        "id": "2.7-c2",
+        "claim": "校准参数必须在独立校准集上拟合，禁止用训练集或测试集，报告 ECE 时必须写清分箱数与每箱样本量。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.7 · 2.7.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；分箱 ECE 的有限样本偏差见 2.7.1 的待核说明。"
+      },
+      {
+        "id": "2.7-c3",
+        "claim": "两个构造分箱（5 个 0.9 置信、3 个正确；5 个 0.6 置信、3 个正确）算得 ECE=0.15，平均置信度 0.75，准确率 0.60。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-7.md · 手算：两个分箱的 ECE 怎么算",
+        "note": "构造算例，不是真实队列结果；10 个样本按 confidence–accuracy 口径分成两个非空箱。"
+      },
+      {
+        "id": "2.7-c4",
+        "claim": "split conformal 在可交换性假设下，用校准集一致性分数分位数构造预测集合，保证边际覆盖率 ≥ 1−α。",
+        "support": "题录已核",
+        "sources": [
+          27
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.7 · 2.7.3 Conformal prediction：有覆盖率保证的集合输出",
+        "note": "只确认题录，未逐段核对原文；可交换性破坏后的覆盖率失效在本页标为待核。"
+      }
+    ],
+    "2.8": [
+      {
+        "id": "2.8-c1",
+        "claim": "Grad-CAM 类梯度归因可生成 saliency，定位有效性需用 pointing game 或弱定位 AUC/FROC 量化，不能只展示好看的图。",
+        "support": "题录已核",
+        "sources": [
+          29,
+          31
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.8 · 2.8.1 定位有效性 vs 忠实性（两件事，别混）",
+        "note": "只确认题录，未逐段核对原文；Grad-CAM 与 pointing game 的具体实现未逐段复核。"
+      },
+      {
+        "id": "2.8-c2",
+        "claim": "参数随机化后 saliency 是否大变可作为忠实性检验，忠实性不等于定位有效性。",
+        "support": "题录已核",
+        "sources": [
+          30
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.8 · 2.8.1 定位有效性 vs 忠实性（两件事，别混）",
+        "note": "只确认题录，未逐段核对原文；sanity check 的具体实验设置未逐段复核。"
+      },
+      {
+        "id": "2.8-c3",
+        "claim": "声称模型可定位时，必须给病灶级 FROC、pointing game 准确率，并与随机、中心、边缘基线并列报告。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.8 · 2.8.1 定位有效性 vs 忠实性（两件事，别混）",
+        "note": "本站评价规则，不冒充文献结论；\"可定位\"声称须附量化定位指标与基线。"
+      },
+      {
+        "id": "2.8-c4",
+        "claim": "200 张带框阳性图中 120 张最高响应点落在框内时 pointing game 为 0.60，框平均占图像面积 10% 时随机期望命中约 20 张。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-8.md · 手算：pointing game 与随机命中基线",
+        "note": "构造算例，不是真实队列结果；200 张阳性图、120 张命中、框面积占比 10% 均为示意值。"
+      },
+      {
+        "id": "2.8-c5",
+        "claim": "读者研究的 MRMC 统计细节在本页未核到方法学原文，标为待核。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.8 · 2.8.2 读者研究设计（解释对读者的真实影响）",
+        "note": "待核：正文自述 MRMC 统计细节未核到方法学原文，只给设计要点不给统计公式；缺 Obuchowski/Dorfman 系题录。"
+      }
+    ],
+    "2.9": [
+      {
+        "id": "2.9-c1",
+        "claim": "线性探针冻结编码器只训练分类头，LoRA 等 PEFT 只训练少量旁路参数，全量微调更新全部参数，三者在可训练参数量、过拟合风险与遗忘上不同。",
+        "support": "题录已核",
+        "sources": [
+          38,
+          39
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.9 · 2.9.1 线性探针 vs 全量微调 vs 参数高效微调（PEFT）",
+        "note": "只确认题录，未逐段核对原文；RadImageNet 与 LoRA 的具体训练配置未逐段复核。"
+      },
+      {
+        "id": "2.9-c2",
+        "claim": "BiomedCLIP（生物医学图文）与 MedCLIP（医学图文）、PLIP（病理图文）、UNI（病理自监督）与 RadImageNet（放射学）可作为预训练编码器候选。",
+        "support": "题录已核",
+        "sources": [
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "location": "docs/taxonomy/02-decision.md §2.9 · 2.9.2 预训练域匹配：选哪个编码器",
+        "note": "只确认题录，未逐段核对原文；S34 BiomedCLIP 的题名是通用 biomedical foundation model（15M scientific image-text pairs），不支持“胸片图文”限定；S35 MedCLIP 按医学图文语境引用，胸片语料细节未在题名中体现；各编码器语料规模与下游对照未逐段复核。"
+      },
+      {
+        "id": "2.9-c3",
+        "claim": "基础模型评估必须固定 patient-level 划分后再选模型，并报告同任务全监督上限与从头训练两个锚点，同时声明预训练语料与评测集的重叠。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/02-decision.md §2.9 · 2.9.4 基础模型时代的评估协议（防污染）",
+        "note": "本站评价规则，不冒充文献结论；划分文件须先固定再选模型，并报失败设置。"
+      },
+      {
+        "id": "2.9-c4",
+        "claim": "编码器 2000 万参数、分类头 2000 参数、LoRA 旁路 40 万参数时，线性探针可训练占比约 0.010%，LoRA 约 1.97%，全量微调为 100%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/2-9.md · 手算：可训练参数占比与标签预算",
+        "note": "构造算例，不是真实队列结果；参数规模只为演示算术，不代表任何真实编码器。"
+      }
+    ],
+    "3.1": [
+      {
+        "id": "3.1-c1",
+        "claim": "IBSI 手册把影像组学特征分为 11 个特征族并给出参考值。",
+        "support": "原文已核",
+        "sources": [
+          3,
+          4
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.1 · 3.0.1 特征族清单（族名、永久 ID、处理需求与逐族特征数）",
+        "note": "已核对 IBSI 手册页面（S3 页面原文抓取、S4 报告条目页面原文抓取）；具体族名、特征数与报告条目以手册当前版本为准。"
+      },
+      {
+        "id": "3.1-c2",
+        "claim": "PyRadiomics 的 GLDM 对应 IBSI 的 NGLDM。",
+        "support": "题录已核",
+        "sources": [
+          6,
+          13
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.1 · 3.1.3 命名与版本治理",
+        "note": "只确认题录/文献身份：S6 为 PyRadiomics 论文、S13 为 Sun & Wee 的 NGLDM 原文；GLDM/NGLDM 的命名对应按本页 §3.1.3 与 §3.0.1 表格转述，未逐段核对两文原文。"
+      },
+      {
+        "id": "3.1-c3",
+        "claim": "PyRadiomics 覆盖 8 类特征，不覆盖 IBSI 11 族中的 local intensity、IVH 与 GLDZM。",
+        "support": "题录已核",
+        "sources": [
+          6
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.1 · 3.1.3 命名与版本治理",
+        "note": "只确认题录/文献身份：S6 为 PyRadiomics 论文；8 个特征类与 IBSI 11 族的对照按本页 §3.1.3 的仓库核对记录转述，来源表未保留类清单的逐行定位，故不记原文已核。"
+      },
+      {
+        "id": "3.1-c4",
+        "claim": "2025 年平台对比提示“IBSI 兼容”应按特征逐一验证，而不是一次性认证。",
+        "support": "题录已核",
+        "sources": [
+          52
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.1 · 3.1.1 数字体模一致性验证（可独立成工程任务）",
+        "note": "只确认题录（Crossref），未逐段核对原文；S52 在来源表明确标注具体偏差数值待核，本页只引用其结论方向，不引用定量结果。"
+      }
+    ],
+    "3.2": [
+      {
+        "id": "3.2-c1",
+        "claim": "观察者间分割扰动下，应对每个特征计算 ICC(2,1)（双向随机、绝对一致性），并报告点估计与 95% CI。",
+        "support": "题录已核",
+        "sources": [
+          17,
+          18
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.2 · 3.2.1 观察者间扰动下的 ICC（最小可执行版）",
+        "note": "只确认题录/文献身份（S17 Koo & Li 2016；S18 McGraw & Wong 1996），未逐段核对原文；ICC 模型选择理由按源稿引述，具体公式与分级阈值不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.2-c2",
+        "claim": "ICC(2,1) < 0.75 的特征默认只进敏感性分析，不进主模型。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/3-2.md · 把 3.2 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；0.75 是工程门槛（taxonomy §0.2 与 §3.13.3 也注明 ICC 分级阈值未核到可引用原文表），不是文献强制值。"
+      },
+      {
+        "id": "3.2-c3",
+        "claim": "在 3×3 示意图像上，掩膜从 4 个体素扩到 5 个体素，Dice 仍为 0.889，而一阶均值从 87.5 变为 72.0，相对变化约 17.7%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-2.md · 手算：Dice 0.889 时一阶均值变了 17.7%",
+        "note": "构造算例，不是真实队列结果；只演示单例算术，真实研究需 ≥20 例、≥3 名读者逐特征估计 ICC(2,1) 与 95% CI。"
+      },
+      {
+        "id": "3.2-c4",
+        "claim": "“Dice 0.9 仍可能让纹理特征漂移 20%+”这一量级在源稿中标为待核，需按本队列实测，不能引用二手数字。",
+        "support": "待核",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.2 · 3.2.2 自动分割 vs 手工分割的特征漂移",
+        "note": "待核：源稿 §3.2.2 只给出方向性判断并把量级标为 ⚠️；S16 仅题录核对，未提供可复用的具体漂移数值。"
+      }
+    ],
+    "3.3": [
+      {
+        "id": "3.3-c1",
+        "claim": "ComBat 用经验贝叶斯位置/尺度校正处理批次效应，并在 PET、CT、MR 影像组学中均有验证。",
+        "support": "题录已核",
+        "sources": [
+          20,
+          22,
+          23,
+          24
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.3 · 3.3.2 多中心协调（ComBat 及其扩展）",
+        "note": "只确认题录/文献身份（S20、S22–S24），未逐段核对原文；各验证研究的具体效应量与适用条件不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.3-c2",
+        "claim": "ComBat 参数估计只用训练折，验证/测试折不参与；全数据集校正结果不得作为 04 的无泄漏输入。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/3-3.md · 先分清：重复性、批次效应与校正边界",
+        "note": "本站评价规则，不冒充文献结论；这是 03/04 接口的工程写死项，03 独立重复性研究可自用 ComBat，但其全数据结果不作为 04 的无泄漏输入。"
+      },
+      {
+        "id": "3.3-c3",
+        "claim": "构造算例中批次 A 为 10、12、14，批次 B 为 16、18、20，SMD 为 -3.0；把两批位置平移到总均值 15 后 SMD 变为 0。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-3.md · 手算：两个批次的 SMD 从 -3.0 变成 0",
+        "note": "构造算例，不是真实队列结果；位置平移只是教学演示，不是完整 ComBat，若批次差含真实生物学差异会一并被抹掉。"
+      },
+      {
+        "id": "3.3-c4",
+        "claim": "批次效应与生物学信号可分离性的形式化可识别判据：按当前检索未找到，只能用品模实验与“批次 × 结局”交叉表做实务判断。",
+        "support": "未找到",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.13 · 3.13.1 ❌ 未找到（查过，无可用来源）",
+        "note": "未找到：taxonomy §3.13.1 把该判据列为 ❌ 未找到；本 claim 只记录证据缺口，不据此否认批次效应或 ComBat 的可用性。"
+      }
+    ],
+    "3.4": [
+      {
+        "id": "3.4-c1",
+        "claim": "mRMR 用最大相关最小冗余的互信息准则，LASSO 用 L1 惩罚同时做选择与收缩，稳定性选择用子采样加选择频率。",
+        "support": "题录已核",
+        "sources": [
+          27,
+          28,
+          29
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.4 · 3.4.2 有监督筛选：mRMR / LASSO / 稳定性选择",
+        "note": "只确认题录/文献身份（S27 Peng 等 2005；S28 Tibshirani 1996；S29 Meinshausen & Bühlmann 2010），未逐段核对原文；具体实现与超参细节不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.4-c2",
+        "claim": "一切涉及结局的选择（单因素 p、LASSO、mRMR、最优 cut-off）只能在内层 CV 内完成。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.4 · 3.4.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；外层 CV 只做评估，内层 CV 做筛选与调参。"
+      },
+      {
+        "id": "3.4-c3",
+        "claim": "80 个事件、200 个候选特征时 EPV=0.4；按 |r|>0.9 相关聚类压到 8 组后 EPV=10.0；若只有 40 个事件，即使压到 8 组 EPV 仍只有 5.0。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-4.md · 手算：EPV 从 0.4 到 10.0",
+        "note": "构造算例，不是真实队列结果；EPV=10 只是长期经验门槛，不构成样本量充足的全部证明。"
+      },
+      {
+        "id": "3.4-c4",
+        "claim": "样本量核算不应只数 EPV=10，还应按 Riley 2020 的最小样本量框架进行。",
+        "support": "题录已核",
+        "sources": [
+          33,
+          34
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.4 · 3.4.3 嵌套 CV、样本量与校准（把\"能不能信\"写清）",
+        "note": "只确认题录/文献身份（S33 Peduzzi 等 1996；S34 Riley 等 2020），未逐段核对原文；Riley 框架的具体计算过程需按原文执行。"
+      }
+    ],
+    "3.5": [
+      {
+        "id": "3.5-c1",
+        "claim": "Wu 等在灌注 MRI 上用瘤内空间异质性预测新辅助化疗后的无复发生存，是“生境 = 预后因子”的代表性证据。",
+        "support": "题录已核",
+        "sources": [
+          37
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.5 · 3.5.1 体素级聚类生境（voxel-wise habitat）",
+        "note": "只确认题录/文献身份（S37，Radiology 2018），未逐段核对原文；具体队列、效应量与生境定义不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.5-c2",
+        "claim": "生境或亚区模型必须与全 ROI 基线在同一划分下比较增量，不能只报生境模型的绝对值。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/3-5.md · 把 3.5 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；增量需用 ΔAUC/ΔC-index 及校准变化表示。"
+      },
+      {
+        "id": "3.5-c3",
+        "claim": "7 个体素、k=2 的构造算例中，v7 到两中心距离同为 √2≈1.414；平票归小簇时两生境占比为 4/7≈0.571 与 3/7≈0.429，平票归大簇时互换。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-5.md · 手算：一次 k-means 迭代与平票规则",
+        "note": "构造算例，不是真实队列结果；只说明平票规则会改变标签图与占比，不核对生物学有效性。"
+      },
+      {
+        "id": "3.5-c4",
+        "claim": "IBSI 在 morphology 族给出 Moran's I 与 Geary's C 的定义；Grid distances 小节另列出 Manhattan（LIFZ）、Euclidean（G9EV）、Chebyshev（PVMT）三类邻域距离范数。",
+        "support": "原文已核",
+        "sources": [
+          3
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.5 · 3.5.3 生境的空间指标（不只是\"每区特征\"）",
+        "note": "原文已核：S3 为 IBSI 手册 03 章页面（来源表状态为页面原文抓取核对），已核对 morphology 族中的 Moran's I（N365）与 Geary's C（NPT7）条目，以及 `#grid-distances` 锚点的 LIFZ/G9EV/PVMT 距离范数；仅支持这些定义存在，不支持任何生境预后结论，也不代表 IBSI 规定了生境分析标准。"
+      }
+    ],
+    "3.6": [
+      {
+        "id": "3.6-c1",
+        "claim": "Hosny 等在肺 CT 上用多队列端到端深度学习做预后，并明确以“跨队列可迁移”为设计目标。",
+        "support": "题录已核",
+        "sources": [
+          40
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.6 · 3.6.1 端到端 CNN 特征 vs 手工特征",
+        "note": "只确认题录/文献身份（S40，PLoS Med 2018），未逐段核对原文；其具体性能与迁移结果不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.6-c2",
+        "claim": "DLR 与手工特征必须在同一外层 CV 划分、同一指标下比较；分类报 AUC 与校准，生存报 C-index（Harrell 与 Uno 并列）。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.6 · 3.6.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；同划分同指标是可比性的前提。"
+      },
+      {
+        "id": "3.6-c3",
+        "claim": "构造算例中，512 维线性探针有 513 个参数、n=120 时 n/参数比≈0.234；小型 CNN 有 177 个参数，n/参数比≈0.678；手工特征基线 6 个参数，n/参数比=20.0。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-6.md · 手算：参数量、n/参数比与逐折均值",
+        "note": "构造算例，不是真实队列结果；参数量本身不证明过拟合，需与样本量、逐折波动和校准一起看。"
+      },
+      {
+        "id": "3.6-c4",
+        "claim": "CLEAR 条目 43 要求报告可解释性及其方法。",
+        "support": "原文已核",
+        "sources": [
+          45
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.6 · 3.6.3 DLR 与手工特征拼接后的可解释性",
+        "note": "原文已核：S45 的 CLEAR 58 条条目编号与内容经 Europe PMC 全文 XML 逐条核对（来源表状态）；本 claim 只支持条目 43 的报告要求，不评价具体归因方法是否充分。"
+      }
+    ],
+    "3.7": [
+      {
+        "id": "3.7-c1",
+        "claim": "Fave 等在 NSCLC 上系统评估了 delta-radiomics 特征对结局的预测力，是这一子方向的原始报告之一。",
+        "support": "题录已核",
+        "sources": [
+          44
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.7 · 3.7.1 Δ 特征的定义与可比性约束",
+        "note": "只确认题录/文献身份（S44，Sci Rep 2017），未逐段核对原文；其具体特征清单、效应量与时间窗不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.7-c2",
+        "claim": "Δ 的计算、命名、稳定性与交付格式归 03；t0/t1 的合法时间窗、建模、删失与验证归 04。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.7 · 3.7.0 写死项（03 侧）",
+        "note": "本站评价规则，不冒充文献结论；这是与 04 的接口边界，03 不自行选择时间窗。"
+      },
+      {
+        "id": "3.7-c3",
+        "claim": "构造算例中，t0=0.20→t1=0.40 与 t0=0.02→t1=0.22 的绝对差同为 0.20，但比例差分别为 100% 与 1000%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-7.md · 手算：绝对差相同，比例差可以差 10 倍",
+        "note": "构造算例，不是真实队列结果；基线接近 0 时比例差会被放大，是否使用比例型 Δ 必须在看结果前写死。"
+      },
+      {
+        "id": "3.7-c4",
+        "claim": "两端 parameter_hash 不一致时应拒绝计算 Δ，回到同一参数版本重跑两端。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/3-7.md · 能运行的核对代码：Δ、比例保护与参数哈希检查",
+        "note": "本站评价规则，不冒充文献结论；S4 只支持参数与命名报告项，不支持本站的哈希算法或交付字段设计。"
+      }
+    ],
+    "3.8": [
+      {
+        "id": "3.8-c1",
+        "claim": "Bodalal 等系统总结了 radiogenomics 的映射层次与方法；Grossmann 等在肺癌上把 radiomic 表型与基因表达/通路对应起来。",
+        "support": "题录已核",
+        "sources": [
+          41,
+          42
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.8 · 3.8.1 影像—基因组关联（radiogenomic mapping）",
+        "note": "只确认题录/文献身份（S41 Bodalal 等 2019；S42 Grossmann 等 2017），未逐段核对原文；其具体关联结果与通路清单不在本 claim 的支持范围内。"
+      },
+      {
+        "id": "3.8-c2",
+        "claim": "关联必须经多重检验校正（FDR）并进行独立数据验证；只报 p<0.05 的散点图不算结果。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.8 · 3.8.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；FDR 只处理多重比较，不解决配对错误、混杂或样本量不足。"
+      },
+      {
+        "id": "3.8-c3",
+        "claim": "构造算例中，100 个影像特征 × 1000 个基因 = 100,000 次检验，α=0.05 时期望假阳性约 5000 个；对 5 个 p 值做 BH 校正后拒绝前 3 个，而原始 p<0.05 会拒绝 4 个。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-8.md · 手算：100,000 次检验与 BH 阈值",
+        "note": "构造算例，不是真实队列结果；BH 只处理多重比较，不代替独立验证、置换检验或效应量估计。"
+      },
+      {
+        "id": "3.8-c4",
+        "claim": "CLEAR 条目 43 要求报告可解释性方法；条目 50 要求说明与既有工作的差异。",
+        "support": "原文已核",
+        "sources": [
+          45
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.8 · 3.8.3 可解释性与生物学合理性（防\"故事化\"）",
+        "note": "原文已核：S45 的 CLEAR 58 条经 Europe PMC 全文 XML 逐条核对（来源表状态）；本 claim 只支持条目 43（可解释性方法）与条目 50（与既有工作的差异）；49 是重要发现概述、51 是实践意义、52 是优势与局限，不在本条范围内。"
+      }
+    ],
+    "3.9": [
+      {
+        "id": "3.9-c1",
+        "claim": "CLEAR（CheckList for EvaluAtion of Radiomics research）由 ESR/EuSoMII 背书，共 58 条，条目编号与内容已逐条核对。",
+        "support": "原文已核",
+        "sources": [
+          45
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.9 · 3.9.1 CLEAR 58 条落到本项目（只列与 03 强相关的）",
+        "note": "原文已核：S45 为 CLEAR 原文（Insights Imaging 2023；PMID 37142815），58 条编号与内容经 Europe PMC 全文 XML 逐条核对（来源表状态）；仅支持清单内容，不评价任何研究是否达标。"
+      },
+      {
+        "id": "3.9-c2",
+        "claim": "IBSI 报告条目（76 条）管影像处理与特征计算的参数级完整性，不评偏倚风险。",
+        "support": "原文已核",
+        "sources": [
+          4
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.9 · 3.9.2 三套规范的分工（别互相替代）",
+        "note": "原文已核：S4 为 IBSI 04 章报告指南页面（来源表状态为页面原文抓取核对），已核对 76 条报告条目与命名语法的章节定位；本 claim 只支持该规范管参数级完整性、不评偏倚风险，其中本项目必填的 50a–56c、61–71 见 §3.9.0/§3.9.1，不外推到其他规范。"
+      },
+      {
+        "id": "3.9-c3",
+        "claim": "RQS/METRICS 的分数只作附录自评，不进主结论；PROBAST 是偏倚风险评估工具，不是打分过线。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/03-quantification.md §3.9 · 3.9.2 三套规范的分工（别互相替代）",
+        "note": "本站评价规则，不冒充文献结论；RQS/METRICS 衡量报告完整度与做法规范度，不证明结论正确。"
+      },
+      {
+        "id": "3.9-c4",
+        "claim": "构造盘点中，CLEAR 58 条里 44 条有可指向的具体证据、9 条未做、5 条不适用；可适用条目为 53 条，证据覆盖为 44/53≈83.0%。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/3-9.md · 判断：一份“可复现”交付还缺什么",
+        "note": "构造算例，不是真实队列结果；该百分比只用于找缺口，不是质量分数，也不能把“不适用”当豁免。"
+      },
+      {
+        "id": "3.9-c5",
+        "claim": "METRICS 与 RQS 是影像组学的方法学质量评分工具，用于可量化自评。",
+        "support": "题录已核",
+        "sources": [
+          46,
+          47
+        ],
+        "location": "docs/taxonomy/03-quantification.md §3.9 · 3.9.2 三套规范的分工（别互相替代）",
+        "note": "只确认题录/文献身份（S46 Kocak 等 2024；S47 Lambin 等 2017），未逐段核对原文；METRICS 的条目与打分细则在源稿中标为待核，不在本 claim 的支持范围内。"
+      }
+    ],
+    "4.1": [
+      {
+        "id": "4.1-c1",
+        "claim": "OS 定义与方案须预先写明删失方法。",
+        "support": "原文已核",
+        "sources": [
+          8
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.1 · 4.1.0 写死项",
+        "note": "S8 为 FDA 2018 终点指南页面（页面已抓取核对；指南 PDF 见 https://www.fda.gov/media/71195/download 第 7、14 页），支持 OS 定义与方案须预先写明删失方法。失访/行政删失/退出三分类另列为 4.1-c5 项目约定；回顾队列的具体起点仍须按研究问题规定，不能把“治疗首日”写成唯一默认值。"
+      },
+      {
+        "id": "4.1-c2",
+        "claim": "Harrell C 与 Uno C 对删失的处理不同，高删失时应并列报告。",
+        "support": "题录已核",
+        "sources": [
+          31,
+          32
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.1 · 4.1.1 基线放射组学 + 临床的 Cox 预后模型",
+        "note": "仅题录核对：S31 为 Harrell 1996、S32 为 Uno 2011 的 C-index 方法论文；本页 §4.1.1 要求两者并列报，但未逐段复核公式与实现。"
+      },
+      {
+        "id": "4.1-c3",
+        "claim": "Cox 模型的变量数受每变量事件数约束。",
+        "support": "题录已核",
+        "sources": [
+          42
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.1 · 4.1.1 基线放射组学 + 临床的 Cox 预后模型",
+        "note": "只确认题录，未逐段核对原文：S42 为 Peduzzi 1996 的 EPV 模拟研究；本页 §4.1.1 写的是“变量数受 EPV 约束”，具体阈值应结合设计预注册，不把单一经验数字当硬规则。"
+      },
+      {
+        "id": "4.1-c4",
+        "claim": "非比例风险时，可用预先指定的 τ 内 RMST 差补充风险比。",
+        "support": "题录已核",
+        "sources": [
+          55,
+          56
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.1 · 4.1.4 非比例风险下的效应量（RMST 与平均因果效应）",
+        "note": "仅题录核对：S55 为 Royston & Parmar 2013、S56 为 Uno 2014 的 RMST 方法论文；τ 必须分析前指定并报告在险人数，公式与实现未逐段复核。"
+      },
+      {
+        "id": "4.1-c5",
+        "claim": "本站报告区分失访、行政删失与退出。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/04-longitudinal.md §4.1 · 4.1.0 写死项",
+        "note": "本站报告约定，不归因于文献；对应 §4.1.0 删失行要求分类记录失访、行政删失与退出。"
+      }
+    ],
+    "4.2": [
+      {
+        "id": "4.2-c1",
+        "claim": "RFS 没有统一标准，必须引用具体定义（如 DATECAN 乳腺癌推荐），并报告定义变体下的敏感性分析。",
+        "support": "题录已核",
+        "sources": [
+          7
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.2 · 4.2.1 结局定义规范化（DATECAN 式工作）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S7 为 DATECAN 乳腺癌 TTE 终点推荐，本页 §4.2.1 转述其“定义不精确、限制跨试验比较”的结论；定义变体敏感性分析是本站 §4.2.1 必报项，具体推荐条目与 Kappa 做法未逐条复核。"
+      },
+      {
+        "id": "4.2-c2",
+        "claim": "RFS/PFS 必须写死时间原点、事件定义、删失规则与第二原发肿瘤处理，报告计划与实际随访间隔，并为每个结局记录 endpoint_id 与 endpoint_version。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/04-longitudinal.md §4.2 · 4.2.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；对应 taxonomy §0.2 与 §4.2.0 的本站写死项，DATECAN 只提供定义规范化的方法学参考，不规定这些具体取值。"
+      },
+      {
+        "id": "4.2-c3",
+        "claim": "在构造算例中，第 180 天首次发现 PD 的患者，其进展区间为 (90, 180]，左端/右端/中点三种编码分别为 90、180、135 天。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-2.md · 手算：一次“第 180 天发现进展”的三种编码",
+        "note": "构造算例，不是真实队列结果；A/B 为教学构造的虚构患者，90/180/135 是同一区间的三种代表值，不代表真实进展时间。"
+      },
+      {
+        "id": "4.2-c4",
+        "claim": "进展时间的区间删失处理在影像随访场景缺少指南级共识，现有方法学出处 S58 是待核的专著章节。",
+        "support": "待核",
+        "sources": [
+          58
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.2 · 4.2.2 进展时间的区间删失处理",
+        "note": "S58 在来源表中的状态为 ⚠️ 专著章节，Crossref 只核实题名/年份，未读全文，故按待核处理；§9.1 同时登记该场景的指南级共识为未找到。缺的是面向影像随访间隔的操作性指南证据，不能把该章节当临床指南。"
+      }
+    ],
+    "4.3": [
+      {
+        "id": "4.3-c1",
+        "claim": "pCR 判定须在 ypT0 ypN0 或 ypT0/is ypN0 中写死一种。",
+        "support": "题录已核",
+        "sources": [
+          6
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.3 · 4.3.0 写死项",
+        "note": "只确认题录/文献身份，未逐段核对原文；S6 为 CTNeoBC pooled analysis，本节只规定 pCR 定义须写死，三种定义并存与 ypT0/is ypN0 的选择见 §4.0.1，原文的具体比较结果未复核。"
+      },
+      {
+        "id": "4.3-c2",
+        "claim": "反应评估是在治疗后影像已拿到后按 RECIST 1.1、RANO、RANO-BM 或 iRECIST 算 CR/PR/SD/PD，与只用治疗前或治疗极早期信息的反应预测不是同一任务。",
+        "support": "题录已核",
+        "sources": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "location": "docs/lesson-extras/4-3.md · 先分清：反应评估与反应预测不是同一任务",
+        "note": "只确认题录/文献身份，未逐段核对原文；S1/S2/S3/S4 分别为 RECIST 1.1、RANO、RANO-BM、iRECIST，iRECIST 的确认窗口与 RANO-BM 的逐条阈值在 §9.3 标待核。"
+      },
+      {
+        "id": "4.3-c3",
+        "claim": "反应预测只能使用 ≤ t1 的信息；用术后影像 Δ 特征预测 pCR 属于标签泄漏（本站时间泄漏清单 F2）。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/4-3.md · 把 4.3 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；这里特指时间泄漏清单 F2 与预测时点约束，S52 只支撑 Δ 特征稳定性，不支撑这条泄漏判定。"
+      },
+      {
+        "id": "4.3-c4",
+        "claim": "在 40 例构造队列中，可评估人群 ORR=20/38≈52.6%，全入组按退出者 non-responder 计 ORR=20/40=50.0%，仅分母不同就差 2.6 个百分点。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-3.md · 手算：ORR 的分母换一下，结论就变了",
+        "note": "构造算例，不是真实队列结果；40 例与 2 例首次评估前退出均为教学构造，差距大小随事件率与不可评估比例变化。"
+      }
+    ],
+    "4.4": [
+      {
+        "id": "4.4-c1",
+        "claim": "动态预测只能在每个预测截至日使用当时已获得的数据。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/4-4.md · 从“连续测量”定义预测问题",
+        "note": "本站时间泄漏清单的核心规则，不是某篇论文的单一结论。"
+      },
+      {
+        "id": "4.4-c2",
+        "claim": "相邻随访区间长度不同时，变化量应除以真实天数后再比较。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-4.md · 手算：不等间隔不能当成等间隔",
+        "note": "由构造算例直接验证；真实数据还需核对测量日期与缺失机制。"
+      },
+      {
+        "id": "4.4-c3",
+        "claim": "Landmark 分析应固定 landmark 时点、只用不晚于该时点的信息分组，并报告各时点 AUC/Brier 与被排除的早期事件/样本损失。",
+        "support": "题录已核",
+        "sources": [
+          20
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.4 · 4.4.3 Landmark 动态预测 vs Joint model 的对比",
+        "note": "只确认题录，未逐段核对原文：S20 提供 landmark 原则（站内表述另见 §4.1.3）；各时点 AUC/Brier、训练成本与样本损失按本页 §4.4.3 必报清单写死，未声称是 S20 原文规定。"
+      },
+      {
+        "id": "4.4-c4",
+        "claim": "joint model 可联合重复测量与事件时间，但需与仅基线、landmark 模型在相同口径下比较。",
+        "support": "题录已核",
+        "sources": [
+          13,
+          14
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.4 · 4.4.2 Joint model（纵向指标 + 生存联合建模）",
+        "note": "只确认题录，未逐段核对原文：S13、S14 为 joint model 方法论文；本页 §4.4.2 要求与仅基线、landmark Cox 在同一划分和指标下对照，模型实现与收敛诊断未在本页复核。"
+      }
+    ],
+    "4.5": [
+      {
+        "id": "4.5-c1",
+        "claim": "原因别 Cox 回答病因学/机制问题，Fine–Gray 次分布风险模型回答预测/绝对风险；两者估计目标不同，不能互换解释。",
+        "support": "题录已核",
+        "sources": [
+          15,
+          17
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.5 · 4.5.2 原因别 Cox vs Fine–Gray：估计目标不同（必须写明）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S15 为 Fine–Gray 1999、S17 为 Austin 2016，§4.5.2 对“同一数据上两模型方向相反”的具体现象标待核，本 claim 只覆盖估计目标不同的原则。"
+      },
+      {
+        "id": "4.5-c2",
+        "claim": "多状态模型把“术后 → 复发 → 死亡”写成互斥且穷尽的状态，转移强度可用 Cox 形式，并须声明半马尔可夫或马尔可夫假设。",
+        "support": "题录已核",
+        "sources": [
+          16
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.5 · 4.5.3 多状态模型（术后 → 复发 → 死亡；含转移状态）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S16 为 Putter 等 2007 竞争风险与多状态教程，状态定义与马尔可夫假设的取舍需按具体研究写死。"
+      },
+      {
+        "id": "4.5-c3",
+        "claim": "竞争风险分析必须把死亡标为竞争事件而非删失，并报告 CIF 与竞争事件数；若并列 1−KM 作对照，须说明高估幅度。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/04-longitudinal.md §4.5 · 4.5.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；S17/S15 解释 CIF 与 1−KM 的差异，但不规定本站的报告模板。"
+      },
+      {
+        "id": "4.5-c4",
+        "claim": "在 6 例构造队列中，t=4 时 1−KM 累积发生率为 0.375，Aalen–Johansen CIF 为 0.3333，1−KM 高估约 4.2 个百分点。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-5.md · 手算：1−KM 比 CIF 高多少",
+        "note": "构造算例，不是真实队列结果；6 例虚构患者、2 例死亡竞争事件，0.0417 的差距只演示方向，真实高估幅度取决于竞争事件比例与随访长度。"
+      }
+    ],
+    "4.6": [
+      {
+        "id": "4.6-c1",
+        "claim": "时依治疗需用随时间更新的逆概率权重（stabilized weights）拟合边际结构模型，并报告权重截断、SMD 与有效样本量。",
+        "support": "题录已核",
+        "sources": [
+          37
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.6 · 4.6.1 IPTW + 边际结构模型（时依混杂）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S37 为 Robins 等 2000，权重截断、SMD 与有效样本量的报告要求按本页 §4.6.1 必报项，具体阈值未逐条复核。"
+      },
+      {
+        "id": "4.6-c2",
+        "claim": "目标试验模拟要求显式写出纳入/排除、治疗策略、随访、结局、因果对比与分析计划六要素，并报告每个策略的入组人数与删失权重。",
+        "support": "题录已核",
+        "sources": [
+          38
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.6 · 4.6.2 目标试验模拟（target trial emulation）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S38 为 Hernán & Robins 2016，六要素清单与报告项按本页 §4.6.0/§4.6.2 写死，clone-censor-weight 与宽限期敏感性分析的实现细节未复核。"
+      },
+      {
+        "id": "4.6-c3",
+        "claim": "预测模型里的治疗变量系数不得读成因果效应；结论须把“预测关联”与“因果效应”分两栏写。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/4-6.md · 把 4.6 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；对应 taxonomy §4.6 的边界说明与 extra 末段的两栏写法。"
+      },
+      {
+        "id": "4.6-c4",
+        "claim": "在 200 例两层构造数据中，未加权 SMD≈0.408，IPTW 后 SMD=0，有效样本量 ESS≈192，低于原始 200。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-6.md · 手算：一层 IPTW 权重怎样把两组拉平",
+        "note": "构造算例，不是真实队列结果；200 例分层数据与 P(治疗) 均为教学构造，ESS 损失随权重分布变化。"
+      }
+    ],
+    "4.7": [
+      {
+        "id": "4.7-c1",
+        "claim": "把随机划分写成“外部验证”是错误命名：同一机构的随机划分属于内部验证，不检验跨中心或跨时间的泛化能力。",
+        "support": "题录已核",
+        "sources": [
+          39,
+          40
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.7 · 4.7.1 时间外推验证（temporal validation）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S39 为 Steyerberg & Vergouwe 2014、S40 为 Royston & Altman 2013，验证类型的本站三选一写法见 §4.7.0。"
+      },
+      {
+        "id": "4.7-c2",
+        "claim": "嵌套 CV 用外层评估、内层调参与筛选；在全数据上选特征再 CV 会让误差估计偏乐观。",
+        "support": "题录已核",
+        "sources": [
+          23
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.7 · 4.7.3 嵌套 CV 与样本量（EPV 的真实下限）",
+        "note": "只确认题录/文献身份，未逐段核对原文；S23 为 Varma & Simon 2006，内层/外层折数与重复次数需按研究预注册。"
+      },
+      {
+        "id": "4.7-c3",
+        "claim": "所有预处理（z-score、ComBat、特征筛选、超参搜索）只在训练折内拟合，验证折只做 transform，模型与参数全部冻结。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/4-7.md · 把 4.7 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；对应 taxonomy §5 的时间泄漏清单与 §4.7 的验证流程。"
+      },
+      {
+        "id": "4.7-c4",
+        "claim": "按日期切分的 300 例构造队列中，训练集 180 例/72 事件（40%），验证集 120 例/36 事件（30%）；验证集事件数少会使校准斜率与 C-index 的置信区间变宽。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-7.md · 手算：按日期切分后事件数还够不够",
+        "note": "构造算例，不是真实队列结果；300 例由确定性规则生成，事件率与区间宽度仅用于演示切分核算。"
+      }
+    ],
+    "4.8": [
+      {
+        "id": "4.8-c1",
+        "claim": "DCA 的净收益 NB = TP/N − FP/N × pt/(1−pt)，其中 TP、FP 分别是真阳性和假阳性人数，N 是总人数；TP/N、FP/N 不等于以阳性组或阴性组人数为分母的 TPR、FPR。必须同时画 treat-all 与 treat-none 两条参照线。",
+        "support": "题录已核",
+        "sources": [
+          28
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.8 · 4.8.1 DCA 与净收益",
+        "note": "只确认题录/文献身份，未逐段核对原文；S28 为 Vickers & Elkin 2006，净收益公式以本页转述为准。固定二元规则的 TP/FP 固定；概率模型需在每个 pt 按预测概率重新判阳性并重新计算 TP/FP。treat-all / treat-none 两条参照线是本站 §4.8.0 必报项。"
+      },
+      {
+        "id": "4.8-c2",
+        "claim": "NRI/IDI 能否作为增量证据存在冲突：Pencina 等视其为增量指标，Pepe 等认为即使无新增信息也常显著为正、p 值会误导。",
+        "support": "冲突",
+        "sources": [
+          29,
+          30
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.8 · 4.8.3 NRI / IDI 的正确用法与陷阱",
+        "note": "只确认题录/文献身份，未逐段核对原文；两篇分别支撑 Pencina 的增量主张与 Pepe 等的反对意见，本页未逐段复核 Pepe 等的推导；§9.2 将分歧登记为冲突，本站处理为 NRI/IDI 只作描述、不作主要终点。"
+      },
+      {
+        "id": "4.8-c3",
+        "claim": "增量评价用 ΔAUC + 校准 + 净收益三件套，NRI/IDI 只放在描述性附录。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/4-8.md · 把 4.8 变成一次可复现练习",
+        "note": "本站评价规则，不冒充文献结论；对应 §4.8.3 的项目立场与 extra 末段的报告要求。"
+      },
+      {
+        "id": "4.8-c4",
+        "claim": "在评估一条固定二元决策规则的 100 例、20 事件构造数据中，阳性判定及 TP/FP 固定；pt=0.20 时该规则净收益 0.075，全治与全不治均为 0；pt=0.50 时该规则净收益 −0.06。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-8.md · 手算：阈值 0.20 时三个策略的净收益",
+        "note": "构造算例，不是真实队列结果；100 例虚构数据中 30 例判阳性、其中 12 例真阳性。本例评估一条固定二元决策规则；改变阈值概率只改变假阳性代价权重，阳性判定和 TP/FP 保持不变。若评估输出风险概率的模型，需要在每个 pt 按预测概率重新判阳性，并重新计算 TP/FP。"
+      }
+    ],
+    "4.9": [
+      {
+        "id": "4.9-c1",
+        "claim": "marker-based 设计只入组标志物阳性者，结论不能外推到阴性人群；marker-strategy 设计能估计全人群效应，但样本量更大。",
+        "support": "题录已核",
+        "sources": [
+          43,
+          44
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.9 · 4.9.1 marker-based 设计 vs marker-strategy 设计",
+        "note": "只确认题录/文献身份，未逐段核对原文；S43 为 Freidlin 等 2010、S44 为 Simon 2010，两种设计的效能比较数值未在本页复核。"
+      },
+      {
+        "id": "4.9-c2",
+        "claim": "富集后的样本量应按标志物阳性率、富集内效应量与全人群效应量重算，不能直接把全人群 HR 套到富集人群。",
+        "support": "题录已核",
+        "sources": [
+          45,
+          46
+        ],
+        "location": "docs/taxonomy/04-longitudinal.md §4.9 · 4.9.2 富集后的样本量与效应量重算",
+        "note": "只确认题录/文献身份，未逐段核对原文；S45 为 Simon & Maitournam 2004、S46 为 Maitournam & Simon 2005，HR 与阳性率的具体换算需回原文。"
+      },
+      {
+        "id": "4.9-c3",
+        "claim": "富集设计必须在试验开始前冻结入组模型版本，并预注册标志物切点。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/04-longitudinal.md §4.9 · 4.9.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；对应 §4.9.0 的模型冻结与切点预注册写死项。"
+      },
+      {
+        "id": "4.9-c4",
+        "claim": "在所需事件 60、富集事件率 0.40、全人群事件率 0.20、阳性率 0.25 的构造情景中，富集设计 N=150、全人群设计 N=300，需筛查 600 例，NNS=4。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/4-9.md · 手算：富集后样本量、筛查量与 NNS",
+        "note": "构造算例，不是真实队列结果；采用简化的“事件数 ÷ 事件率”算法，不是完整设计公式，真实设计还需处理随访时间、删失与效能。"
+      }
+    ],
+    "5.1": [
+      {
+        "id": "5.1-c1",
+        "claim": "预训练的主要收益常常是收敛更快，而不是最终指标更高；只报最终指标不报收敛速度会低估其价值。",
+        "support": "题录已核",
+        "sources": [
+          3
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.1 · 5.1.0 写死项",
+        "note": "只确认题录，未逐段核对原文：S3 为 He 等 2018（arXiv 1811.08883），来源表仅核实 arXiv API 返回题名一致；本条不支持任何具体收敛增益幅度，也不能外推到所有预训练设定。“必须同时报收敛速度”另见 §5.1.0 的写死项。"
+      },
+      {
+        "id": "5.1-c2",
+        "claim": "浅层特征更通用、深层特征更任务特异，层的可迁移性随层距离衰减。",
+        "support": "题录已核",
+        "sources": [
+          2
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.1 · 5.1.1 ImageNet 预训练 vs 医学自监督/领域内预训练",
+        "note": "只确认题录，未逐段核对原文：S2 为 Yosinski 等 2014（NIPS，arXiv 1411.1792），来源表仅核实题名与载体；不同架构上的衰减幅度未核，不能当作定量规律。"
+      },
+      {
+        "id": "5.1-c3",
+        "claim": "本站写死：随机初始化、ImageNet 预训练、医学自监督三种初始化必须在同一 epoch 预算下并列报告，三者缺一不可。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.1 · 5.1.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；它规定比较方式与必报对照，不声称哪种初始化更优。"
+      },
+      {
+        "id": "5.1-c4",
+        "claim": "构造算例中 k=20、100 epoch 预算、M_ext0=0.70 时，随机初始化、ImageNet 与医学自监督的 Δ_adapt 分别为 −0.07、+0.02、+0.05，早停 epoch 分别为 95、40、32。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-1.md · 手算：同一笔预算怎样拆成最终收益与收敛收益",
+        "note": "构造算例，不是真实队列结果；这是教学构造数据，表中 0.03 的最终差距仍需患者级配对 bootstrap 的 95% CI 才能判断是否抽样噪声。"
+      }
+    ],
+    "5.2": [
+      {
+        "id": "5.2-c1",
+        "claim": "域对抗（梯度反转加域判别器）是 UDA 中特征边缘分布对齐的代表方法之一。",
+        "support": "题录已核",
+        "sources": [
+          9,
+          17
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.2 · 5.2.1 分布对齐：对抗式与矩匹配",
+        "note": "只确认题录，未逐段核对原文：S9 为 Ganin & Lempitsky 2014（arXiv 1409.7495），S17 为 Guan & Liu 2022 综述；机制细节与提升幅度未核，不能引用具体数值。"
+      },
+      {
+        "id": "5.2-c2",
+        "claim": "CycleGAN 类循环一致性非配对翻译与 CyCADA 的翻译后语义适应，是像素空间图像级对齐的代表路线。",
+        "support": "题录已核",
+        "sources": [
+          45,
+          14
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.2 · 5.2.2 图像级翻译式对齐（像素空间）",
+        "note": "只确认题录，未逐段核对原文：S45 为 CycleGAN（Zhu 等 2017，arXiv 1703.10593），S14 为 CyCADA（Hoffman 等 2017，arXiv 1711.03213）；本条不涉及病灶保真的定量结论（源稿标待核）。"
+      },
+      {
+        "id": "5.2-c3",
+        "claim": "本站写死：UDA 至少并列报告不微调外部基线、只重估目标域 BN 统计、以及一个显式对齐方法三组结果。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.2 · 5.2.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；三组对照用于区分适配收益与最便宜的统计量重估。"
+      },
+      {
+        "id": "5.2-c4",
+        "claim": "构造算例中 M_int=0.90、M_ext0=0.70 时，域对抗的 Δ_adapt=+0.06、源域回退 0.040；只重估 BN 统计的 Δ_adapt=+0.03、源域回退 0.002。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-2.md · 手算：目标域涨点不等于适配成功",
+        "note": "构造算例，不是真实队列结果；这是 AUC 教学构造数据，是否可宣称成功取决于实验前写死的源域回退阈值。"
+      }
+    ],
+    "5.3": [
+      {
+        "id": "5.3-c1",
+        "claim": "IRM 的失效风险与惩罚系数 λ 及优化细节有关，报告 λ 敏感性有助于复现。",
+        "support": "题录已核",
+        "sources": [
+          19
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.3 · 5.3.1 不变性正则：IRM / v-REx 与其失效条件",
+        "note": "只确认题录，未逐段核对原文：S19 为 Rosenfeld 等 2020（arXiv 2010.05761）；具体反例构造与 λ 敏感性曲线未核，不能引用其数值。"
+      },
+      {
+        "id": "5.3-c2",
+        "claim": "MixStyle 的特征统计混合风格增广与拼图式自监督 pretext，是 DG 的代表性方法。",
+        "support": "题录已核",
+        "sources": [
+          21,
+          22
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.3 · 5.3.2 数据增广与风格随机化",
+        "note": "只确认题录，未逐段核对原文：S21 为 MixStyle（Zhou 等 2021，arXiv 2104.02008），S22 为拼图式 DG（Carlucci 等 2019，arXiv 1903.06864）；最优增广强度在源稿中标待核。"
+      },
+      {
+        "id": "5.3-c3",
+        "claim": "本站写死：DG 采用 leave-one-domain-out 逐域留出，模型选择与早停只用源域验证集，留出域只在最后评一次。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.3 · 5.3.4 DG 的公平评测协议（这一节决定前面三节的结论可不可信）",
+        "note": "本站评价规则，不冒充文献结论；这是 §5.3.4 的评测协议，不能把它写成“已证实的排名结论”。"
+      },
+      {
+        "id": "5.3-c4",
+        "claim": "构造算例中方法 X 在 A、B 域分别 +0.02、+0.01，在 C 域 −0.05，平均 Δ≈−0.007；方法 Y 平均 +0.003、最差域为 0。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-3.md · 手算：三个留出域的平均 Δ 会掩盖什么",
+        "note": "构造算例，不是真实队列结果；这是留出域 AUC 的教学构造数据，逐域报告与最差域才是选择依据。"
+      }
+    ],
+    "5.4": [
+      {
+        "id": "5.4-c1",
+        "claim": "Tent 只更新 BN 仿射参数，并以预测熵最小化为目标做测试时适应。",
+        "support": "题录已核",
+        "sources": [
+          27
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.4 · 5.4.2 熵最小化系（Tent / SAR）与崩溃风险",
+        "note": "只确认题录，未逐段核对原文：S27 为 Wang 等 2020（arXiv 2006.10726）；原文实验与提升数值未核，不能引用具体收益。"
+      },
+      {
+        "id": "5.4-c2",
+        "claim": "持续 TTA 可能遗忘源域能力，回测旧域的指标可用于量化遗忘。",
+        "support": "题录已核",
+        "sources": [
+          29,
+          31
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.4 · 5.4.4 持续/在线 TTA 与误差累积",
+        "note": "只确认题录，未逐段核对原文：S29 为 CoTTA（Wang 等 2022，arXiv 2203.13591），S31 为 NOTE（Gong 等 2022，DOI 10.52202/068431-1976）；遗忘量级在源稿中标待核。"
+      },
+      {
+        "id": "5.4-c3",
+        "claim": "本站写死：batch<8 时必须同时报告“更新 BN 统计”与“冻结 BN 统计”两组对照。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.4 · 5.4.1 BN 统计更新与 batch 大小的耦合（本方向第一坑）",
+        "note": "本站评价规则，不冒充文献结论；源稿明确说明该条未找到可引用定量文献（§9.1），不冒充文献结论。"
+      },
+      {
+        "id": "5.4-c4",
+        "claim": "构造算例中两个单样本 patch（像素 10/14 与 100/104）在 batch=1 下标准化后都变成 −1/+1，个体强度差异被抹掉。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-4.md · 手算：batch=1 的归一化为什么把两个样本抹成一样",
+        "note": "构造算例，不是真实队列结果；每个 patch 只有两个像素，演示的是归一化算术，不是 TTA 性能实验。"
+      }
+    ],
+    "5.5": [
+      {
+        "id": "5.5-c1",
+        "claim": "FedAvg 先在本地做多步 SGD 再平均参数；FedProx 用近端项、SCAFFOLD 用控制变量处理异构。",
+        "support": "题录已核",
+        "sources": [
+          33,
+          34,
+          35
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.5 · 5.5.1 FedAvg / FedProx / SCAFFOLD：非 i.i.d. 下的收敛与精度",
+        "note": "只确认题录，未逐段核对原文：S33 为 FedAvg（McMahan 等 2016，arXiv 1602.05629），S34 为 FedProx（Li 等 2018，arXiv 1812.06127），S35 为 SCAFFOLD（Karimireddy 等 2019，arXiv 1910.06378）；精度差距量级未核。"
+      },
+      {
+        "id": "5.5-c2",
+        "claim": "特征异构可用本地 BN/仿射参数（FedBN）或模型对比式本地正则（MOON）处理，个性化联邦是更一般的框架。",
+        "support": "题录已核",
+        "sources": [
+          36,
+          37,
+          41
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.5 · 5.5.2 特征异构（扫描仪效应）与个性化联邦",
+        "note": "只确认题录，未逐段核对原文：S36 为 FedBN（Li 等 2021，arXiv 2102.07623），S37 为 MOON（Li 等 2021，arXiv 2103.16257），S41 为 Kairouz 等 2021 综述；相对收益在源稿中标待核。"
+      },
+      {
+        "id": "5.5-c3",
+        "claim": "本站写死：联邦实验必须报告最差中心，且强制对照包括单中心、集中式上界、FedAvg 与一个异构处理方法。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.5 · 5.5.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；只报全局平均会掩盖小中心失败，故把最差中心列为主报项。"
+      },
+      {
+        "id": "5.5-c4",
+        "claim": "构造算例中三中心加权平均准确率 0.8825、等权 0.8167、最差中心 0.70，加权平均与最差中心相差 0.1825。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-5.md · 手算：加权平均怎样把小中心藏起来",
+        "note": "构造算例，不是真实队列结果；三中心 n=800/150/50、准确率 0.90/0.85/0.70 均为演示值。"
+      }
+    ],
+    "5.6": [
+      {
+        "id": "5.6-c1",
+        "claim": "ComBat 用经验贝叶斯位置-尺度校正在协变量保护下估计批次参数，并已推广到多中心扩散 MRI。",
+        "support": "题录已核",
+        "sources": [
+          42,
+          43
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.6 · 5.6.2 统计 harmonization（ComBat 系）与它的泄漏陷阱",
+        "note": "只确认题录，未逐段核对原文：S42 为 Johnson 等 2007（DOI 10.1093/biostatistics/kxj037），S43 为 Fortin 等 2017（DOI 10.1016/j.neuroimage.2017.08.047）；推导与验证数值未核。"
+      },
+      {
+        "id": "5.6-c2",
+        "claim": "按 IBSI 统一特征定义与参数并公开，可与 harmonization 组合成特征层面的可比化协议。",
+        "support": "题录已核",
+        "sources": [
+          42,
+          44
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.6 · 5.6.4 特征层面的可比性：IBSI 命名 + harmonization 的组合协议",
+        "note": "只确认题录，未逐段核对原文：S44 为 Zwanenburg 等 2020（Radiology，DOI 10.1148/radiol.2020191145），S42 为 Johnson 等 ComBat（Biostatistics 2007）；IBSI 定义与公开部分由 S44 支撑，harmonization 部分由 S42 支撑；两者组合成协议是本站的方法组合，不是仅凭单篇文献得出的结论，组合协议的实证仍待核（源稿标 ⚠️）。"
+      },
+      {
+        "id": "5.6-c3",
+        "claim": "本站写死：harmonization 参数只能在训练折估计，测试折只做 transform；全数据估参并报外部验证属于泄漏。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.6 · 5.6.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；与 04 §6.2 的 ComBat 约定同源，不声称指南如此规定。"
+      },
+      {
+        "id": "5.6-c4",
+        "claim": "构造算例中扫描仪 A 的特征均值为 100、标准差为 10，扫描仪 B 为 120、15，B 上 135 的病例经位置-尺度校正后为 110。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-6.md · 手算：位置-尺度校正在做什么，以及什么时候会抹掉真实差异",
+        "note": "构造算例，不是真实队列结果；两台扫描仪的教学数据，真实 ComBat 会同时估计批次与协变量，不能把这段当 ComBat 复现。"
+      },
+      {
+        "id": "5.6-c5",
+        "claim": "构造算例中若两个中心的病例比例相差很大且直接按中心平移，疾病造成的组间差会从 20 被压到约 7.2，说明必须保护疾病状态。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-6.md · 手算：位置-尺度校正在做什么，以及什么时候会抹掉真实差异",
+        "note": "构造算例，不是真实队列结果；A 中心 90% 病例、B 中心 10% 病例、疾病使特征升高 20 均为教学构造值，用于演示批次与标签混杂。"
+      }
+    ],
+    "5.7": [
+      {
+        "id": "5.7-c1",
+        "claim": "亚组性能差距应分亚组重算指标并给出差距及置信区间，而不是只列各组值。",
+        "support": "题录已核",
+        "sources": [
+          47,
+          49
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.7 · 5.7.2 亚组性能差距：欠诊断与服务不足人群",
+        "note": "只确认题录，未逐段核对原文：S47 为 Seyyed-Kalantari 等 2021（Nat Med，DOI 10.1038/s41591-021-01595-0），S49 为 CheXclusion（PSB 2021）；本项目数据上的差距量级在源稿中标待核。“应报亚组差距与 CI”的强制口径同时见 §5.7.0 必报（P4/P7，属本站项目约定）。"
+      },
+      {
+        "id": "5.7-c2",
+        "claim": "人口学平价、机会均等与校准在基础比率不同时不能同时满足，选择哪个公平性定义是价值判断而非纯技术选择。",
+        "support": "题录已核",
+        "sources": [
+          51
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.7 · 5.7.4 公平性约束的不可兼容性（写进讨论，不写进方法）",
+        "note": "只确认题录，未逐段核对原文：S51 为 Friedler 等 2021（Commun ACM，DOI 10.1145/3433949）；不可能性定理的具体数学表述在源稿中标待核。"
+      },
+      {
+        "id": "5.7-c3",
+        "claim": "受保护属性即使未采集，也可能由影像推断；字段缺失不构成“无偏”的证据。",
+        "support": "题录已核",
+        "sources": [
+          48
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.7 · 5.7.3 受保护属性可推断性与\"去偏即删信息\"的风险",
+        "note": "只确认题录，未逐段核对原文：S48 为 Gichoya 等 2022（Lancet Digit Health，DOI 10.1016/S2589-7500(22)00063-2）；属性预测的具体 AUC 未核（源稿标待核）。"
+      },
+      {
+        "id": "5.7-c4",
+        "claim": "本站写死：亚组必须在实验前预先指定；亚组 n<30 只进附录，不能据此下“该群体性能差”的结论。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.7 · 5.7.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；依据 P7 与 §5.7.0 的写死项，避免事后切亚组。"
+      },
+      {
+        "id": "5.7-c5",
+        "claim": "构造算例中固定 sens=0.80、spec=0.90，患病率 30%/10%/5%/1% 对应 PPV 0.774/0.471/0.296/0.075、NPV 0.913/0.976/0.988/0.998。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-7.md · 手算：同一 sens/spec 在四档患病率下的 PPV/NPV",
+        "note": "构造算例，不是真实队列结果；由 Bayes 公式直接计算（§9.4 已复算前三档），真实报告还需目标人群患病率来源。"
+      }
+    ],
+    "5.8": [
+      {
+        "id": "5.8-c1",
+        "claim": "Δ_ext、Δ_adapt 与残余差距分别以 M_int、M_ext0、M_int 为参照。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/5-8.md · 先分清：三个 Δ 的零点",
+        "note": "本站统一评价模板的定义式，不冒充文献结论。"
+      },
+      {
+        "id": "5.8-c2",
+        "claim": "外部验证必须报告不微调基线 M_ext0，否则无法区分域偏移与适配收益。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.8 · 5.8.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；§5.8.0 把不微调基线 M_ext0 写成强制起点，§8.3 规定缺 M_ext0 的报告表直接判无效。"
+      },
+      {
+        "id": "5.8-c3",
+        "claim": "跨中心 Δ 应给配对 bootstrap 95% CI，并先说明最小可检测差异。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/lesson-extras/5-8.md · 能运行的最小核对代码",
+        "note": "本站评价规则；bootstrap 次数、重采样单位和最小可检测差异须在方案中写死。"
+      },
+      {
+        "id": "5.8-c4",
+        "claim": "hidden stratification 会让总体指标掩盖亚组失败。",
+        "support": "题录已核",
+        "sources": [
+          46
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.8 · 5.8.4 偏移分解：协变量 vs 标签分布 vs 概念，以及 hidden stratification",
+        "note": "仅题录核对：S46 为 hidden stratification 的数据集/实证论文；本页 §5.8.4 用它说明总体指标会掩盖亚组失败，未逐段复核原文实验。"
+      },
+      {
+        "id": "5.8-c5",
+        "claim": "域偏移评价应把校准漂移与阈值漂移分开报告。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.8 · 5.8.3 校准漂移与阈值漂移必须分开报",
+        "note": "本站评价规则，不冒充文献结论；P5/§5.8.3 要求把校准斜率/截距、固定源域阈值下的 sens/spec、目标域重选阈值后的 sens/spec 分开报告。S53 为 NEJM 评论（仅 Crossref 题录核对），其正文未涉及阈值漂移，不能作为本报告要求的直接依据。"
+      }
+    ],
+    "5.9": [
+      {
+        "id": "5.9-c1",
+        "claim": "可提示分割基础模型接受点/框/掩膜提示，医学适配版在其基础上用医学数据微调。",
+        "support": "题录已核",
+        "sources": [
+          61,
+          62
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.9 · 5.9.1 零样本直接迁移与提示构造",
+        "note": "只确认题录，未逐段核对原文：S61 为 SAM（Kirillov 等 2023，arXiv 2304.02643），S62 为 MedSAM（Ma 等 2024，DOI 10.1038/s41467-024-44824-z）；零样本 Dice 的具体范围在源稿中标待核。"
+      },
+      {
+        "id": "5.9-c2",
+        "claim": "少样本分割可用超像素/自监督在无标注医学数据上训练，或用 UniverSeg 这类以支持集为条件的通用框架。",
+        "support": "题录已核",
+        "sources": [
+          65,
+          66
+        ],
+        "location": "docs/taxonomy/05-generalization.md §5.9 · 5.9.3 少样本（1–5 shot）路线：自监督/超像素先验 vs 直接微调",
+        "note": "只确认题录，未逐段核对原文：S65 为 UniverSeg（Butoi 等 2023，DOI 10.1109/iccv51070.2023.01960），S66 为 Ouyang 等 2020（arXiv 2007.09886）；k-shot 曲线形状在源稿中标待核。"
+      },
+      {
+        "id": "5.9-c3",
+        "claim": "本站写死：零样本与少样本结果必须分开标注报告，且不得用目标域测试集构造提示或示例。",
+        "support": "项目约定",
+        "sources": [],
+        "location": "docs/taxonomy/05-generalization.md §5.9 · 5.9.0 写死项",
+        "note": "本站评价规则，不冒充文献结论；这条防止把两种数据条件混表，也防止提示工程泄漏。"
+      },
+      {
+        "id": "5.9-c4",
+        "claim": "构造算例中 5 次支持集抽样的 Dice 为 0.62/0.71/0.58/0.66/0.74，均值 0.662、标准差约 0.058；只报最好的 0.74 会比均值高约 7.8 个 Dice 点。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-9.md · 手算：支持集抽样与“最好一组”的虚高",
+        "note": "构造算例，不是真实队列结果；k=5 的 5 次抽样，支持集抽样少于 5 次时这个方差本身也不可信。"
+      },
+      {
+        "id": "5.9-c5",
+        "claim": "构造算例中 oracle prompt 的 Dice 为 0.82、自动提示为 0.71，相差 0.11；把 0.82 写成零样本能力会把真值提示的功劳算进模型。",
+        "support": "教学构造",
+        "sources": [],
+        "location": "docs/lesson-extras/5-9.md · 手算：支持集抽样与“最好一组”的虚高",
+        "note": "构造算例，不是真实队列结果；oracle prompt 用真值掩膜生成，不能当作部署条件下的零样本能力。"
+      }
+    ]
+  }
+}

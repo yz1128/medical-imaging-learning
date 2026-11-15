@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.5</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.5 课 / 9</span><h1>交互式与提示式分割</h1><p class="lesson-scope">范围提示：SAM 系 click/box prompt；用「IoU–交互次数」曲线评估</p><div class="lesson-summary"><p><strong>一句话定位</strong>：给点、框、涂鸦，多轮交互修出掩膜。</p>
 <p><strong>必报指标</strong>：IoU–点击数曲线、NoC@85/90、单轮延迟。</p>
-<p><strong>典型实现</strong>：RITM [S21]、MedSAM [S24]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-5-1">1.5.1 点击式迭代细化（经典交互分割）</a><a href="#section-1-5-2">1.5.2 提示式基础模型的零样本 / 少样本迁移</a><a href="#section-1-5-3">1.5.3 3D 稀疏标注传播与体积交互</a><a href="#section-1-5-4">1.5.4 交互式评价口径（人机协同的度量）</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：RITM [S21]、MedSAM [S24]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="1.5"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>说清交互式与提示式分割的提示类型、交互轮数与评价单位</li><li>复算 IoU-点击数曲线与 NoC@85/90，解释首点 IoU 为何不能单独决定模型优劣</li><li>设计一份写清模拟器、提示扰动与延迟的可复现交互实验</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-segmentation-foundation.html#section-0">第 0 课：指标报法与文档约定</a> · <a href="direction-segmentation-1-1.html">1.1 器官与解剖结构分割</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清提示类型、交互轮数与交互成本，不把首点 IoU 当成全部结论。</p><ol class="lesson-layer-links"><li><a href="#topic-1-5">先分清：提示类型、交互轮数与评价单位</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">手算两条 IoU-点击数曲线的 NoC，再运行代码核对目标阈值与结果。</p><ol class="lesson-layer-links"><li><a href="#topic-1-6">手算：IoU-点击数曲线与 NoC@85/90</a></li><li><a href="#topic-1-7">能运行的 NoC 核对代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把模拟器、提示扰动、延迟与用户研究写进一份可复现的交互实验。</p><ol class="lesson-layer-links"><li><a href="#topic-1-8">把 1.5 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-segmentation-1-6.html">1.6 不确定性估计与失败检测 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-5-1">1.5.1 点击式迭代细化（经典交互分割）</a><a href="#section-1-5-2">1.5.2 提示式基础模型的零样本 / 少样本迁移</a><a href="#section-1-5-3">1.5.3 3D 稀疏标注传播与体积交互</a><a href="#section-1-5-4">1.5.4 交互式评价口径（人机协同的度量）</a><a href="#topic-1-5">先分清：提示类型、交互轮数与评价单位</a><a href="#topic-1-6">手算：IoU-点击数曲线与 NoC@85/90</a><a href="#topic-1-7">能运行的 NoC 核对代码</a><a href="#topic-1-8">把 1.5 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-1-5">从问题到复现</h2><p><strong>输入/输出</strong>：输入图像 + 用户提示（点/框/涂鸦/文本提示），输出掩膜；多轮交互时每轮都可追加提示。
 <strong>任务设定</strong>：2D 或 3D；监督强度 = 全监督（在交互数据集上训练）或 zero-shot（基础模型直接推理）；<strong>有交互</strong>，交互成本本身是评估对象。
 <strong>临床动机</strong>：临床医生的实际工作流是"点几下修一下"，而非一次性全自动；交互式工具能把标注时间从小时级压到分钟级，同时产出可用于再训练的标注。</p>
@@ -40,16 +41,84 @@
 <li><strong>该主题特有的坑</strong>：① 论文里的"交互次数"是模拟器生成的，与真实医生点击分布差异很大，不能直接当临床成本；② 只看 NoC 会奖励"过度贴合提示"的模型，实际医生更需要在模型错的地方能纠正——评估集必须包含难例；③ 交互实验的样本量通常极小（几位医生、几十例），结论常落在置信区间内，必须报方差。</li>
 <li><strong>最小可复现实验</strong>：数据 30–50 例 AMOS 病例；基线 两个交互模型 + 纯人工勾画；主指标 NoC@90 + 人机合计时间；无需训练，1 天可完成。</li>
 <li><strong>来源</strong>：<a href="#source-s20">S20</a> <a href="#source-s21">S21</a> <a href="#source-s22">S22</a>（指标定义的实践来源）</li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.5.1 点击式迭代细化（经典交互分割）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.5.4 交互式评价口径（人机协同的度量）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s20">[S20] <a href="https://arxiv.org/abs/1603.04042" target="_blank" rel="noopener">Xu 等, Deep Interactive Object Selection</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s21">[S21] <a href="https://arxiv.org/abs/2102.06583" target="_blank" rel="noopener">Sofiiuk 等, Reviving Iterative Training with Mask Guidance for Interactive Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s22">[S22] <a href="https://doi.org/10.1109/CVPR52688.2022.00136" target="_blank" rel="noopener">Chen 等, FocalClick: Towards Practical Interactive Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s23">[S23] <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener">Kirillov 等, Segment Anything</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s24">[S24] <a href="https://doi.org/10.1038/s41467-024-44824-z" target="_blank" rel="noopener">Ma 等, Segment Anything in Medical Images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s25">[S25] <a href="https://arxiv.org/abs/2308.16184" target="_blank" rel="noopener">Cheng 等, SAM-Med2D</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s26">[S26] <a href="https://arxiv.org/abs/2310.15161" target="_blank" rel="noopener">Wang 等, SAM-Med3D: Towards General-purpose Segmentation Models for Volumetric Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2503.08373" target="_blank" rel="noopener">Isensee 等, nnInteractive: Redefining 3D Promptable Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-1-5">先分清：提示类型、交互轮数与评价单位</h3>
+<p>交互式分割把“一次前向”改成“人给提示、模型改掩膜”的循环。提示可以是点、框、涂鸦、掩膜或文本；任务可以是 2D 切片，也可以是 3D 体积 <a href="#source-s20">S20</a><a href="#source-s23">S23</a><a href="#source-s27">S27</a>。评价对象因此多了一个维度：交互成本。单点 IoU 高，只说明某一轮猜得准；它回答不了“医生点几下才能达到可用精度”，也区分不了“点一下就好”和“点二十下才好”。</p>
+<p>本课的主指标写成三行：IoU-vs-点击数曲线、NoC@85/NoC@90（达到 0.85/0.90 IoU 所需点击数）、首点 IoU 与单轮延迟。3D 场景按“交互轮数”计，不按体素点击数计，否则数字会被切片数放大。提示式基础模型还要分清 zero-shot、少样本微调与同分布测试：MedSAM 在医学掩膜上微调 SAM <a href="#source-s24">S24</a>，SAM-Med2D/3D 面向 2D/3D 重训 <a href="#source-s25">S25</a><a href="#source-s26">S26</a>，nnInteractive 把点、涂鸦、框和 3D 掩膜统一成体积交互 <a href="#source-s27">S27</a>。训练时的交互模拟器决定了测试成绩，模拟规则必须写清 <a href="#source-s20">S20</a><a href="#source-s21">S21</a><a href="#source-s22">S22</a>。</p>
+<h3 id="topic-1-6">手算：IoU-点击数曲线与 NoC@85/90</h3>
+<p><strong>教学构造数据</strong>：两个模型在同一目标上的逐轮 IoU 如下。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">第 1 点</th>
+<th style="text-align: right;">第 2 点</th>
+<th style="text-align: right;">第 3 点</th>
+<th style="text-align: right;">第 4 点</th>
+<th style="text-align: right;">第 5 点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>模型 B 的首点 IoU 更高（0.76 &gt; 0.62），但 NoC@90 永远达不到。</li>
+<li>模型 A 的 NoC@85=3、NoC@90=4；模型 B 的 NoC@85=3、NoC@90 不存在。</li>
+<li>若只看首点 IoU，会选 B；若目标是 0.90，A 才是可用模型。</li>
+</ul>
+<p>这说明首点 IoU 与交互效率回答两个不同问题。报告时必须把两者并列，并给出目标阈值；只报首点 IoU 等于假设“点一下就结束”，与临床多轮修正的工作流不符。</p>
+<h3 id="topic-1-7">能运行的 NoC 核对代码</h3>
+<p>下段保存为 <code>check_noc.py</code>，用 <code>python check_noc.py</code> 运行。它复算上面的曲线与 NoC。</p>
+<pre><code class="language-python">def noc(curve, target):
+    for clicks, value in enumerate(curve, 1):
+        if value &gt;= target:
+            return clicks
+    return None
+
+
+curves = {
+    "A": [0.62, 0.80, 0.86, 0.90, 0.91],
+    "B": [0.76, 0.84, 0.85, 0.85],
+}
+
+for name, curve in curves.items():
+    print(f"{name} first_iou={curve[0]:.2f} "
+          f"NoC@85={noc(curve, 0.85)} NoC@90={noc(curve, 0.90)}")
+
+assert noc(curves["A"], 0.85) == 3
+assert noc(curves["A"], 0.90) == 4
+assert noc(curves["B"], 0.85) == 3
+assert noc(curves["B"], 0.90) is None
+</code></pre>
+<p>这段代码只核对 NoC 的定义。真实实验还要固定模拟器、每例的初始提示位置、停止规则和目标阈值，并把首点 IoU、逐轮曲线与单轮延迟一起导出。3D 任务要按交互轮数记录，不能把每层点击直接相加当成体素级点击数。</p>
+<h3 id="topic-1-8">把 1.5 变成一次可复现练习</h3>
+<p>选 AMOS 的获准切片或公开交互分割集，先按患者划分，再固定模拟器：首点位置从真值内部采样还是从错误区域采样、每轮追加点的规则、最大轮数、停止条件。基线用 RITM 或 FocalClick 的官方权重 <a href="#source-s21">S21</a><a href="#source-s22">S22</a>；提示式基础模型用 MedSAM 的框提示做零样本对照 <a href="#source-s24">S24</a>，再与少样本微调、nnInteractive 的 3D 交互比较 <a href="#source-s27">S27</a><a href="#source-s26">S26</a>。主表报首点 IoU、NoC@85/90、IoU-vs-点击数曲线、单轮延迟与显存；另做提示扰动（同一目标改变点位置/框大小）下的 IoU 方差，避免把“对提示过拟合”当成精度。若做用户研究，写清病例数、标注者数、随机顺序与交叉设计，并报告标注者间差异和人机合计时间 <a href="#source-s20">S20</a><a href="#source-s22">S22</a>。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="1.5-q1" data-question-id="1.5-q1"><p class="question-meta">概念 · 选择题</p><h3>为什么首点 IoU 更高的模型不一定更好用？</h3><div class="quiz lesson-quiz" data-quiz data-answer="A" data-explain="交互式评价关注“达到目标精度需要多少轮”。首点高但曲线早平，说明模型不太会利用后续提示；另一个模型首点低但持续改进，可能更少点击达标。两者必须并列报告。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 首点 IoU 只描述第一轮；模型可能在后续轮次不再提升，NoC@90 达不到，而另一个首点较低的模型反而更少点击即可达标</button><button type="button" class="quiz-option" data-choice="B">B. 首点 IoU 越高，推理延迟一定越大</button><button type="button" class="quiz-option" data-choice="C">C. NoC@85/90 只适用于三维任务</button><button type="button" class="quiz-option" data-choice="D">D. 交互式分割不需要固定停止规则</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：A. 首点 IoU 只描述第一轮；模型可能在后续轮次不再提升，NoC@90 达不到，而另一个首点较低的模型反而更少点击即可达标</p><p><strong>为什么</strong>：交互式评价关注“达到目标精度需要多少轮”。首点高但曲线早平，说明模型不太会利用后续提示；另一个模型首点低但持续改进，可能更少点击达标。两者必须并列报告。</p><p><strong>解题步骤</strong></p><ol><li>先看首点 IoU</li><li>再看 IoU-vs-点击数曲线是否继续上升</li><li>按目标阈值计算 NoC@85/90</li><li>结合单轮延迟与交互轮数下结论</li></ol><p><strong>常见误解</strong></p><ul><li>首点 IoU 是交互式分割的唯一主指标</li><li>NoC 越高说明交互效率越好</li><li>3D 任务的点击数可以直接按切片累加而不写轮数</li></ul><p><strong>自查点</strong></p><ul><li>我能解释首点 IoU 与 NoC 各自回答的问题</li><li>我能说出一个首点高但 NoC 差的曲线形态</li></ul></div></details></article><article class="lesson-question" id="1.5-q2" data-question-id="1.5-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：模型 A 的逐轮 IoU 为 0.62、0.80、0.86、0.90、0.91；模型 B 为 0.76、0.84、0.85、0.85。请分别计算首点 IoU、NoC@85 与 NoC@90，并说明目标为 0.90 时应选哪个模型。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：A：首点 IoU=0.62，NoC@85=3，NoC@90=4；B：首点 IoU=0.76，NoC@85=3，NoC@90 不存在。目标为 0.90 时选 A。</p><p><strong>为什么</strong>：NoC 是第一次达到阈值的点击数。B 的曲线在 0.85 处停住，永远达不到 0.90；A 第 4 点达到 0.90。若目标只有 0.85，两者都是 3 点，但 B 的首点体验更好，需要按目标阈值和延迟一起决定。</p><p><strong>解题步骤</strong></p><ol><li>读首点值：A=0.62，B=0.76</li><li>逐点比较阈值 0.85：A 第 3 点 0.86 首次达标，B 第 3 点 0.85 首次达标</li><li>逐点比较阈值 0.90：A 第 4 点 0.90 首次达标，B 无点达标</li><li>按目标 0.90 选择 A</li></ol><p><strong>常见误解</strong></p><ul><li>首点高就一定更好</li><li>0.85 达到后自动会达到 0.90</li><li>NoC 可以为无穷大或负数</li></ul><p><strong>自查点</strong></p><ul><li>我能不看答案复算两个模型的 NoC</li><li>我能说明目标阈值改变时选择会怎样变化</li></ul></div></details></article><article class="lesson-question" id="1.5-q3" data-question-id="1.5-q3"><p class="question-meta">解释 · 简答题</p><h3>训练时的交互模拟器为什么会直接影响测试成绩？请写出模拟器必须交代的至少三项设置，并说明怎样防止把模拟器优势误当成网络优势。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：模拟器决定每次点击加在哪里、点几轮、何时停止；这些规则会改变模型看到的提示分布，从而改变测试表现。必须交代：首点采样规则、后续点的采样规则（如从错误区域取点）、最大轮数与停止条件、提示形式（点/框/涂鸦）和距离图编码。防止误判的做法是：所有基线使用同一模拟器、报告模拟器配置、在另一套模拟器或真实医生点击子集上复测，并做提示扰动下的方差分析。</p><p><strong>为什么</strong>：网络本身没变，提示序列变了，成绩就会变。论文里的“提升”可能来自更聪明的模拟器，而不是更好的交互理解能力。</p><p><strong>解题步骤</strong></p><ol><li>写出模拟器生成提示的流程</li><li>列出首点、后续点、轮数与停止规则</li><li>让所有基线共用同一模拟器并公开配置</li><li>用第二套模拟器或真实点击复测，比较差距</li></ol><p><strong>常见误解</strong></p><ul><li>模拟器只是数据预处理，不影响结论</li><li>不同论文的 NoC 可以直接比较，不必看模拟器</li><li>真实医生点击与模拟点击分布相同</li></ul><p><strong>自查点</strong></p><ul><li>我能说出至少三项模拟器设置</li><li>我能设计一次跨模拟器的复测</li><li>我能解释为什么真实点击子集很重要</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>MedSAM 在 11 种模态、百万级医学掩膜上微调 SAM 的编码器-解码器，做通用医学提示分割。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；MedSAM 的微调数据构成与各模态性能未在本页复核。">题录已核</span></td><td><a href="#source-s24">[S24]</a></td><td>docs/taxonomy/01-spatial.md §1.5 · 1.5.2 提示式基础模型的零样本 / 少样本迁移</td><td>只确认题录，未逐段核对原文；MedSAM 的微调数据构成与各模态性能未在本页复核。</td></tr><tr><td>交互式分割一律报 IoU-vs-点击数曲线与 NoC@85/NoC@90，3D 场景按交互轮数计，不按体素点击数计。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；§0.2 写死交互式指标与 NoC 阈值，3D 按交互轮数计来自本课报告约定。">项目约定</span></td><td>—</td><td>docs/lesson-extras/1-5.md · 先分清：提示类型、交互轮数与评价单位</td><td>本站评价规则，不冒充文献结论；§0.2 写死交互式指标与 NoC 阈值，3D 按交互轮数计来自本课报告约定。</td></tr><tr><td>构造算例中，模型 A 首点 IoU 0.62 但 NoC@90=4；模型 B 首点 IoU 0.76 却永远达不到 IoU 0.90。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；两个模型的逐轮 IoU 均为该 h3 的假设值，真实交互曲线还取决于模拟器。">教学构造</span></td><td>—</td><td>docs/lesson-extras/1-5.md · 手算：IoU-点击数曲线与 NoC@85/90</td><td>构造算例，不是真实队列结果；两个模型的逐轮 IoU 均为该 h3 的假设值，真实交互曲线还取决于模拟器。</td></tr><tr><td>RITM 用掩膜引导的迭代训练策略，无需在线生成交互轨迹即可训练。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；RITM 的具体训练管线未在本页复核。">题录已核</span></td><td><a href="#source-s21">[S21]</a></td><td>docs/taxonomy/01-spatial.md §1.5 · 1.5.1 点击式迭代细化（经典交互分割）</td><td>只确认题录，未逐段核对原文；RITM 的具体训练管线未在本页复核。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s20">[S20] <a href="https://arxiv.org/abs/1603.04042" target="_blank" rel="noopener">Xu 等, Deep Interactive Object Selection</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s21">[S21] <a href="https://arxiv.org/abs/2102.06583" target="_blank" rel="noopener">Sofiiuk 等, Reviving Iterative Training with Mask Guidance for Interactive Segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s22">[S22] <a href="https://doi.org/10.1109/CVPR52688.2022.00136" target="_blank" rel="noopener">Chen 等, FocalClick: Towards Practical Interactive Image Segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s23">[S23] <a href="https://arxiv.org/abs/2304.02643" target="_blank" rel="noopener">Kirillov 等, Segment Anything</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1038/s41467-024-44824-z" target="_blank" rel="noopener">Ma 等, Segment Anything in Medical Images</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s25">[S25] <a href="https://arxiv.org/abs/2308.16184" target="_blank" rel="noopener">Cheng 等, SAM-Med2D</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s26">[S26] <a href="https://arxiv.org/abs/2310.15161" target="_blank" rel="noopener">Wang 等, SAM-Med3D: Towards General-purpose Segmentation Models for Volumetric Medical Image Segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s27">[S27] <a href="https://arxiv.org/abs/2503.08373" target="_blank" rel="noopener">Isensee 等, nnInteractive: Redefining 3D Promptable Segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-4.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-6.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

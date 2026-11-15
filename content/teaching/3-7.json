@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "3.7",
+  "objectives": [
+    "写清 Δ 的定义、参数一致性与 03/04 的职责边界",
+    "计算绝对差、比例差与独立误差传播，解释基线接近 0 时比例差为何不可用",
+    "设计含两端稳定性、时间窗定义与长表交付字段的纵向特征实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.1 IBSI 特征族与标准化",
+      "href": "direction-radiomics-3-1.html"
+    },
+    {
+      "label": "3.3 可重复性与批次效应",
+      "href": "direction-radiomics-3-3.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 Δ 的计算归属、时间窗归属和两端参数一致性要求。",
+      "headings": [
+        "先分清：Δ 的计算归 03，时间窗与建模归 04"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造数据复算绝对差与比例差，再运行误差传播和哈希检查代码。",
+      "headings": [
+        "手算：绝对差相同，比例差可以差 10 倍",
+        "能运行的核对代码：Δ、比例保护与参数哈希检查"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把两端稳定性、误差传播与 14 列长表组织成可复现交付。",
+      "headings": [
+        "把 3.7 变成一次可复现练习"
+      ]
+    }
+  ]
+}

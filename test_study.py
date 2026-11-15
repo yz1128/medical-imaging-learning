@@ -6,8 +6,29 @@ from ai_draft import save_config, read_config, format_draft, generate
 from unittest.mock import patch
 import json
 import http.client
+import os
 import threading
 from http.server import ThreadingHTTPServer
+
+
+def start_test_server(db_path, data_dir, *, volume_dir=None, port=0):
+    """Start the real handler against an explicitly injected temporary state."""
+    import server
+    state = server.create_state(data_dir=data_dir, db_path=db_path,
+                                ai_config=Path(data_dir) / 'ai.json',
+                                volume_dir=volume_dir or (Path(data_dir) / 'volumes'),
+                                port=port)
+    httpd = ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
+    httpd.state = state
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    return httpd, thread
+
+
+def stop_test_server(httpd, thread):
+    httpd.shutdown()
+    httpd.server_close()
+    thread.join()
 
 class StudyTests(unittest.TestCase):
     def setUp(self):
@@ -66,26 +87,20 @@ class StudyTests(unittest.TestCase):
         tagged,_=self.store.create({'kind':'confused','text':'公式测试','page':'glossary.html','blocker':'formula'})
         self.assertEqual(self.store.list(q='公式测试')[0]['blocker'],'formula')
         self.assertEqual(tagged['kind'],'confused')
-        with patch.object(server,'STORE',self.store):
-            httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
-            with patch.object(server,'PORT',httpd.server_port):
-                thread=threading.Thread(target=httpd.serve_forever,daemon=True)
-                thread.start()
-                try:
-                    conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
-                    payload=json.dumps({'kind':'confused','text':'非法标签','page':'glossary.html','blocker':'invalid'})
-                    conn.request('POST','/api/notes',payload,{'Content-Type':'application/json','X-Study-Client':'study-notes-v1'})
-                    response=conn.getresponse()
-                    body=json.loads(response.read())
-                    conn.close()
-                    self.assertEqual(response.status,400)
-                    self.assertIn('concept',body['error'])
-                    self.assertIn('formula',body['error'])
-                    self.assertIn('code',body['error'])
-                finally:
-                    httpd.shutdown()
-                    httpd.server_close()
-                    thread.join()
+        httpd,thread=start_test_server(self.path,Path(self.temp.name))
+        try:
+            conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
+            payload=json.dumps({'kind':'confused','text':'非法标签','page':'glossary.html','blocker':'invalid'})
+            conn.request('POST','/api/notes',payload,{'Content-Type':'application/json','X-Study-Client':'study-notes-v1'})
+            response=conn.getresponse()
+            body=json.loads(response.read())
+            conn.close()
+            self.assertEqual(response.status,400)
+            self.assertIn('concept',body['error'])
+            self.assertIn('formula',body['error'])
+            self.assertIn('code',body['error'])
+        finally:
+            stop_test_server(httpd,thread)
     def test_delete_cascades_notes_articles_and_events(self):
         pending=self.note()
         published,_=self.store.create({'text':'删除测试已收录','kind':'confused','page':'panorama.html','section':'case-segmentation'})
@@ -104,30 +119,24 @@ class StudyTests(unittest.TestCase):
     def test_delete_http_requires_client_header_and_reports_missing(self):
         import server
         note,_=self.store.create({'text':'删除接口测试','kind':'confused','page':'panorama.html','section':'case-segmentation'})
-        with patch.object(server,'STORE',self.store):
-            httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
-            with patch.object(server,'PORT',httpd.server_port):
-                thread=threading.Thread(target=httpd.serve_forever,daemon=True)
-                thread.start()
-                try:
-                    def delete(headers=None):
-                        conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
-                        conn.request('DELETE','/api/notes/%d'%note['id'],headers=headers or {})
-                        response=conn.getresponse()
-                        status,body=response.status,json.loads(response.read())
-                        conn.close()
-                        return status,body
-                    self.assertEqual(delete()[0],403)
-                    self.assertEqual(self.store.get(note['id'])['id'],note['id'])
-                    status,body=delete({'X-Study-Client':'study-notes-v1'})
-                    self.assertEqual(status,200)
-                    self.assertEqual(body,{'deleted':note['id']})
-                    with self.assertRaises(KeyError): self.store.get(note['id'])
-                    self.assertEqual(delete({'X-Study-Client':'study-notes-v1'})[0],404)
-                finally:
-                    httpd.shutdown()
-                    httpd.server_close()
-                    thread.join()
+        httpd,thread=start_test_server(self.path,Path(self.temp.name))
+        try:
+            def delete(headers=None):
+                conn=http.client.HTTPConnection('127.0.0.1',httpd.server_port)
+                conn.request('DELETE','/api/notes/%d'%note['id'],headers=headers or {})
+                response=conn.getresponse()
+                status,body=response.status,json.loads(response.read())
+                conn.close()
+                return status,body
+            self.assertEqual(delete()[0],403)
+            self.assertEqual(self.store.get(note['id'])['id'],note['id'])
+            status,body=delete({'X-Study-Client':'study-notes-v1'})
+            self.assertEqual(status,200)
+            self.assertEqual(body,{'deleted':note['id']})
+            with self.assertRaises(KeyError): self.store.get(note['id'])
+            self.assertEqual(delete({'X-Study-Client':'study-notes-v1'})[0],404)
+        finally:
+            stop_test_server(httpd,thread)
 
     def test_ai_config_is_local_and_public_view_hides_key(self):
         path=Path(self.temp.name)/'ai-config.local.json'
@@ -166,19 +175,34 @@ class StudyTests(unittest.TestCase):
 class VolumeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import server
-        cls.httpd=ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
-        cls.port_patch=patch.object(server,'PORT',cls.httpd.server_port)
-        cls.port_patch.start()
-        cls.thread=threading.Thread(target=cls.httpd.serve_forever,daemon=True)
-        cls.thread.start()
+        import numpy as np
+        import nibabel as nib
+        cls.temp=tempfile.TemporaryDirectory()
+        cls.data_dir=Path(cls.temp.name)/'data';cls.data_dir.mkdir()
+        cls.volume_dir=Path(cls.temp.name)/'volumes';cls.volume_dir.mkdir()
+        cls.db=Path(cls.temp.name)/'volume.sqlite3'
+        affine=np.diag([1.0,1.0,2.0,1.0])
+        shape=(8,8,4)
+        ct=np.zeros(shape,dtype=np.int16);ct[2:6,2:6,1:3]=100
+        mask=np.zeros(shape,dtype=np.uint8);mask[3:5,3:5,1:3]=1
+        pred=np.zeros(shape,dtype=np.uint8);pred[3:5,3:6,1:3]=1
+        nib.save(nib.Nifti1Image(ct,affine),str(cls.data_dir/'phantom.nii.gz'))
+        nib.save(nib.Nifti1Image(mask,affine),str(cls.data_dir/'phantom_mask.nii.gz'))
+        nib.save(nib.Nifti1Image(pred,affine),str(cls.data_dir/'phantom_pred.nii.gz'))
+        case_dir=cls.volume_dir/'CASE1';case_dir.mkdir()
+        case_affine=np.diag([0.8,0.8,2.5,1.0])
+        case_ct=np.zeros(shape,dtype=np.int16);case_ct[1:7,1:7,:]=50
+        case_mask=np.zeros(shape,dtype=np.uint8);case_mask[2:5,2:5,1:4]=1
+        nib.save(nib.Nifti1Image(case_ct,case_affine),str(case_dir/'ct.nii.gz'))
+        nib.save(nib.Nifti1Image(case_mask,case_affine),str(case_dir/'rt_GTV-1.nii.gz'))
+        cls.httpd,cls.thread=start_test_server(cls.db,cls.data_dir,volume_dir=cls.volume_dir)
 
     @classmethod
     def tearDownClass(cls):
-        cls.httpd.shutdown()
-        cls.httpd.server_close()
-        cls.thread.join()
-        cls.port_patch.stop()
+        stop_test_server(cls.httpd,cls.thread)
+        import volume
+        volume.load.cache_clear()
+        cls.temp.cleanup()
 
     def get(self,path):
         conn=http.client.HTTPConnection('127.0.0.1',self.httpd.server_port)
@@ -191,12 +215,11 @@ class VolumeTests(unittest.TestCase):
     def test_volume_meta_is_self_consistent(self):
         import nibabel as nib
         import numpy as np
-        from server import DATA
         status,_,body=self.get('/api/volume/meta')
         self.assertEqual(status,200)
         data=json.loads(body)
-        mask=np.asanyarray(nib.load(str(DATA/'phantom_mask.nii.gz')).dataobj)!=0
-        pred=np.asanyarray(nib.load(str(DATA/'phantom_pred.nii.gz')).dataobj)!=0
+        mask=np.asanyarray(nib.load(str(self.data_dir/'phantom_mask.nii.gz')).dataobj)!=0
+        pred=np.asanyarray(nib.load(str(self.data_dir/'phantom_pred.nii.gz')).dataobj)!=0
         overlap=np.count_nonzero(mask & pred)
         self.assertEqual(data['lesion_voxels'],int(np.count_nonzero(mask)))
         self.assertAlmostEqual(data['lesion_volume_ml'],data['lesion_voxels']*np.prod(data['spacing'])/1000)
@@ -204,30 +227,28 @@ class VolumeTests(unittest.TestCase):
         self.assertTrue(data['synthetic'])
 
     def test_volume_slice_is_png(self):
-        status,headers,body=self.get('/api/volume/slice?axis=axial&index=30&ww=400&wl=40&overlay=mask')
+        status,headers,body=self.get('/api/volume/slice?axis=axial&index=2&ww=400&wl=40&overlay=mask')
         self.assertEqual(status,200)
         self.assertEqual(headers['Content-Type'],'image/png')
         self.assertTrue(body.startswith(b'\x89PNG\r\n\x1a\n'))
 
-    def test_volume_cases_include_phantom_and_real_case(self):
+    def test_volume_cases_include_phantom_and_case(self):
         status,_,body=self.get('/api/volume/cases')
         self.assertEqual(status,200)
         cases=json.loads(body)['cases']
         self.assertEqual(cases[0],{'id':'phantom','label':'程序生成的体模','synthetic':True})
-        self.assertIn({'id':'LUNG1-001','label':'LUNG1-001','synthetic':False},cases)
+        self.assertIn({'id':'CASE1','label':'CASE1','synthetic':False},cases)
         self.assertEqual([case['id'] for case in cases[1:]],sorted(case['id'] for case in cases[1:]))
 
-    def test_real_volume_meta_matches_roi_array(self):
+    def test_case_volume_meta_matches_roi_array(self):
         import nibabel as nib
         import numpy as np
-        from server import VOLUME_DIR
-        case_dir=VOLUME_DIR if (VOLUME_DIR/'ct.nii.gz').is_file() else VOLUME_DIR/'LUNG1-001'
-        status,_,body=self.get('/api/volume/meta?case=LUNG1-001')
+        status,_,body=self.get('/api/volume/meta?case=CASE1')
         self.assertEqual(status,200)
         data=json.loads(body)
-        self.assertEqual(data['case'],'LUNG1-001')
+        self.assertEqual(data['case'],'CASE1')
         self.assertFalse(data['synthetic'])
-        mask=nib.load(str(case_dir/'rt_GTV-1.nii.gz'))
+        mask=nib.load(str(self.volume_dir/'CASE1'/'rt_GTV-1.nii.gz'))
         count=int(np.count_nonzero(np.asanyarray(mask.dataobj)))
         gtv=next(roi for roi in data['rois'] if roi['name']=='GTV-1')
         self.assertEqual(gtv['voxels'],count)
@@ -242,10 +263,54 @@ class VolumeTests(unittest.TestCase):
             case_dir=Path(temporary)/'MISSING'
             case_dir.mkdir()
             (case_dir/'meta.json').write_text('{}',encoding='utf-8')
-            import server
-            with patch.object(server,'VOLUME_DIR',Path(temporary)):
+            old_volume_dir=self.httpd.state.volume_dir
+            self.httpd.state.volume_dir=Path(temporary)
+            try:
                 status,_,body=self.get('/api/volume/meta?case=MISSING')
+            finally:
+                self.httpd.state.volume_dir=old_volume_dir
             self.assertEqual(status,503)
             self.assertIn('数据文件缺失',json.loads(body)['error'])
+
+
+class RealVolumeIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw=os.environ.get('STUDY_VOLUME_DIR')
+        if not raw:
+            raise unittest.SkipTest('设置 STUDY_VOLUME_DIR 指向含 ct.nii.gz 与 rt_*.nii.gz 的病例目录后运行')
+        root=Path(raw)
+        cls.case_dir=root if (root/'ct.nii.gz').is_file() else root/'LUNG1-001'
+        if not (cls.case_dir/'ct.nii.gz').is_file() or not list(cls.case_dir.glob('rt_*.nii.gz')):
+            raise AssertionError('STUDY_VOLUME_DIR 已设置，但未找到 ct.nii.gz / rt_*.nii.gz')
+        cls.temp=tempfile.TemporaryDirectory()
+        data_dir=Path(cls.temp.name)/'data';data_dir.mkdir()
+        cls.httpd,cls.thread=start_test_server(Path(cls.temp.name)/'real.sqlite3',data_dir,
+                                               volume_dir=cls.case_dir.parent)
+
+    @classmethod
+    def tearDownClass(cls):
+        stop_test_server(cls.httpd,cls.thread)
+        import volume
+        volume.load.cache_clear()
+        cls.temp.cleanup()
+
+    def test_real_volume_meta_matches_roi_array(self):
+        import nibabel as nib
+        import numpy as np
+        conn=http.client.HTTPConnection('127.0.0.1',self.httpd.server_port)
+        conn.request('GET','/api/volume/meta?case='+self.case_dir.name)
+        response=conn.getresponse();status=response.status;body=response.read();conn.close()
+        self.assertEqual(status,200)
+        data=json.loads(body)
+        self.assertEqual(data['case'],self.case_dir.name)
+        self.assertFalse(data['synthetic'])
+        mask=nib.load(str(next(self.case_dir.glob('rt_GTV-1.nii.gz'))))
+        count=int(np.count_nonzero(np.asanyarray(mask.dataobj)))
+        gtv=next(roi for roi in data['rois'] if roi['name']=='GTV-1')
+        self.assertEqual(gtv['voxels'],count)
+        voxel_volume=float(abs(np.linalg.det(mask.affine[:3,:3])))
+        self.assertAlmostEqual(gtv['volume_ml'],count*voxel_volume/1000,places=5)
+        self.assertAlmostEqual(gtv['naive_ml'],count/1000)
 
 if __name__=='__main__':unittest.main()

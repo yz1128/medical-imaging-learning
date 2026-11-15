@@ -1,0 +1,342 @@
+[
+ {
+  "doi": "10.1016/j.media.2019.02.009",
+  "ok": true,
+  "title": "Constrained-CNN losses for weakly supervised segmentation",
+  "journal": "Medical Image Analysis",
+  "year": 2019,
+  "volume": "54",
+  "issue": null,
+  "page": "88-99"
+ },
+ {
+  "doi": "10.1016/j.media.2020.101766",
+  "ok": true,
+  "title": "Uncertainty-aware multi-view co-training for semi-supervised medical image segmentation and domain adaptation",
+  "journal": "Medical Image Analysis",
+  "year": 2020,
+  "volume": "65",
+  "issue": null,
+  "page": "101766"
+ },
+ {
+  "doi": "10.1109/TMI.2020.3006437",
+  "ok": true,
+  "title": "Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation",
+  "journal": "IEEE Transactions on Medical Imaging",
+  "year": 2020,
+  "volume": "39",
+  "issue": "12",
+  "page": "3868-3878"
+ },
+ {
+  "doi": "10.1016/j.media.2019.101557",
+  "ok": true,
+  "title": "Exploring uncertainty measures in deep networks for Multiple sclerosis lesion detection and segmentation",
+  "journal": "Medical Image Analysis",
+  "year": 2020,
+  "volume": "59",
+  "issue": null,
+  "page": "101557"
+ },
+ {
+  "doi": "10.1109/CVPR46437.2021.01629",
+  "ok": true,
+  "title": "clDice - a Novel Topology-Preserving Loss Function for Tubular Structure Segmentation",
+  "journal": "2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+  "year": 2021,
+  "volume": null,
+  "issue": null,
+  "page": "16555-16564"
+ },
+ {
+  "doi": "10.1007/BFb0056195",
+  "ok": true,
+  "title": "Multiscale vessel enhancement filtering",
+  "journal": "Lecture Notes in Computer Science",
+  "year": 1998,
+  "volume": null,
+  "issue": null,
+  "page": "130-137"
+ },
+ {
+  "doi": "10.1109/ICCV.2017.322",
+  "ok": true,
+  "title": "Mask R-CNN",
+  "journal": "2017 IEEE International Conference on Computer Vision (ICCV)",
+  "year": 2017,
+  "volume": null,
+  "issue": null,
+  "page": "2980-2988"
+ },
+ {
+  "doi": "10.1016/j.media.2017.06.015",
+  "ok": true,
+  "title": "Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: The LUNA16 challenge",
+  "journal": "Medical Image Analysis",
+  "year": 2017,
+  "volume": "42",
+  "issue": null,
+  "page": "1-13"
+ },
+ {
+  "doi": "10.1038/s41591-019-0508-1",
+  "ok": true,
+  "title": "Clinical-grade computational pathology using weakly supervised deep learning on whole slide images",
+  "journal": "Nature Medicine",
+  "year": 2019,
+  "volume": "25",
+  "issue": "8",
+  "page": "1301-1309"
+ },
+ {
+  "doi": "10.1038/s41597-019-0322-0",
+  "ok": true,
+  "title": "MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports",
+  "journal": "Scientific Data",
+  "year": 2019,
+  "volume": "6",
+  "issue": "1",
+  "page": null
+ },
+ {
+  "doi": "10.1148/radiol.2019191293",
+  "ok": true,
+  "title": "Chest Radiograph Interpretation with Deep Learning Models: Assessment with Radiologist-adjudicated Reference Standards and Population-adjusted Evaluation",
+  "journal": "Radiology",
+  "year": 2020,
+  "volume": "294",
+  "issue": "2",
+  "page": "421-431"
+ },
+ {
+  "doi": "10.1016/j.neunet.2018.07.011",
+  "ok": true,
+  "title": "A systematic study of the class imbalance problem in convolutional neural networks",
+  "journal": "Neural Networks",
+  "year": 2018,
+  "volume": "106",
+  "issue": null,
+  "page": "249-259"
+ },
+ {
+  "doi": "10.1038/s41591-020-0942-0",
+  "ok": true,
+  "title": "Human–computer collaboration for skin cancer recognition",
+  "journal": "Nature Medicine",
+  "year": 2020,
+  "volume": "26",
+  "issue": "8",
+  "page": "1229-1234"
+ },
+ {
+  "doi": "10.1136/bmj.m689",
+  "ok": true,
+  "title": "Artificial intelligence versus clinicians: systematic review of design, reporting standards, and claims of deep learning studies",
+  "journal": "BMJ",
+  "year": 2020,
+  "volume": null,
+  "issue": null,
+  "page": "m689"
+ },
+ {
+  "doi": "10.1093/biostatistics/kxj037",
+  "ok": true,
+  "title": "Adjusting batch effects in microarray expression data using empirical Bayes methods",
+  "journal": "Biostatistics",
+  "year": 2006,
+  "volume": "8",
+  "issue": "1",
+  "page": "118-127"
+ },
+ {
+  "doi": "10.1038/s41598-020-66110-w",
+  "ok": true,
+  "title": "Performance comparison of modified ComBat for harmonization of radiomic features for multicenter studies",
+  "journal": "Scientific Reports",
+  "year": 2020,
+  "volume": "10",
+  "issue": "1",
+  "page": null
+ },
+ {
+  "doi": "10.1002/jmri.25279",
+  "ok": true,
+  "title": "Intratumor partitioning and texture analysis of dynamic contrast‐enhanced (DCE)‐MRI identifies relevant tumor subregions to predict pathological response of breast cancer to neoadjuvant chemotherapy",
+  "journal": "Journal of Magnetic Resonance Imaging",
+  "year": 2016,
+  "volume": "44",
+  "issue": "5",
+  "page": "1107-1115"
+ },
+ {
+  "doi": "10.1158/1078-0432.CCR-14-0990",
+  "ok": true,
+  "title": "Imaging Intratumor Heterogeneity: Role in Therapy Response, Resistance, and Clinical Outcome",
+  "journal": "Clinical Cancer Research",
+  "year": 2015,
+  "volume": "21",
+  "issue": "2",
+  "page": "249-257"
+ },
+ {
+  "doi": "10.1038/s41467-020-15027-z",
+  "ok": true,
+  "title": "Deep learning radiomics can predict axillary lymph node status in early-stage breast cancer",
+  "journal": "Nature Communications",
+  "year": 2020,
+  "volume": "11",
+  "issue": "1",
+  "page": null
+ },
+ {
+  "doi": "10.1038/s41598-017-00665-z",
+  "ok": true,
+  "title": "Delta-radiomics features for the prediction of patient outcomes in non–small cell lung cancer",
+  "journal": "Scientific Reports",
+  "year": 2017,
+  "volume": "7",
+  "issue": "1",
+  "page": null
+ },
+ {
+  "doi": "10.1158/1078-0432.CCR-17-0853",
+  "ok": true,
+  "title": "Deep Learning–Based Multi-Omics Integration Robustly Predicts Survival in Liver Cancer",
+  "journal": "Clinical Cancer Research",
+  "year": 2018,
+  "volume": "24",
+  "issue": "6",
+  "page": "1248-1259"
+ },
+ {
+  "doi": "10.1093/bioinformatics/btz342",
+  "ok": true,
+  "title": "Deep learning with multimodal representation for pancancer prognosis prediction",
+  "journal": "Bioinformatics",
+  "year": 2019,
+  "volume": "35",
+  "issue": "14",
+  "page": "i446-i454"
+ },
+ {
+  "doi": "10.1146/annurev.publhealth.20.1.145",
+  "ok": true,
+  "title": "TIME-DEPENDENT COVARIATES IN THE COX PROPORTIONAL-HAZARDS REGRESSION MODEL",
+  "journal": "Annual Review of Public Health",
+  "year": 1999,
+  "volume": "20",
+  "issue": "1",
+  "page": "145-157"
+ },
+ {
+  "doi": "10.18637/jss.v072.i07",
+  "ok": true,
+  "title": "The<i>R</i>Package<b>JMbayes</b>for Fitting Joint Models for Longitudinal and Time-to-Event Data Using MCMC",
+  "journal": "Journal of Statistical Software",
+  "year": 2016,
+  "volume": "72",
+  "issue": "7",
+  "page": null
+ },
+ {
+  "doi": "10.1177/0272989X06295361",
+  "ok": true,
+  "title": "Decision Curve Analysis: A Novel Method for Evaluating Prediction Models",
+  "journal": "Medical Decision Making",
+  "year": 2006,
+  "volume": "26",
+  "issue": "6",
+  "page": "565-574"
+ },
+ {
+  "doi": "10.1016/j.eururo.2018.08.038",
+  "ok": true,
+  "title": "Reporting and Interpreting Decision Curve Analysis: A Guide for Investigators",
+  "journal": "European Urology",
+  "year": 2018,
+  "volume": "74",
+  "issue": "6",
+  "page": "796-804"
+ },
+ {
+  "doi": "10.1016/j.media.2020.101907",
+  "ok": true,
+  "title": "Test-time adaptable neural networks for robust medical image segmentation",
+  "journal": "Medical Image Analysis",
+  "year": 2021,
+  "volume": "68",
+  "issue": null,
+  "page": "101907"
+ },
+ {
+  "doi": "10.1038/s41598-020-69250-1",
+  "ok": true,
+  "title": "Federated learning in medicine: facilitating multi-institutional collaborations without sharing patient data",
+  "journal": "Scientific Reports",
+  "year": 2020,
+  "volume": "10",
+  "issue": "1",
+  "page": null
+ },
+ {
+  "doi": "10.1038/s41591-021-01506-3",
+  "ok": true,
+  "title": "Federated learning for predicting clinical outcomes in patients with COVID-19",
+  "journal": "Nature Medicine",
+  "year": 2021,
+  "volume": "27",
+  "issue": "10",
+  "page": "1735-1743"
+ },
+ {
+  "doi": "10.1038/s41591-021-01595-0",
+  "ok": true,
+  "title": "Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations",
+  "journal": "Nature Medicine",
+  "year": 2021,
+  "volume": "27",
+  "issue": "12",
+  "page": "2176-2182"
+ },
+ {
+  "doi": "10.1073/pnas.1919012117",
+  "ok": true,
+  "title": "Gender imbalance in medical imaging datasets produces biased classifiers for computer-aided diagnosis",
+  "journal": "Proceedings of the National Academy of Sciences",
+  "year": 2020,
+  "volume": "117",
+  "issue": "23",
+  "page": "12592-12594"
+ },
+ {
+  "doi": "10.1371/journal.pmed.1002683",
+  "ok": true,
+  "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study",
+  "journal": "PLOS Medicine",
+  "year": 2018,
+  "volume": "15",
+  "issue": "11",
+  "page": "e1002683"
+ },
+ {
+  "doi": "10.1016/j.media.2023.102918",
+  "ok": true,
+  "title": "Segment anything model for medical image analysis: An experimental study",
+  "journal": "Medical Image Analysis",
+  "year": 2023,
+  "volume": "89",
+  "issue": null,
+  "page": "102918"
+ },
+ {
+  "doi": "10.1136/bmj-2023-078378",
+  "ok": true,
+  "title": "TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods",
+  "journal": "BMJ",
+  "year": 2024,
+  "volume": "385",
+  "issue": null,
+  "page": "e078378"
+ }
+]

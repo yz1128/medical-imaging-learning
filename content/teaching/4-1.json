@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "4.1",
+  "objectives": [
+    "为生存分析固定时间原点、事件定义与删失规则",
+    "把随访记录正确编码成时间与事件指示变量",
+    "区分 Harrell C 与 Uno C，并说明删失比例对评价的影响"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.0 写死项：时间原点、随访间隔与评价窗口",
+      "href": "direction-prognosis-foundation.html#section-4-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先固定时间线，分清事件、删失与竞争信息。",
+      "headings": [
+        "先分清：时间原点、事件和删失"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用三条构造随访记录检查编码，再运行最小校验代码。",
+      "headings": [
+        "手算：三条随访记录怎样编码",
+        "能运行的最小核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把 Cox、C-index、校准与 RMST 组织成一次可复现的预后评价。",
+      "headings": [
+        "把 4.1 变成一次可复现练习"
+      ]
+    }
+  ]
+}

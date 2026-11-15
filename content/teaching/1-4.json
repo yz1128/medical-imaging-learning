@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.4",
+  "objectives": [
+    "把半监督与弱监督任务写成标注预算、监督强度和评价曲线三件事",
+    "复算标注例数与伪标签混淆矩阵，解释为什么伪标签数量增长不等于质量提升",
+    "设计包含全监督上界、仅标注下界与逐轮质量报告的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清监督强度、标注预算与评价曲线，不把单点 Dice 当成方法结论。",
+      "headings": [
+        "先分清：监督强度、标注预算与评价曲线"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算标注例数与伪标签混淆矩阵，再运行代码检查数量增长与质量下降。",
+      "headings": [
+        "手算：5% 标注预算与伪标签混淆矩阵",
+        "能运行的预算与伪标签核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把上界、下界、标注比例曲线与逐轮伪标签质量写进一份可复现实验。",
+      "headings": [
+        "把 1.4 变成一次可复现练习"
+      ]
+    }
+  ]
+}

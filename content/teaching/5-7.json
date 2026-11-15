@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.7",
+  "objectives": [
+    "区分判别力、患病率与公平性定义，说明 PPV 为何会单独崩塌",
+    "用 Bayes 公式重算四档患病率下的 PPV/NPV",
+    "按预先指定的亚组设计报告 n、事件数、指标差与置信区间"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.8 性能衰减量化：Δ、校准与阈值",
+      "href": "direction-domain-generalization-5-8.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清模型判别力、人群患病率与公平性定义三件不同的事。",
+      "headings": [
+        "先分清：判别力、患病率与公平性定义是三件事"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用 Bayes 公式手算四档患病率下的 PPV/NPV，再运行代码与亚组差值核对。",
+      "headings": [
+        "手算：同一 sens/spec 在四档患病率下的 PPV/NPV",
+        "能运行的核对代码：PPV/NPV 表与亚组差值"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把亚组预指定、患病率来源、阈值冻结与公平性主口径写进实验。",
+      "headings": [
+        "把 5.7 变成一次可复现练习"
+      ]
+    }
+  ]
+}

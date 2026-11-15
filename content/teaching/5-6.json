@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.6",
+  "objectives": [
+    "列出采集端、特征端与像素端三类可比化，以及各自必须记录的设备/协议字段",
+    "手算位置-尺度校正，并说明保护协变量为什么不能省",
+    "设计训练折估参、病灶保真与 IBSI 版本的复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.2 无监督域适应：图像翻译与对齐",
+      "href": "direction-domain-generalization-5-2.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清采集端、特征端与像素端各自改什么、漏什么。",
+      "headings": [
+        "先分清：采集端、特征端与像素端的三种可比化"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算一次位置-尺度校正，再运行代码看保护协变量缺失的后果。",
+      "headings": [
+        "手算：位置-尺度校正在做什么，以及什么时候会抹掉真实差异",
+        "能运行的核对代码：位置-尺度校正与“保护协变量”对照"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把标准化、训练折估参、病灶保真与特征版本写成实验清单。",
+      "headings": [
+        "把 5.6 变成一次可复现练习"
+      ]
+    }
+  ]
+}

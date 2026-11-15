@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.8</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.8 课 / 9</span><h1>性能衰减量化</h1><p class="lesson-scope">范围提示：先建「不微调的外部基线」，再谈提升</p><div class="lesson-summary"><p><strong>一句话定位</strong>：掉点怎么算、算得准不准、掉的是哪一部分。</p>
 <p><strong>必报指标</strong>：三个 Δ 及 CI、校准斜率/截距、阈值 sens/spec。</p>
-<p><strong>典型实现</strong>：配对 bootstrap / DeLong [S56]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-8-0">5.8.0 写死项</a><a href="#section-5-8-1">5.8.1 Δ 的三种口径不要混用</a><a href="#section-5-8-2">5.8.2 Δ 的区间估计：配对 bootstrap 与 DeLong，以及&quot;最小可检测差异&quot;</a><a href="#section-5-8-3">5.8.3 校准漂移与阈值漂移必须分开报</a><a href="#section-5-8-4">5.8.4 偏移分解：协变量 vs 标签分布 vs 概念，以及 hidden stratification</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：配对 bootstrap / DeLong [S56]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="5.8"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>用 M_int、M_ext0、M_adapt 三个量定义域偏移代价、适配净收益与残余差距</li><li>从一张中心结果表手算三个 Δ，并说明为什么不能只看合并平均</li><li>为每个 Δ 配 95% CI，并把校准漂移与阈值漂移分开报告</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-domain-generalization-foundation.html#section-0">第 0 课：域偏移、外部验证与指标口径</a> · <a href="direction-domain-generalization-5-1.html">5.1 预训练与微调：外部基线怎样建立</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先固定三个指标和它们的零点，避免把适配收益算成域偏移。</p><ol class="lesson-layer-links"><li><a href="#topic-5-6">先分清：三个 Δ 的零点</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">用两个中心的构造结果表分解 Δ，再运行代码核对符号。</p><ol class="lesson-layer-links"><li><a href="#topic-5-7">手算：一张中心结果表怎样分解</a></li><li><a href="#topic-5-8">能运行的最小核对代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把不微调基线、配对 bootstrap、校准与亚组分析写进统一评价模板。</p><ol class="lesson-layer-links"><li><a href="#topic-5-9">把 5.8 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-domain-generalization-5-9.html">5.9 基础模型 few-shot / 零样本 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-8-0">5.8.0 写死项</a><a href="#section-5-8-1">5.8.1 Δ 的三种口径不要混用</a><a href="#section-5-8-2">5.8.2 Δ 的区间估计：配对 bootstrap 与 DeLong，以及&quot;最小可检测差异&quot;</a><a href="#section-5-8-3">5.8.3 校准漂移与阈值漂移必须分开报</a><a href="#section-5-8-4">5.8.4 偏移分解：协变量 vs 标签分布 vs 概念，以及 hidden stratification</a><a href="#topic-5-6">先分清：三个 Δ 的零点</a><a href="#topic-5-7">手算：一张中心结果表怎样分解</a><a href="#topic-5-8">能运行的最小核对代码</a><a href="#topic-5-9">把 5.8 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-5-8">从问题到复现</h2><p><strong>这个子方向回答</strong>：掉点怎么算、算得准不准、掉的是哪一部分。这一节不是"一个方法"，而是<strong>所有方法都必须遵守的度量协议</strong>。</p>
 <h3 id="section-5-8-0">5.8.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -93,15 +94,78 @@
   3. 用公开 benchmark 的偏移类型（WILDS/Shifts）直接类比医学场景——两者的偏移机制不同 <a href="#source-s54">S54</a><a href="#source-s55">S55</a>。</li>
 <li><strong>来源</strong>：<a href="#source-s46">S46</a><a href="#source-s52">S52</a><a href="#source-s54">S54</a><a href="#source-s55">S55</a></li>
 <li><strong>状态</strong>：框架 ✅；本项目三类偏移占比需实测 ⚠️。</li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.8.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.8.4 偏移分解：协变量 vs 标签分布 vs 概念，以及 hidden stratification”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s46">[S46] <a href="https://doi.org/10.1016/j.acra.2019.10.006" target="_blank" rel="noopener">Oakden-Rayner 等，Exploring Large-scale Public Medical Image Datasets（hidden stratification），Acad Radiol 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s53">[S53] <a href="https://doi.org/10.1056/NEJMc2104626" target="_blank" rel="noopener">Finlayson 等，The Clinician and Dataset Shift in Artificial Intelligence，NEJM 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s54">[S54] <a href="https://arxiv.org/abs/2012.07421" target="_blank" rel="noopener">Koh 等，WILDS: A Benchmark of in-the-Wild Distribution Shifts，2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s55">[S55] <a href="https://arxiv.org/abs/2107.07455" target="_blank" rel="noopener">Malinin 等，Shifts: A Dataset of Real Distributional Shift Across Multiple Large-Scale Tasks，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s56">[S56] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach，Biometrics 1988</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s58">[S58] <a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noopener">Collins 等，TRIPOD+AI statement，BMJ 2024</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref（双 DOI，选定 078378 与 04 一致）">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-5-6">先分清：三个 Δ 的零点</h3>
+<p>性能衰减不是“目标域分数减源域分数”一句话。先固定三个量：源域内部验证指标 <code>M_int</code>、目标域<strong>不微调</strong>基线 <code>M_ext0</code>、适配后的目标域指标 <code>M_adapt</code>。于是：</p>
+<ul>
+<li><code>Δ_ext = M_int − M_ext0</code>：域偏移的总代价；</li>
+<li><code>Δ_adapt = M_adapt − M_ext0</code>：适配带来的净收益；</li>
+<li><code>残余差距 = M_int − M_adapt</code>：适配后还差多少。</li>
+</ul>
+<p>没有 <code>M_ext0</code>，就不知道提升是来自适配方法，还是来自在目标域多训练了几个 epoch。所有 Δ 都要带 95% CI，并在旁边写出定义式。<a href="#source-s52">S52</a><a href="#source-s56">S56</a></p>
+<h3 id="topic-5-7">手算：一张中心结果表怎样分解</h3>
+<p>下面是<strong>教学构造数据</strong>，指标为 AUC：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>中心</th>
+<th style="text-align: right;">源域内部 <code>M_int</code></th>
+<th style="text-align: right;">不微调 <code>M_ext0</code></th>
+<th style="text-align: right;">适配后 <code>M_adapt</code></th>
+<th style="text-align: right;"><code>Δ_ext</code></th>
+<th style="text-align: right;"><code>Δ_adapt</code></th>
+<th style="text-align: right;">残余差距</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">+0.03</td>
+<td style="text-align: right;">0.03</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">+0.02</td>
+<td style="text-align: right;">0.08</td>
+</tr>
+</tbody>
+</table></div>
+<p>读法：中心 A 的适配净收益是 3 个点，但相对源域仍差 3 个点；中心 B 的净收益只有 2 个点，残余差距 8 个点。两个中心不能合并成一个平均 Δ 后宣称“整体提升 2.5 个点”，因为最差中心的 8 个点会被掩盖。</p>
+<h3 id="topic-5-8">能运行的最小核对代码</h3>
+<pre><code class="language-python">rows = [
+    {"center": "A", "internal": 0.90, "external0": 0.84, "adapted": 0.87},
+    {"center": "B", "internal": 0.90, "external0": 0.80, "adapted": 0.82},
+]
+
+for row in rows:
+    delta_ext = row["internal"] - row["external0"]
+    delta_adapt = row["adapted"] - row["external0"]
+    residual = row["internal"] - row["adapted"]
+    print(row["center"], f"d_ext={delta_ext:.2f} d_adapt={delta_adapt:+.2f} residual={residual:.2f}")
+
+assert round(0.90 - 0.84, 2) == 0.06
+assert round(0.87 - 0.84, 2) == 0.03
+</code></pre>
+<p>真实报告还要给每个 Δ 的配对 bootstrap 95% CI（本站模板约定：患者级重采样，≥1000 次），并先算“本研究能检测到的最小 Δ”。如果 CI 半宽大于声称的提升幅度，结论不成立。</p>
+<h3 id="topic-5-9">把 5.8 变成一次可复现练习</h3>
+<p>冻结源域模型、预处理、阈值和后处理，先在目标域直接测出 <code>M_ext0</code>，再运行适配方法得到 <code>M_adapt</code>。按中心分别报 <code>Δ_ext</code>、<code>Δ_adapt</code> 与残余差距，附 95% CI <a href="#source-s56">S56</a>。另开一张表报校准斜率/截距、固定源域阈值下的 sens/spec、以及目标域重选阈值后的 sens/spec；两组之差就是阈值漂移的代价。最后按亚组分层，避免总体指标掩盖 hidden stratification <a href="#source-s46">S46</a><a href="#source-s53">S53</a>。任何用目标域标签调过的超参都要披露，否则净收益会被系统性高估。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="5.8-q1" data-question-id="5.8-q1"><p class="question-meta">概念 · 选择题</p><h3>定义适配净收益 Δ_adapt 时，正确的零点是哪一个？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="Δ_adapt=M_adapt−M_ext0，零点必须是目标域的不微调基线；用 M_int 作零点会把域偏移和适配收益混在一起。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 源域内部验证指标 M_int</button><button type="button" class="quiz-option" data-choice="B">B. 目标域不微调基线 M_ext0</button><button type="button" class="quiz-option" data-choice="C">C. 适配后在源域的指标</button><button type="button" class="quiz-option" data-choice="D">D. 目标域适配后的指标 M_adapt</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. 目标域不微调基线 M_ext0</p><p><strong>为什么</strong>：Δ_adapt=M_adapt−M_ext0，零点必须是目标域的不微调基线；用 M_int 作零点会把域偏移和适配收益混在一起。</p><p><strong>解题步骤</strong></p><ol><li>先测目标域不微调基线 M_ext0</li><li>再测适配后 M_adapt</li><li>两者相减得到适配净收益</li><li>另用 M_int−M_ext0 表示域偏移总代价</li></ol><p><strong>常见误解</strong></p><ul><li>把源域内部指标当成所有比较的零点</li><li>把 M_adapt−M_int 叫作适配收益</li></ul><p><strong>自查点</strong></p><ul><li>我能默写三个 Δ 的定义式</li><li>我能指出每个 Δ 的零点</li></ul></div></details></article><article class="lesson-question" id="5.8-q2" data-question-id="5.8-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：中心 A 的 M_int=0.90、M_ext0=0.84、M_adapt=0.87。请计算 Δ_ext、Δ_adapt 与残余差距。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：Δ_ext=0.06；Δ_adapt=+0.03；残余差距=0.03。</p><p><strong>为什么</strong>：三个量都以定义式相减：域偏移总代价 0.90−0.84；适配净收益 0.87−0.84；残余差距 0.90−0.87。</p><p><strong>解题步骤</strong></p><ol><li>Δ_ext=0.90−0.84=0.06</li><li>Δ_adapt=0.87−0.84=0.03</li><li>残余差距=0.90−0.87=0.03</li></ol><p><strong>常见误解</strong></p><ul><li>把 Δ_adapt 算成 0.87−0.90=−0.03</li><li>把残余差距算成 M_adapt−M_ext0</li></ul><p><strong>自查点</strong></p><ul><li>我能说明三个 Δ 中哪两个共享同一个零点</li><li>我能检查三个量之间是否满足相加关系</li></ul></div></details></article><article class="lesson-question" id="5.8-q3" data-question-id="5.8-q3"><p class="question-meta">解释 · 简答题</p><h3>某适配方法在外部中心把 AUC 提高了 1 个百分点，但配对 bootstrap 的 95% CI 是 [−2, +4] 个百分点。能否宣称“适配有效”？请写出你的判断和至少要补做的分析。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：不能仅凭点估计宣称有效；CI 跨 0，且半宽大于声称的提升。应报告最小可检测差异、样本量与中心分层结果，检查校准和阈值漂移，并避免用目标域标签调参后仍把同一批数据当独立验证。</p><p><strong>为什么</strong>：点估计 1 个点落在置信区间的不确定范围内；在未达到最小可检测差异前，结论应写成“未观察到可确认的改善”。</p><p><strong>解题步骤</strong></p><ol><li>核对 CI 是否跨 0，以及半宽与点估计的关系</li><li>按中心报告 Δ_adapt，而不是只报合并平均</li><li>补报校准斜率/截距和固定阈值下的 sens/spec</li><li>披露目标域标签的使用方式，必要时重做独立验证</li></ol><p><strong>常见误解</strong></p><ul><li>点估计为正就说明方法有效</li><li>置信区间宽只是样本量问题，不影响当前结论</li></ul><p><strong>自查点</strong></p><ul><li>我能解释 CI 跨 0 的含义</li><li>我能说出至少两项与 Δ 同时报告的评价</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>Δ_ext、Δ_adapt 与残余差距分别以 M_int、M_ext0、M_int 为参照。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站统一评价模板的定义式，不冒充文献结论。">项目约定</span></td><td>—</td><td>docs/lesson-extras/5-8.md · 先分清：三个 Δ 的零点</td><td>本站统一评价模板的定义式，不冒充文献结论。</td></tr><tr><td>外部验证必须报告不微调基线 M_ext0，否则无法区分域偏移与适配收益。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；§5.8.0 把不微调基线 M_ext0 写成强制起点，§8.3 规定缺 M_ext0 的报告表直接判无效。">项目约定</span></td><td>—</td><td>docs/taxonomy/05-generalization.md §5.8 · 5.8.0 写死项</td><td>本站评价规则，不冒充文献结论；§5.8.0 把不微调基线 M_ext0 写成强制起点，§8.3 规定缺 M_ext0 的报告表直接判无效。</td></tr><tr><td>跨中心 Δ 应给配对 bootstrap 95% CI，并先说明最小可检测差异。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则；bootstrap 次数、重采样单位和最小可检测差异须在方案中写死。">项目约定</span></td><td>—</td><td>docs/lesson-extras/5-8.md · 能运行的最小核对代码</td><td>本站评价规则；bootstrap 次数、重采样单位和最小可检测差异须在方案中写死。</td></tr><tr><td>hidden stratification 会让总体指标掩盖亚组失败。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="仅题录核对：S46 为 hidden stratification 的数据集/实证论文；本页 §5.8.4 用它说明总体指标会掩盖亚组失败，未逐段复核原文实验。">题录已核</span></td><td><a href="#source-s46">[S46]</a></td><td>docs/taxonomy/05-generalization.md §5.8 · 5.8.4 偏移分解：协变量 vs 标签分布 vs 概念，以及 hidden stratification</td><td>仅题录核对：S46 为 hidden stratification 的数据集/实证论文；本页 §5.8.4 用它说明总体指标会掩盖亚组失败，未逐段复核原文实验。</td></tr><tr><td>域偏移评价应把校准漂移与阈值漂移分开报告。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；P5/§5.8.3 要求把校准斜率/截距、固定源域阈值下的 sens/spec、目标域重选阈值后的 sens/spec 分开报告。S53 为 NEJM 评论（仅 Crossref 题录核对），其正文未涉及阈值漂移，不能作为本报告要求的直接依据。">项目约定</span></td><td>—</td><td>docs/taxonomy/05-generalization.md §5.8 · 5.8.3 校准漂移与阈值漂移必须分开报</td><td>本站评价规则，不冒充文献结论；P5/§5.8.3 要求把校准斜率/截距、固定源域阈值下的 sens/spec、目标域重选阈值后的 sens/spec 分开报告。S53 为 NEJM 评论（仅 Crossref 题录核对），其正文未涉及阈值漂移，不能作为本报告要求的直接依据。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s46">[S46] <a href="https://doi.org/10.1016/j.acra.2019.10.006" target="_blank" rel="noopener">Oakden-Rayner 等，Exploring Large-scale Public Medical Image Datasets（hidden stratification），Acad Radiol 2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s52">[S52] <a href="https://doi.org/10.1371/journal.pmed.1002683" target="_blank" rel="noopener">Zech 等，Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs，PLOS Med 2018</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s53">[S53] <a href="https://doi.org/10.1056/NEJMc2104626" target="_blank" rel="noopener">Finlayson 等，The Clinician and Dataset Shift in Artificial Intelligence，NEJM 2021</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s54">[S54] <a href="https://arxiv.org/abs/2012.07421" target="_blank" rel="noopener">Koh 等，WILDS: A Benchmark of in-the-Wild Distribution Shifts，2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s55">[S55] <a href="https://arxiv.org/abs/2107.07455" target="_blank" rel="noopener">Malinin 等，Shifts: A Dataset of Real Distributional Shift Across Multiple Large-Scale Tasks，2021</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s56">[S56] <a href="https://doi.org/10.2307/2531595" target="_blank" rel="noopener">DeLong 等，Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach，Biometrics 1988</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s58">[S58] <a href="https://doi.org/10.1136/bmj-2023-078378" target="_blank" rel="noopener">Collins 等，TRIPOD+AI statement，BMJ 2024</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref（双 DOI，选定 078378 与 04 一致）">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-7.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-9.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/s4peIQf5anfp9xSIFDUQ5JH22O4</id>
+  <title>arXiv Query: search_query=&amp;id_list=1901.07031&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-13T13:13:23Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=1901.07031" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1901.07031v1</id>
+    <title>CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison</title>
+    <updated>2019-01-21T18:41:59Z</updated>
+    <link href="https://arxiv.org/abs/1901.07031v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1901.07031v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large, labeled datasets have driven deep learning methods to achieve expert-level performance on a variety of medical imaging tasks. We present CheXpert, a large dataset that contains 224,316 chest radiographs of 65,240 patients. We design a labeler to automatically detect the presence of 14 observations in radiology reports, capturing uncertainties inherent in radiograph interpretation. We investigate different approaches to using the uncertainty labels for training convolutional neural networks that output the probability of these observations given the available frontal and lateral radiographs. On a validation set of 200 chest radiographic studies which were manually annotated by 3 board-certified radiologists, we find that different uncertainty approaches are useful for different pathologies. We then evaluate our best model on a test set composed of 500 chest radiographic studies annotated by a consensus of 5 board-certified radiologists, and compare the performance of our model to that of 3 additional radiologists in the detection of 5 selected pathologies. On Cardiomegaly, Edema, and Pleural Effusion, the model ROC and PR curves lie above all 3 radiologist operating points. We release the dataset to the public as a standard benchmark to evaluate performance of chest radiograph interpretation models.
+  The dataset is freely available at https://stanfordmlgroup.github.io/competitions/chexpert .</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-01-21T18:41:59Z</published>
+    <arxiv:comment>Published in AAAI 2019</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Jeremy Irvin</name>
+    </author>
+    <author>
+      <name>Pranav Rajpurkar</name>
+    </author>
+    <author>
+      <name>Michael Ko</name>
+    </author>
+    <author>
+      <name>Yifan Yu</name>
+    </author>
+    <author>
+      <name>Silviana Ciurea-Ilcus</name>
+    </author>
+    <author>
+      <name>Chris Chute</name>
+    </author>
+    <author>
+      <name>Henrik Marklund</name>
+    </author>
+    <author>
+      <name>Behzad Haghgoo</name>
+    </author>
+    <author>
+      <name>Robyn Ball</name>
+    </author>
+    <author>
+      <name>Katie Shpanskaya</name>
+    </author>
+    <author>
+      <name>Jayne Seekins</name>
+    </author>
+    <author>
+      <name>David A. Mong</name>
+    </author>
+    <author>
+      <name>Safwan S. Halabi</name>
+    </author>
+    <author>
+      <name>Jesse K. Sandberg</name>
+    </author>
+    <author>
+      <name>Ricky Jones</name>
+    </author>
+    <author>
+      <name>David B. Larson</name>
+    </author>
+    <author>
+      <name>Curtis P. Langlotz</name>
+    </author>
+    <author>
+      <name>Bhavik N. Patel</name>
+    </author>
+    <author>
+      <name>Matthew P. Lungren</name>
+    </author>
+    <author>
+      <name>Andrew Y. Ng</name>
+    </author>
+  </entry>
+</feed>

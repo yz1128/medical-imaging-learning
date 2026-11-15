@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.6",
+  "objectives": [
+    "说明长尾不均衡为什么会同时改变 AUPRC、阈值与校准，而不只是损失函数",
+    "手算先验校正的概率搬移，并解释为什么 AUC 不随单调校正改变",
+    "设计一份包含 macro-AUPRC、最差 3 类 AP、ECE 与工作点的长尾实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0.4 必报指标最小集",
+      "href": "direction-classification-foundation.html#section-2-0-4"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清排序、概率尺度与工作点，在低患病率下不把 AUC 当成唯一结论。",
+      "headings": [
+        "先分清：不均衡改的是评价、阈值与校准"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一组构造先验复算赔率校正，再运行代码确认概率变化而排序不变。",
+      "headings": [
+        "手算：先验校正会把概率搬到哪里",
+        "能运行的先验校正核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把损失对照、先验校正与校准复核组织成一份长尾复现实验。",
+      "headings": [
+        "把 2.6 变成一次可复现练习"
+      ]
+    }
+  ]
+}

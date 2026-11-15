@@ -1,39 +1,17 @@
 """Refresh the static study pages, glossary links, and full-text search index."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
-import sys
 from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+from site_shell import NAV_ITEMS, build_nav
 
 ROOT = Path(__file__).resolve().parent
 
-NAV_ITEMS = (
-    ('index.html', '总览'), ('panorama.html', '科研全景'),
-    ('direction-courses.html', '研究方向'),
-    ('evolution.html', '算法演进'), ('roadmap.html', '学习路线'),
-    ('viewer.html', '真实影像浏览'), ('glossary.html', '术语词典'),
-    ('library.html', '学习库'),
-)
-
-def build_nav(page):
-    links = ''.join(f'<a href="{url}"{(" aria-current=\"page\"" if url == page else "")}>{label}</a>'
-                    for url, label in NAV_ITEMS)
-    return ('<nav class="nav shell" aria-label="主导航">'
-            '<a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a>'
-            f'<div class="nav-links">{links}</div></nav>')
-
-for page in ROOT.glob('*.html'):
-    html = page.read_text(encoding='utf-8')
-    updated, count = re.subn(r'<nav\b[^>]*>.*?</nav>', build_nav(page.name), html, count=1, flags=re.S)
-    if count and updated != html:
-        page.write_text(updated, encoding='utf-8')
-
-if '--navigation-only' in sys.argv:
-    print('Navigation refreshed')
-    sys.exit(0)
-
-from bs4 import BeautifulSoup
 
 DETAILS = {
     "panorama.html": r'''<section id="modalities"><div class="section-head"><span class="kicker">MODALITY GUIDE</span><h2>五种常见成像方式：看到的并不是同一种信息</h2><p>选择研究方法之前，先问影像信号由什么产生、擅长显示什么、会引入哪类偏差。下表是学习用概括，具体检查仍需结合临床任务。</p></div><div class="table-wrap"><table><thead><tr><th>模态</th><th>信号从哪里来</th><th>常见优势</th><th>研究时容易忽略的点</th></tr></thead><tbody><tr><td><strong>X 线</strong></td><td>组织对 X 射线的衰减投影</td><td>快速、常见，适合骨骼和胸部初筛</td><td>三维结构压在一张二维图上；不同体位与设备会改变外观</td></tr><tr><td><strong>CT</strong></td><td>多角度 X 射线测量后重建</td><td>断层结构清晰、检查迅速，CT 值有物理参照</td><td>层厚、重建核、对比剂时相影响特征；有电离辐射</td></tr><tr><td><strong>MRI</strong></td><td>磁场与射频作用下的组织信号</td><td>软组织对比丰富，可采集多序列</td><td>序列、场强、厂商和协议差异大；不同序列需要配准</td></tr><tr><td><strong>超声</strong></td><td>高频声波回声</td><td>实时、便携，能观察运动和血流</td><td>操作者与声窗影响明显；原始视频和静帧不是同一种数据</td></tr><tr><td><strong>PET / 核医学</strong></td><td>体内示踪剂分布</td><td>显示代谢或生理功能</td><td>分辨率、衰减校正与定量流程重要；常需 CT/MRI 定位</td></tr></tbody></table></div><div class="callout" style="margin-top:18px"><strong>小练习：</strong>若研究问题是“肿瘤边界在哪里”，你需要空间标注；若问题是“治疗后是否复发”，仅有一张影像还不够，还需要时间、治疗和随访信息。</div></section>
@@ -77,92 +55,245 @@ SOURCE_MARKERS = {
 
 ALIASES.update({'SVM':'svm','特征图':'feature-map','token':'token','早停':'early-stop','正则化':'regularization','学习率':'learning-rate','训练轮数':'epoch','重建核':'reconstruction-kernel'})
 
-for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html"):
-    path = ROOT / name
-    html = path.read_text(encoding="utf-8")
-    if name in DETAILS and 'id="modalities"' not in html and 'id="traditional-example"' not in html and 'id="first-session"' not in html:
-        marker = SOURCE_MARKERS[name]
-        assert marker in html, (name, "source marker missing")
-        html = html.replace(marker, DETAILS[name] + marker, 1)
-    # Keep the added explanations beside the concept they expand.
-    def move_section(section_id: str, anchor_id: str, before: bool = False) -> None:
-        global html
-        match = re.search(r'<section id="' + re.escape(section_id) + r'".*?</section>', html, re.S)
-        assert match, (name, section_id)
-        block = match.group(0)
-        html = html[:match.start()] + html[match.end():]
-        anchor = re.search(r'<section id="' + re.escape(anchor_id) + r'".*?</section>', html, re.S)
-        assert anchor, (name, anchor_id)
-        pos = anchor.start() if before else anchor.end()
-        html = html[:pos] + block + html[pos:]
-    if name == "panorama.html":
-        move_section("modalities", "history")
-    elif name == "evolution.html":
-        move_section("traditional-example", "chain")
-    elif name == "roadmap.html":
-        move_section("first-session", "plan", before=True)
-    if 'href="glossary.html">术语词典</a>' not in html:
-        html = html.replace('</div></nav></header>', '<a href="glossary.html">术语词典</a></div></nav></header>', 1)
-    if name == "index.html" and 'class="glossary-intro"' not in html:
-        html = html.replace('</main>', '<section class="glossary-intro"><div class="callout"><strong>随读随查：</strong>全文里的关键术语会链接到<a href="glossary.html">术语词典</a>。也可使用顶部搜索，输入术语、方法或问题，跳到相关段落。</div></section></main>', 1)
-    if 'src="search-index.js"' not in html:
-        if 'src="app.js"' in html:
-            html = html.replace('<script src="app.js"></script>', '<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script>', 1)
-        else:
-            html = html.replace('</body>', '<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script></body>', 1)
-    # Give every section a stable target for the table of contents and search.
-    counter = 0
-    def section_id(match: re.Match) -> str:
-        global counter
-        counter += 1
-        tag = match.group(0)
-        if re.search(r'\bid=', tag):
-            return tag
-        return tag[:-1] + f' id="section-{counter}">'
-    html = re.sub(r'<section\b[^>]*>', section_id, html)
-    path.write_text(html, encoding="utf-8")
 
-glossary = (ROOT / "glossary.html").read_text(encoding="utf-8")
-if 'src="glossary-data.js"' not in glossary:
-    glossary = glossary.replace('<script src="app.js"></script>', '<script src="glossary-data.js"></script><script src="app.js"></script>', 1)
-    (ROOT / "glossary.html").write_text(glossary, encoding="utf-8")
+DETAIL_IDS = {
+    "panorama.html": "modalities",
+    "evolution.html": "traditional-example",
+    "roadmap.html": "first-session",
+}
 
-terms = {}
-soup = BeautifulSoup(glossary, "html.parser")
-for card in soup.select(".term-card[id]"):
-    terms[card["id"]] = {"name": card.h3.get_text(" ", strip=True), "definition": card.p.get_text(" ", strip=True)}
-for alias, target in ALIASES.items():
-    assert target in terms, (alias, target)
-(ROOT / "glossary-data.js").write_text(
-    "window.GLOSSARY_TERMS = " + json.dumps(terms, ensure_ascii=False) + ";\n" +
-    "window.GLOSSARY_ALIASES = " + json.dumps(ALIASES, ensure_ascii=False) + ";\n",
-    encoding="utf-8",
-)
 
-index = []
-for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html", "glossary.html", "direction-courses.html") + tuple(path.name for path in sorted(ROOT.glob("direction-*.html")) if path.name != "direction-courses.html"):
-    soup = BeautifulSoup((ROOT / name).read_text(encoding="utf-8"), "html.parser")
-    page_title = soup.title.get_text(" ", strip=True)
-    for section in soup.select("main section[id]"):
-        if section["id"] == "lesson-sources":
+def refresh_navigation(root: Path = ROOT) -> None:
+    for page in sorted(Path(root).glob("*.html")):
+        html = page.read_text(encoding="utf-8")
+        updated, count = re.subn(r"<nav\b[^>]*>.*?</nav>", build_nav(page.name), html,
+                                 count=1, flags=re.S)
+        if count and updated != html:
+            page.write_text(updated, encoding="utf-8")
+
+
+def inject_detail_sections(root: Path = ROOT) -> None:
+    root = Path(root)
+    for name in ("index.html", "panorama.html", "evolution.html", "roadmap.html"):
+        path = root / name
+        html = path.read_text(encoding="utf-8")
+        detail_id = DETAIL_IDS.get(name)
+        if detail_id and f'id="{detail_id}"' not in html:
+            marker = SOURCE_MARKERS[name]
+            if marker not in html:
+                raise ValueError(f"{name}: source marker missing")
+            html = html.replace(marker, DETAILS[name] + marker, 1)
+
+        def move_section(section_id: str, anchor_id: str, before: bool = False) -> None:
+            nonlocal html
+            match = re.search(r'<section id="' + re.escape(section_id) + r'".*?</section>', html, re.S)
+            if not match:
+                raise ValueError(f"{name}: missing section {section_id}")
+            block = match.group(0)
+            html = html[:match.start()] + html[match.end():]
+            anchor = re.search(r'<section id="' + re.escape(anchor_id) + r'".*?</section>', html, re.S)
+            if not anchor:
+                raise ValueError(f"{name}: missing anchor {anchor_id}")
+            position = anchor.start() if before else anchor.end()
+            html = html[:position] + block + html[position:]
+
+        if name == "panorama.html":
+            move_section("modalities", "history")
+        elif name == "evolution.html":
+            move_section("traditional-example", "chain")
+        elif name == "roadmap.html":
+            move_section("first-session", "plan", before=True)
+        if 'href="glossary.html">术语词典</a>' not in html:
+            html = html.replace('</div></nav></header>',
+                                '<a href="glossary.html">术语词典</a></div></nav></header>', 1)
+        if name == "index.html" and 'class="glossary-intro"' not in html:
+            html = html.replace(
+                '</main>',
+                '<section class="glossary-intro"><div class="callout"><strong>随读随查：</strong>'
+                '全文里的关键术语会链接到<a href="glossary.html">术语词典</a>。'
+                '也可使用顶部搜索，输入术语、方法或问题，跳到相关段落。</div></section></main>',
+                1,
+            )
+        if 'src="search-index.js"' not in html:
+            if 'src="app.js"' in html:
+                html = html.replace(
+                    '<script src="app.js"></script>',
+                    '<script src="search-index.js"></script><script src="glossary-data.js"></script>'
+                    '<script src="app.js"></script>',
+                    1,
+                )
+            else:
+                html = html.replace(
+                    '</body>',
+                    '<script src="search-index.js"></script><script src="glossary-data.js"></script>'
+                    '<script src="app.js"></script></body>',
+                    1,
+                )
+        counter = 0
+
+        def section_id(match: re.Match) -> str:
+            nonlocal counter
+            counter += 1
+            tag = match.group(0)
+            if re.search(r"\bid=", tag):
+                return tag
+            return tag[:-1] + f' id="section-{counter}">'
+
+        html = re.sub(r"<section\b[^>]*>", section_id, html)
+        path.write_text(html, encoding="utf-8")
+
+
+def build_glossary(root: Path = ROOT) -> dict:
+    root = Path(root)
+    glossary_path = root / "glossary.html"
+    glossary = glossary_path.read_text(encoding="utf-8")
+    if 'src="glossary-data.js"' not in glossary:
+        if '<script src="app.js"></script>' not in glossary:
+            raise ValueError("glossary.html: app.js script tag missing")
+        glossary = glossary.replace(
+            '<script src="app.js"></script>',
+            '<script src="glossary-data.js"></script><script src="app.js"></script>',
+            1,
+        )
+        glossary_path.write_text(glossary, encoding="utf-8")
+
+    terms = {}
+    soup = BeautifulSoup(glossary, "html.parser")
+    for card in soup.select(".term-card[id]"):
+        if card.h3 is None or card.p is None:
+            raise ValueError(f"glossary.html: term card {card.get('id')} missing h3 or p")
+        terms[card["id"]] = {
+            "name": card.h3.get_text(" ", strip=True),
+            "definition": card.p.get_text(" ", strip=True),
+        }
+    missing = [alias for alias, target in ALIASES.items() if target not in terms]
+    if missing:
+        raise ValueError("glossary aliases point at missing terms: " + ", ".join(missing))
+    (root / "glossary-data.js").write_text(
+        "window.GLOSSARY_TERMS = " + json.dumps(terms, ensure_ascii=False) + ";\n" +
+        "window.GLOSSARY_ALIASES = " + json.dumps(ALIASES, ensure_ascii=False) + ";\n",
+        encoding="utf-8",
+    )
+    return terms
+
+
+def _excluded_subsection(text: str, anchor: str) -> bool:
+    if "自测与答案" in text or "写死项" in text:
+        return True
+    return re.fullmatch(r"section-\d+-\d+-0", anchor) is not None
+
+
+def _subsection_text(heading) -> str:
+    parts = [heading.get_text(" ", strip=True)]
+    for sibling in heading.next_siblings:
+        if getattr(sibling, "name", None) == "h3":
+            break
+        if getattr(sibling, "name", None) in ("script", "svg"):
             continue
-        heading = section.find("h2") or section.find("h1")
-        if not heading:
-            continue
-        for tag in section.select("script, svg"):
-            tag.decompose()
-        content = section.get_text(" ", strip=True)
-        index.append({"title": heading.get_text(" ", strip=True), "page": page_title, "url": f"{name}#{section['id']}", "text": content})
-    if name == "glossary.html":
-        for target, item in terms.items():
-            index.append({"title": item["name"], "page": "术语词典", "url": f"glossary.html#{target}", "text": item["definition"]})
-(ROOT / "search-index.js").write_text("window.SEARCH_INDEX = " + json.dumps(index, ensure_ascii=False) + ";\n", encoding="utf-8")
-print(f"Indexed {len(index)} destinations and {len(terms)} glossary terms")
+        text = (sibling.get_text(" ", strip=True) if hasattr(sibling, "get_text")
+                else str(sibling).strip())
+        if text:
+            parts.append(text)
+    return " ".join(parts)
 
-for path in ROOT.glob('*.html'):
-    html = path.read_text(encoding='utf-8')
-    if 'href="learning.css"' not in html:
-        html = html.replace('</head>', '<link rel="stylesheet" href="learning.css"></head>', 1)
-    if 'src="learning.js"' not in html:
-        html = html.replace('</body>', '<script src="learning.js"></script></body>', 1)
-    path.write_text(html, encoding='utf-8')
+
+def build_search_index(root: Path = ROOT, terms: dict | None = None) -> int:
+    root = Path(root)
+    if terms is None:
+        terms = build_glossary(root)
+    names = ["index.html", "panorama.html", "evolution.html", "roadmap.html",
+             "glossary.html", "direction-courses.html"]
+    names += [path.name for path in sorted(root.glob("direction-*.html"))
+              if path.name != "direction-courses.html"]
+    index = []
+    for name in names:
+        path = root / name
+        if not path.is_file():
+            raise FileNotFoundError(f"search index input missing: {name}")
+        soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+        page_title = soup.title.get_text(" ", strip=True)
+        for section in soup.select("main section[id]"):
+            if section["id"] == "lesson-sources":
+                continue
+            heading = section.find("h2") or section.find("h1")
+            if not heading:
+                continue
+            for tag in section.select("script, svg"):
+                tag.decompose()
+            content = section.get_text(" ", strip=True)
+            index.append({
+                "title": heading.get_text(" ", strip=True),
+                "page": page_title,
+                "url": f"{name}#{section['id']}",
+                "text": content,
+                "level": "section",
+            })
+            if section["id"] not in ("lesson-path", "lesson-check"):
+                for subheading in section.find_all("h3", id=True):
+                    title = subheading.get_text(" ", strip=True)
+                    anchor = subheading["id"]
+                    if _excluded_subsection(title, anchor):
+                        continue
+                    index.append({
+                        "title": title,
+                        "page": page_title,
+                        "url": f"{name}#{anchor}",
+                        "text": _subsection_text(subheading),
+                        "level": "subsection",
+                    })
+        if name == "glossary.html":
+            for target, item in terms.items():
+                index.append({
+                    "title": item["name"],
+                    "page": "术语词典",
+                    "url": f"glossary.html#{target}",
+                    "text": item["definition"],
+                    "level": "term",
+                })
+    (root / "search-index.js").write_text(
+        "window.SEARCH_INDEX = " + json.dumps(index, ensure_ascii=False) + ";\n",
+        encoding="utf-8",
+    )
+    return len(index)
+
+
+def inject_learning_assets(root: Path = ROOT) -> None:
+    for path in sorted(Path(root).glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        updated = html
+        if 'href="learning.css"' not in updated:
+            updated = updated.replace('</head>', '<link rel="stylesheet" href="learning.css"></head>', 1)
+        if 'src="learning.js"' not in updated:
+            updated = updated.replace('</body>', '<script src="learning.js"></script></body>', 1)
+        if updated != html:
+            path.write_text(updated, encoding="utf-8")
+
+
+def build_all(root: Path = ROOT) -> dict[str, int]:
+    root = Path(root)
+    refresh_navigation(root)
+    inject_detail_sections(root)
+    terms = build_glossary(root)
+    indexed = build_search_index(root, terms)
+    inject_learning_assets(root)
+    return {"indexed": indexed, "glossary_terms": len(terms)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--navigation-only", action="store_true",
+                        help="only refresh navigation and learning assets")
+    args = parser.parse_args(argv)
+    if args.navigation_only:
+        refresh_navigation(args.root)
+        inject_learning_assets(args.root)
+        print("Navigation refreshed")
+        return 0
+    result = build_all(args.root)
+    print(f"Indexed {result['indexed']} destinations and {result['glossary_terms']} glossary terms")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

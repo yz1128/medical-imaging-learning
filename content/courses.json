@@ -1,0 +1,1132 @@
+{
+  "schema_version": 1,
+  "directions": [
+    {
+      "number": 1,
+      "slug": "segmentation",
+      "name": "图像分割",
+      "source": "docs/taxonomy/01-spatial.md",
+      "overview_page": "direction-segmentation.html",
+      "topics_page": "direction-segmentation-topics.html",
+      "foundation_page": "direction-segmentation-foundation.html",
+      "appendix_page": "direction-segmentation-appendix.html"
+    },
+    {
+      "number": 2,
+      "slug": "classification",
+      "name": "疾病分类",
+      "source": "docs/taxonomy/02-decision.md",
+      "overview_page": "direction-classification.html",
+      "topics_page": "direction-classification-topics.html",
+      "foundation_page": "direction-classification-foundation.html",
+      "appendix_page": "direction-classification-appendix.html"
+    },
+    {
+      "number": 3,
+      "slug": "radiomics",
+      "name": "影像组学",
+      "source": "docs/taxonomy/03-quantification.md",
+      "overview_page": "direction-radiomics.html",
+      "topics_page": "direction-radiomics-topics.html",
+      "foundation_page": "direction-radiomics-foundation.html",
+      "appendix_page": "direction-radiomics-appendix.html"
+    },
+    {
+      "number": 4,
+      "slug": "prognosis",
+      "name": "预后预测",
+      "source": "docs/taxonomy/04-longitudinal.md",
+      "overview_page": "direction-prognosis.html",
+      "topics_page": "direction-prognosis-topics.html",
+      "foundation_page": "direction-prognosis-foundation.html",
+      "appendix_page": "direction-prognosis-appendix.html"
+    },
+    {
+      "number": 5,
+      "slug": "domain-generalization",
+      "name": "域泛化",
+      "source": "docs/taxonomy/05-generalization.md",
+      "overview_page": "direction-domain-generalization.html",
+      "topics_page": "direction-domain-generalization-topics.html",
+      "foundation_page": "direction-domain-generalization-foundation.html",
+      "appendix_page": "direction-domain-generalization-appendix.html"
+    }
+  ],
+  "courses": [
+    {
+      "id": "1.1",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-1.html",
+      "order": 1,
+      "title": "器官与解剖结构分割",
+      "scope": "多类 OAR、层级标签（器官→亚区）",
+      "summary": {
+        "position": "逐体素分肝、脾、肾等器官，多类含背景。",
+        "metrics": "per-organ Dice、HD95、NSD、器官检出率。",
+        "implementation": "nnU-Net [S1]、TotalSegmentator [S3]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.1",
+      "extra_source": "docs/lesson-extras/1-1.md",
+      "prerequisites": [],
+      "teaching_source": "content/teaching/1-1.json",
+      "questions_source": "content/questions/1-1.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.2",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-2.html",
+      "order": 2,
+      "title": "病灶 / 肿瘤分割",
+      "scope": "小目标、边界模糊；pooled Dice 在病灶体积占前景比例小时对漏灶不敏感，必须并列 lesion-wise recall 与 FP/case",
+      "summary": {
+        "position": "只标病灶掩膜，前景极小、可多发、可缺失。",
+        "metrics": "分层 lesion recall、FP/case、Dice 并列。",
+        "implementation": "nnU-Net cascade [S1]、Swin UNETR [S12]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.2",
+      "extra_source": "docs/lesson-extras/1-2.md",
+      "prerequisites": [
+        "1.1"
+      ],
+      "teaching_source": "content/teaching/1-2.json",
+      "questions_source": "content/questions/1-2.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.3",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-3.html",
+      "order": 3,
+      "title": "病例级 3D 分割",
+      "scope": "各向异性体素、稀疏层厚、层间一致性",
+      "summary": {
+        "position": "一整例体数据的完整 3D 掩膜，跨切片一致。",
+        "metrics": "全例 Dice/HD95、接缝表面误差、层间抖动。",
+        "implementation": "高斯加权滑窗 [S2]、MONAI 推理器 [S8]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.3",
+      "extra_source": "docs/lesson-extras/1-3.md",
+      "prerequisites": [
+        "1.2"
+      ],
+      "teaching_source": "content/teaching/1-3.json",
+      "questions_source": "content/questions/1-3.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.4",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-4.html",
+      "order": 4,
+      "title": "弱监督与半监督",
+      "scope": "scribble、bbox、图像级标签；伪标签和一致性正则",
+      "summary": {
+        "position": "少量密集标注加大量无标注或弱标注。",
+        "metrics": "Dice 对标注比例曲线、伪标签 precision。",
+        "implementation": "Mean Teacher [S15]、UA-MT [S16]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.4",
+      "extra_source": "docs/lesson-extras/1-4.md",
+      "prerequisites": [
+        "1.3"
+      ],
+      "teaching_source": "content/teaching/1-4.json",
+      "questions_source": "content/questions/1-4.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.5",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-5.html",
+      "order": 5,
+      "title": "交互式与提示式分割",
+      "scope": "SAM 系 click/box prompt；用「IoU–交互次数」曲线评估",
+      "summary": {
+        "position": "给点、框、涂鸦，多轮交互修出掩膜。",
+        "metrics": "IoU–点击数曲线、NoC@85/90、单轮延迟。",
+        "implementation": "RITM [S21]、MedSAM [S24]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.5",
+      "extra_source": "docs/lesson-extras/1-5.md",
+      "prerequisites": [
+        "1.4"
+      ],
+      "teaching_source": "content/teaching/1-5.json",
+      "questions_source": "content/questions/1-5.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.6",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-6.html",
+      "order": 6,
+      "title": "不确定性估计与失败检测",
+      "scope": "MC dropout、deep ensemble；指标是失败检出的 AUROC，不是平均 Dice",
+      "summary": {
+        "position": "掩膜之外再输出不确定性或失败概率。",
+        "metrics": "ECE、失败检出 AUROC、风险-覆盖率曲线。",
+        "implementation": "MC dropout [S28]、Deep ensembles [S29]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.6",
+      "extra_source": "docs/lesson-extras/1-6.md",
+      "prerequisites": [
+        "1.5"
+      ],
+      "teaching_source": "content/teaching/1-6.json",
+      "questions_source": "content/questions/1-6.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.7",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-7.html",
+      "order": 7,
+      "title": "管状与拓扑约束结构",
+      "scope": "血管、气道、神经；clDice、Betti error，Dice 高但断线的模型不能用",
+      "summary": {
+        "position": "血管、气道、神经，要求连通与分支正确。",
+        "metrics": "clDice、Betti 误差、HD95、分支数误差。",
+        "implementation": "clDice [S34]、Skeleton Recall Loss [S35]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.7",
+      "extra_source": "docs/lesson-extras/1-7.md",
+      "prerequisites": [
+        "1.6"
+      ],
+      "teaching_source": "content/teaching/1-7.json",
+      "questions_source": "content/questions/1-7.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.8",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-8.html",
+      "order": 8,
+      "title": "检测-分割级联",
+      "scope": "病灶检测 → ROI 分割，解决全图小目标",
+      "summary": {
+        "position": "先出候选框，再在原分辨率 ROI 内分割。",
+        "metrics": "端到端 lesion recall、FP/case、漏检归因。",
+        "implementation": "nnDetection [S39]、Mask R-CNN [S38]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.8",
+      "extra_source": "docs/lesson-extras/1-8.md",
+      "prerequisites": [
+        "1.7"
+      ],
+      "teaching_source": "content/teaching/1-8.json",
+      "questions_source": "content/questions/1-8.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "1.9",
+      "direction": "segmentation",
+      "direction_number": 1,
+      "direction_name": "图像分割",
+      "page": "direction-segmentation-1-9.html",
+      "order": 9,
+      "title": "跨中心稳健分割",
+      "scope": "与 05 交叉，是独立子方向而非附注",
+      "summary": {
+        "position": "多中心多协议输入，未见中心性能可预期。",
+        "metrics": "逐中心 Dice、最差中心 Dice、ΔDice。",
+        "implementation": "TENT [S42]、FedDG [S41]。"
+      },
+      "body_source": "docs/taxonomy/01-spatial.md",
+      "body_section": "1.9",
+      "extra_source": "docs/lesson-extras/1-9.md",
+      "prerequisites": [
+        "1.8"
+      ],
+      "teaching_source": "content/teaching/1-9.json",
+      "questions_source": "content/questions/1-9.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.1",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-1.html",
+      "order": 1,
+      "title": "二分类异常筛查",
+      "scope": "工作点选择、FROC；临床先定「漏诊代价」",
+      "summary": {
+        "position": "有没有异常，工作点定在哪，换人群还成不成立。",
+        "metrics": "R2/R3 两点 Sens/Spec、AUPRC 带患病率。",
+        "implementation": "ResNet-50 迁移 + 双阈值三档输出 [S3][S28]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.1",
+      "extra_source": "docs/lesson-extras/2-1.md",
+      "prerequisites": [],
+      "teaching_source": "content/teaching/2-1.json",
+      "questions_source": "content/questions/2-1.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.2",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-2.html",
+      "order": 2,
+      "title": "多病种多标签",
+      "scope": "标签共现、部分标注缺失、正标签不完整",
+      "summary": {
+        "position": "一张图同时判多个病种，缺失标签怎么算。",
+        "metrics": "每标签 AUPRC + macro-AUPRC、每标签阈值。",
+        "implementation": "multi-label ResNet-50 + u-Ones 软标签 [S1]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.2",
+      "extra_source": "docs/lesson-extras/2-2.md",
+      "prerequisites": [
+        "2.1"
+      ],
+      "teaching_source": "content/teaching/2-2.json",
+      "questions_source": "content/questions/2-2.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.3",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-3.html",
+      "order": 3,
+      "title": "分型与分级",
+      "scope": "分子分型（IDH、1p/19q）、组织学分级；类间差异只有纹理级别",
+      "summary": {
+        "position": "不是有没有，而是哪一型、第几级，错一级算不算错。",
+        "metrics": "QWK、±1 级内比例、相邻级混淆计数。",
+        "implementation": "CORAL 序数回归 vs 名义 softmax [S44]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.3",
+      "extra_source": "docs/lesson-extras/2-3.md",
+      "prerequisites": [
+        "2.2"
+      ],
+      "teaching_source": "content/teaching/2-3.json",
+      "questions_source": "content/questions/2-3.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.4",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-4.html",
+      "order": 4,
+      "title": "弱监督分类",
+      "scope": "图像级标签 + MIL、注意力池化",
+      "summary": {
+        "position": "只有粗标签（整张切片、整份报告）时怎么训。",
+        "metrics": "slide 级 AUC + 患者级 AUC、实例数分布。",
+        "implementation": "ABMIL / TransMIL 注意力池化 [S11][S13]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.4",
+      "extra_source": "docs/lesson-extras/2-4.md",
+      "prerequisites": [
+        "2.3"
+      ],
+      "teaching_source": "content/teaching/2-4.json",
+      "questions_source": "content/questions/2-4.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.5",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-5.html",
+      "order": 5,
+      "title": "切片到患者聚合",
+      "scope": "slice-level 训练、patient-level 决策；聚合方式（max/mean/attention）本身就是变量",
+      "summary": {
+        "position": "一堆切片级概率怎么合成一个人的结论。",
+        "metrics": "患者级 AUC、Spec@Sens=0.90、ΔAUC。",
+        "implementation": "max / mean / top-3 mean 换算子复算 [S15]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.5",
+      "extra_source": "docs/lesson-extras/2-5.md",
+      "prerequisites": [
+        "2.4",
+        "2.1"
+      ],
+      "teaching_source": "content/teaching/2-5.json",
+      "questions_source": "content/questions/2-5.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.6",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-6.html",
+      "order": 6,
+      "title": "长尾与不均衡",
+      "scope": "重采样、focal、阈值重校准",
+      "summary": {
+        "position": "正例占比极低时怎么训、怎么评、提升真假。",
+        "metrics": "macro-AUPRC、最差 3 类 AP、重加权后 ECE。",
+        "implementation": "focal / LDAM / logit adj. [S16][S19]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.6",
+      "extra_source": "docs/lesson-extras/2-6.md",
+      "prerequisites": [
+        "2.5"
+      ],
+      "teaching_source": "content/teaching/2-6.json",
+      "questions_source": "content/questions/2-6.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.7",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-7.html",
+      "order": 7,
+      "title": "校准与不确定性",
+      "scope": "ECE、温度缩放、conformal prediction 预测集",
+      "summary": {
+        "position": "模型说 0.8，这 0.8 能不能当概率用。",
+        "metrics": "ECE（写分箱数）、Brier、覆盖率与集合大小。",
+        "implementation": "温度缩放、split conformal [S22][S27]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.7",
+      "extra_source": "docs/lesson-extras/2-7.md",
+      "prerequisites": [
+        "2.6"
+      ],
+      "teaching_source": "content/teaching/2-7.json",
+      "questions_source": "content/questions/2-7.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.8",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-8.html",
+      "order": 8,
+      "title": "可解释与读者研究",
+      "scope": "Grad-CAM 一致性、放射科医生辅助实验",
+      "summary": {
+        "position": "模型给的理由是不是真理由，人变好还是变差。",
+        "metrics": "pointing game、FROC、ΔAUC、读者间一致性。",
+        "implementation": "Grad-CAM + 随机/中心基线 [S29][S30]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.8",
+      "extra_source": "docs/lesson-extras/2-8.md",
+      "prerequisites": [
+        "2.7"
+      ],
+      "teaching_source": "content/teaching/2-8.json",
+      "questions_source": "content/questions/2-8.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "2.9",
+      "direction": "classification",
+      "direction_number": 2,
+      "direction_name": "疾病分类",
+      "page": "direction-classification-2-9.html",
+      "order": 9,
+      "title": "基础模型微调分类",
+      "scope": "RadImageNet、BiomedCLIP 迁移，含全量微调 vs 线性探针对比",
+      "summary": {
+        "position": "有了大预训练编码器，探针还是全量微调。",
+        "metrics": "同任务主指标、全监督上限、可训参数量。",
+        "implementation": "线性探针 / 全量微调 / LoRA [S38][S39]。"
+      },
+      "body_source": "docs/taxonomy/02-decision.md",
+      "body_section": "2.9",
+      "extra_source": "docs/lesson-extras/2-9.md",
+      "prerequisites": [
+        "2.8"
+      ],
+      "teaching_source": "content/teaching/2-9.json",
+      "questions_source": "content/questions/2-9.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.1",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-1.html",
+      "order": 1,
+      "title": "IBSI 特征族与标准化",
+      "scope": "一阶、形状、GLCM/GLRLM/GLDM、小波",
+      "summary": {
+        "position": "统一特征定义与参数，让同一张图算出同一个数。",
+        "metrics": "软件版本、IBSI 合规（条目 59）、参数清单 50a–56c。",
+        "implementation": "数字体模复现 [S3][S4]；PyRadiomics 与 MIRP 互校 [S6][S53]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.1",
+      "extra_source": "docs/lesson-extras/3-1.md",
+      "prerequisites": [],
+      "teaching_source": "content/teaching/3-1.json",
+      "questions_source": "content/questions/3-1.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.2",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-2.html",
+      "order": 2,
+      "title": "分割敏感性分析",
+      "scope": "分割扰动下的特征 ICC，决定整条链是否可信",
+      "summary": {
+        "position": "分清特征里哪些属于肿瘤、哪些是勾画带来的。",
+        "metrics": "读者数与经验、Dice、每特征 ICC(2,1)+95%CI。",
+        "implementation": "多读者 ICC(2,1) [S17][S18]；概率掩膜传播 [S16]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.2",
+      "extra_source": "docs/lesson-extras/3-2.md",
+      "prerequisites": [
+        "3.1"
+      ],
+      "teaching_source": "content/teaching/3-2.json",
+      "questions_source": "content/questions/3-2.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.3",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-3.html",
+      "order": 3,
+      "title": "可重复性与批次效应",
+      "scope": "test-retest、ComBat、扫描参数依赖",
+      "summary": {
+        "position": "量同机重扫、换中心之后特征变多少、能否校正。",
+        "metrics": "扫描仪元数据、批次定义、校正参数估计样本。",
+        "implementation": "test–retest ICC [S15]；ComBat 经验贝叶斯 [S20][S22]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.3",
+      "extra_source": "docs/lesson-extras/3-3.md",
+      "prerequisites": [
+        "3.2"
+      ],
+      "teaching_source": "content/teaching/3-3.json",
+      "questions_source": "content/questions/3-3.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.4",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-4.html",
+      "order": 4,
+      "title": "特征筛选与建模",
+      "scope": "mRMR、LASSO、稳定性选择；EPV 约束 + 嵌套 CV",
+      "summary": {
+        "position": "把上千列压成几个变量，且不是看着答案挑的。",
+        "metrics": "EPV、Riley 最小样本量、每折选择频率。",
+        "implementation": "相关聚类 + mRMR/LASSO [S27][S28]；稳定性选择 [S29]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.4",
+      "extra_source": "docs/lesson-extras/3-4.md",
+      "prerequisites": [
+        "3.3"
+      ],
+      "teaching_source": "content/teaching/3-4.json",
+      "questions_source": "content/questions/3-4.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.5",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-5.html",
+      "order": 5,
+      "title": "生境与亚区影像组学",
+      "scope": "habitat imaging，体素聚类出亚区再分别提特征",
+      "summary": {
+        "position": "把肿瘤切成若干亚区，看哪一块的空间异质性带信息。",
+        "metrics": "聚类特征与 k、生境体素占比、较全 ROI 的 ΔAUC。",
+        "implementation": "体素级聚类生境 [S37][S38]；瘤内/瘤周分区 [S39]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.5",
+      "extra_source": "docs/lesson-extras/3-5.md",
+      "prerequisites": [
+        "3.4"
+      ],
+      "teaching_source": "content/teaching/3-5.json",
+      "questions_source": "content/questions/3-5.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.6",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-6.html",
+      "order": 6,
+      "title": "深度影像组学 DLR",
+      "scope": "CNN 特征与手工特征拼接、可解释性折中",
+      "summary": {
+        "position": "让网络自学表征，再与手工特征同划分同指标比。",
+        "metrics": "网络结构、输入与预训练来源、每折 AUC±SD。",
+        "implementation": "端到端 CNN [S40]；冻结主干 + 线性探针 [S43]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.6",
+      "extra_source": "docs/lesson-extras/3-6.md",
+      "prerequisites": [
+        "3.5"
+      ],
+      "teaching_source": "content/teaching/3-6.json",
+      "questions_source": "content/questions/3-6.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.7",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-7.html",
+      "order": 7,
+      "title": "delta 与纵向影像组学",
+      "scope": "治疗前后差值特征，与 04 交叠",
+      "summary": {
+        "position": "治疗前后特征变了多少，这个变化量可不可信。",
+        "metrics": "两端 parameter_hash、t0/t1 窗口、Δ 的 ICC。",
+        "implementation": "Δ=f(t1)−f(t0) 与误差传播 [S44][S16]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.7",
+      "extra_source": "docs/lesson-extras/3-7.md",
+      "prerequisites": [
+        "3.6"
+      ],
+      "teaching_source": "content/teaching/3-7.json",
+      "questions_source": "content/questions/3-7.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.8",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-8.html",
+      "order": 8,
+      "title": "多组学融合 radiogenomics",
+      "scope": "影像 + 基因 + 临床",
+      "summary": {
+        "position": "影像特征与基因、病理之间有没有稳定关联。",
+        "metrics": "配对方式、FDR 阈值、效应量与 CI、验证队列。",
+        "implementation": "Spearman 关联 + FDR [S41][S42]；early/late 融合 [S35]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.8",
+      "extra_source": "docs/lesson-extras/3-8.md",
+      "prerequisites": [
+        "3.7"
+      ],
+      "teaching_source": "content/teaching/3-8.json",
+      "questions_source": "content/questions/3-8.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "3.9",
+      "direction": "radiomics",
+      "direction_number": 3,
+      "direction_name": "影像组学",
+      "page": "direction-radiomics-3-9.html",
+      "order": 9,
+      "title": "报告与可复现",
+      "scope": "IBSI 命名、CLEAR checklist、参数与代码公开",
+      "summary": {
+        "position": "别人能否拿我的参数和代码，算出同一批数字。",
+        "metrics": "CLEAR 58 条逐条状态、IBSI 条目 50a–56c/61–71。",
+        "implementation": "CLEAR 勾选表 [S45]、可跑 yaml + 种子 + fold [S4]；METRICS/RQS 自评 [S46][S47]。"
+      },
+      "body_source": "docs/taxonomy/03-quantification.md",
+      "body_section": "3.9",
+      "extra_source": "docs/lesson-extras/3-9.md",
+      "prerequisites": [
+        "3.8"
+      ],
+      "teaching_source": "content/teaching/3-9.json",
+      "questions_source": "content/questions/3-9.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.1",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-1.html",
+      "order": 1,
+      "title": "生存分析",
+      "scope": "Cox、DeepSurv、RSF；C-index、时间依赖 AUC、时间点校准",
+      "summary": {
+        "position": "用基线信息预测「活多久」，并说明预测有多可信。",
+        "metrics": "C-index（Harrell + Uno）、时间依赖 AUC、校准。",
+        "implementation": "Cox [S9]；DeepSurv [S10]；RSF [S11]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.1",
+      "extra_source": "docs/lesson-extras/4-1.md",
+      "prerequisites": [],
+      "teaching_source": "content/teaching/4-1.json",
+      "questions_source": "content/questions/4-1.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.2",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-2.html",
+      "order": 2,
+      "title": "复发与进展",
+      "scope": "RFS/PFS，结局定义与随访间隔必须写死",
+      "summary": {
+        "position": "治疗或手术后何时复发、进展，模式如何区分。",
+        "metrics": "事件数与删失原因、反向 KM 中位随访、CIF。",
+        "implementation": "RECIST 1.1 [S1]；RANO [S2]；DATECAN 定义字典 [S7]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.2",
+      "extra_source": "docs/lesson-extras/4-2.md",
+      "prerequisites": [
+        "4.1"
+      ],
+      "teaching_source": "content/teaching/4-2.json",
+      "questions_source": "content/questions/4-2.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.3",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-3.html",
+      "order": 3,
+      "title": "治疗反应",
+      "scope": "pCR、ORR；反应标准（RECIST/RANO）与时点绑定",
+      "summary": {
+        "position": "治疗有没有效，以及能否只用治疗前信息预测反应。",
+        "metrics": "反应率 + 95% CI、AUC + 校准、判读一致性。",
+        "implementation": "RECIST 1.1 / iRECIST [S1][S4]；CTNeoBC 的 pCR 口径 [S6]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.3",
+      "extra_source": "docs/lesson-extras/4-3.md",
+      "prerequisites": [
+        "4.2"
+      ],
+      "teaching_source": "content/teaching/4-3.json",
+      "questions_source": "content/questions/4-3.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.4",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-4.html",
+      "order": 4,
+      "title": "纵向轨迹建模",
+      "scope": "多时点影像、joint model（纵向指标 + 生存联合）",
+      "summary": {
+        "position": "把多时点测量当过程而非快照，建模「轨迹到结局」。",
+        "metrics": "测量次数与间隔分布、动态预测 AUC/Brier。",
+        "implementation": "joint model [S13][S14]；landmark Cox [S20]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.4",
+      "extra_source": "docs/lesson-extras/4-4.md",
+      "prerequisites": [
+        "4.3",
+        "3.7",
+        "4.1"
+      ],
+      "teaching_source": "content/teaching/4-4.json",
+      "questions_source": "content/questions/4-4.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.5",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-5.html",
+      "order": 5,
+      "title": "竞争风险与多状态",
+      "scope": "CIF、死因竞争，别用 1-KM",
+      "summary": {
+        "position": "死亡会挡住复发被观察到时，概率怎么算才不算错。",
+        "metrics": "CIF（Aalen–Johansen）、原因别与次分布 HR 并列。",
+        "implementation": "Fine–Gray [S15]；多状态模型 [S16]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.5",
+      "extra_source": "docs/lesson-extras/4-5.md",
+      "prerequisites": [
+        "4.4"
+      ],
+      "teaching_source": "content/teaching/4-5.json",
+      "questions_source": "content/questions/4-5.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.6",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-6.html",
+      "order": 6,
+      "title": "混杂与因果",
+      "scope": "倾向评分、IPTW、目标试验模拟",
+      "summary": {
+        "position": "分清「预测关联」与「因果效应」，观察数据下尽量靠近因果。",
+        "metrics": "权重分布、SMD balance 表、E-value。",
+        "implementation": "IPTW / 边际结构模型 [S37]；目标试验模拟 [S38]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.6",
+      "extra_source": "docs/lesson-extras/4-6.md",
+      "prerequisites": [
+        "4.5"
+      ],
+      "teaching_source": "content/teaching/4-6.json",
+      "questions_source": "content/questions/4-6.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.7",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-7.html",
+      "order": 7,
+      "title": "验证设计",
+      "scope": "时间外推验证、外部验证、嵌套 CV；时间泄漏最常见来源是「用未来信息做预处理」",
+      "summary": {
+        "position": "判断报出的性能是真性能，还是对自己数据的记忆。",
+        "metrics": "训练/验证事件数、性能差 Δ、校准斜率与截距。",
+        "implementation": "嵌套 CV [S23]；时间外推 [S40]；TRIPOD+AI [S25]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.7",
+      "extra_source": "docs/lesson-extras/4-7.md",
+      "prerequisites": [
+        "4.6"
+      ],
+      "teaching_source": "content/teaching/4-7.json",
+      "questions_source": "content/questions/4-7.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.8",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-8.html",
+      "order": 8,
+      "title": "临床效用",
+      "scope": "列线图、DCA、NRI/IDI、风险分层",
+      "summary": {
+        "position": "模型比「全治」或「全不治」多带来多少净收益。",
+        "metrics": "净收益曲线、阈值概率区间、切点稳定性。",
+        "implementation": "DCA [S28]；NRI / IDI [S29][S30]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.8",
+      "extra_source": "docs/lesson-extras/4-8.md",
+      "prerequisites": [
+        "4.7"
+      ],
+      "teaching_source": "content/teaching/4-8.json",
+      "questions_source": "content/questions/4-8.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "4.9",
+      "direction": "prognosis",
+      "direction_number": 4,
+      "direction_name": "预后预测",
+      "page": "direction-prognosis-4-9.html",
+      "order": 9,
+      "title": "试验富集",
+      "scope": "用模型做入组富集，评估样本量与效应量变化",
+      "summary": {
+        "position": "用模型挑人入组，让试验更小更快，代价是什么。",
+        "metrics": "标志物阳性率、富集前后 N 与效应量、效能。",
+        "implementation": "marker-based / marker-strategy 设计 [S43][S44]；靶向设计效率 [S45]。"
+      },
+      "body_source": "docs/taxonomy/04-longitudinal.md",
+      "body_section": "4.9",
+      "extra_source": "docs/lesson-extras/4-9.md",
+      "prerequisites": [
+        "4.8"
+      ],
+      "teaching_source": "content/teaching/4-9.json",
+      "questions_source": "content/questions/4-9.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.1",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-1.html",
+      "order": 1,
+      "title": "预训练与微调",
+      "scope": "ImageNet vs 医学自监督；冻结层数、学习率策略",
+      "summary": {
+        "position": "源域的「底子」怎么来，从底子到任务怎么调。",
+        "metrics": "预训练语料与规模、可训练参数占比、k 值、三个 Δ。",
+        "implementation": "ImageNet 预训练 vs 医学自监督 [S3][S5]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.1",
+      "extra_source": "docs/lesson-extras/5-1.md",
+      "prerequisites": [],
+      "teaching_source": "content/teaching/5-1.json",
+      "questions_source": "content/questions/5-1.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.2",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-2.html",
+      "order": 2,
+      "title": "无监督域适应 UDA",
+      "scope": "对抗对齐、自训练、风格归一化",
+      "summary": {
+        "position": "目标域有图像没标签，靠对齐把它搬过去。",
+        "metrics": "无标签数据量、transductive 声明、源域是否回退。",
+        "implementation": "域对抗 [S9]、MMD/CORAL 对齐 [S10]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.2",
+      "extra_source": "docs/lesson-extras/5-2.md",
+      "prerequisites": [
+        "5.1"
+      ],
+      "teaching_source": "content/teaching/5-2.json",
+      "questions_source": "content/questions/5-2.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.3",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-3.html",
+      "order": 3,
+      "title": "域泛化 DG",
+      "scope": "多源训练、IRM/因果不变性、元学习、强增强",
+      "summary": {
+        "position": "目标域一个样本都看不到，靠多源训练让模型天生更稳。",
+        "metrics": "留出域划分方案、模型选择规则、逐域 Δ、训练成本。",
+        "implementation": "IRM [S18]、MixStyle 风格增广 [S21]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.3",
+      "extra_source": "docs/lesson-extras/5-3.md",
+      "prerequisites": [
+        "5.2"
+      ],
+      "teaching_source": "content/teaching/5-3.json",
+      "questions_source": "content/questions/5-3.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.4",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-4.html",
+      "order": 4,
+      "title": "测试时适应 TTA",
+      "scope": "BN 统计更新、熵最小化、TENT 系",
+      "summary": {
+        "position": "部署后逐样本推理时顺手改模型，不能回看全量。",
+        "metrics": "batch size、每样本前向次数、步数上限、顺序敏感性。",
+        "implementation": "Tent 熵最小化 [S27]、SAR 稳定化 [S30]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.4",
+      "extra_source": "docs/lesson-extras/5-4.md",
+      "prerequisites": [
+        "5.3"
+      ],
+      "teaching_source": "content/teaching/5-4.json",
+      "questions_source": "content/questions/5-4.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.5",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-5.html",
+      "order": 5,
+      "title": "联邦与分布式多中心",
+      "scope": "数据不出院、异构标签",
+      "summary": {
+        "position": "数据不出院，各中心只交换参数联合训练。",
+        "metrics": "参与方数、类别分布表、通信轮次与 GB、最差中心。",
+        "implementation": "FedAvg [S33]、FedBN 本地 BN [S36]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.5",
+      "extra_source": "docs/lesson-extras/5-5.md",
+      "prerequisites": [
+        "5.4"
+      ],
+      "teaching_source": "content/teaching/5-5.json",
+      "questions_source": "content/questions/5-5.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.6",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-6.html",
+      "order": 6,
+      "title": "跨设备与跨协议",
+      "scope": "扫描仪、序列参数、重建核",
+      "summary": {
+        "position": "换厂商、重建核、扫描协议后让数值与外观可比。",
+        "metrics": "设备协议清单、估参所用数据、Δ_ext 与 Δ_adapt。",
+        "implementation": "ComBat 校正 [S42]、CycleGAN 翻译 [S45]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.6",
+      "extra_source": "docs/lesson-extras/5-6.md",
+      "prerequisites": [
+        "5.5"
+      ],
+      "teaching_source": "content/teaching/5-6.json",
+      "questions_source": "content/questions/5-6.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.7",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-7.html",
+      "order": 7,
+      "title": "跨人群（亚组与公平性）",
+      "scope": "儿童 vs 成人、罕见病、亚组公平性审计",
+      "summary": {
+        "position": "设备协议不变只换人，性能是否系统性偏向某群体。",
+        "metrics": "各亚组 n 与指标 + CI、亚组间差值、患病率。",
+        "implementation": "Bayes 重算 PPV [S52]、分亚组复核 [S47]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.7",
+      "extra_source": "docs/lesson-extras/5-7.md",
+      "prerequisites": [
+        "5.6"
+      ],
+      "teaching_source": "content/teaching/5-7.json",
+      "questions_source": "content/questions/5-7.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.8",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-8.html",
+      "order": 8,
+      "title": "性能衰减量化",
+      "scope": "先建「不微调的外部基线」，再谈提升",
+      "summary": {
+        "position": "掉点怎么算、算得准不准、掉的是哪一部分。",
+        "metrics": "三个 Δ 及 CI、校准斜率/截距、阈值 sens/spec。",
+        "implementation": "配对 bootstrap / DeLong [S56]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.8",
+      "extra_source": "docs/lesson-extras/5-8.md",
+      "prerequisites": [
+        "5.7",
+        "5.1",
+        "5.6"
+      ],
+      "teaching_source": "content/teaching/5-8.json",
+      "questions_source": "content/questions/5-8.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    },
+    {
+      "id": "5.9",
+      "direction": "domain-generalization",
+      "direction_number": 5,
+      "direction_name": "域泛化",
+      "page": "direction-domain-generalization-5-9.html",
+      "order": 9,
+      "title": "基础模型 few-shot / 零样本",
+      "scope": "提示、线性探针、轻量 adapter",
+      "summary": {
+        "position": "基础模型零样本或给几个例子就用，比传统迁移强在哪。",
+        "metrics": "权重版本、提示构造规则、k 值、参数占比、推理延迟。",
+        "implementation": "SAM 可提示分割 [S61]、CLIP 零样本 [S63]。"
+      },
+      "body_source": "docs/taxonomy/05-generalization.md",
+      "body_section": "5.9",
+      "extra_source": "docs/lesson-extras/5-9.md",
+      "prerequisites": [
+        "5.8"
+      ],
+      "teaching_source": "content/teaching/5-9.json",
+      "questions_source": "content/questions/5-9.json",
+      "claims_source": "docs/research-evidence/claims.json"
+    }
+  ]
+}

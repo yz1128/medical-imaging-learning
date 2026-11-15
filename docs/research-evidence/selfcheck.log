@@ -1,0 +1,58 @@
+==========================================================================
+[1] 子方向覆盖
+  数据行总数 = 44
+  覆盖子方向 = 22/22
+  缺失 = 无
+  多余 = 无
+  每项行数 = {'1.4': 2, '1.6': 2, '1.7': 2, '1.8': 2, '2.1': 2, '2.4': 2, '2.5': 2, '2.6': 2, '2.8': 2, '3.3': 2, '3.5': 2, '3.6': 2, '3.7': 2, '3.8': 2, '4.4': 2, '4.8': 2, '4.9': 2, '5.4': 2, '5.5': 2, '5.7': 2, '5.8': 2, '5.9': 2}
+
+[2] 无来源断言
+  来源栏未匹配 `10\.\d{4,9}/|https?://|path:\d+` 的行数 = 0
+
+[3] 置信度列非法值 = 0
+
+[4] 「未找到」清单
+  01 分割/分类等第1节: 3 条, 编号连续=True
+  02 分割/分类等第2节: 4 条, 编号连续=True
+  03 分割/分类等第3节: 4 条, 编号连续=True
+  04 分割/分类等第4节: 3 条, 编号连续=True
+  05 分割/分类等第5节: 4 条, 编号连续=True
+  合计 = 18 条（正文 §6.4 声明 18 条）
+
+[5] 与前置笔记 DOI 重叠
+  前置笔记 DOI 数 = 27；本笔记 DOI 数 = 39
+  重叠 = 4 个: ['10.1038/s41597-019-0322-0', '10.1093/biostatistics/kxj037', '10.1136/bmj-2023-078378', '10.1371/journal.pmed.1002683']
+
+[6] 未触碰文件核对
+  2792310edf65963d51e3e41ee4144270  docs/research-五方向事实要点-2026-11-13.md
+  c9e0c3738ea4dee5ad9ae179e0c39526  glossary-graph.json
+  5b571c232ae01081932527218302d79b  build_navigation.py
+  f5e4e8a47a952f7b1c718383cddfaca4  direction-segmentation.html
+  c23cddd2c1973b9e5e856020d10899b2  direction-classification.html
+  7368ab3abe5234d94d4f18526ca861a4  direction-radiomics.html
+  41662bc7b4ede4e42747cefd8b29196c  direction-prognosis.html
+  0696fe1f5b0cf70212398cfb45f0df73  direction-domain-generalization.html
+  git status --porcelain:
+     M AGENTS.md
+     M direction-classification.html
+     M direction-domain-generalization.html
+     M direction-prognosis.html
+     M direction-radiomics.html
+     M direction-segmentation.html
+     M search-index.js
+     M style.css
+     M viewer.html
+    ?? .task-backups/
+    ?? build_subdirections.py
+    ?? check_subdirs.py
+    ?? codex-task-nav-noise.md
+    ?? codex-task-real-case.md
+    ?? codex-task-spacing-fix.md
+    ?? codex-task-volume.md
+    ?? codex-task.md
+    ?? docs/DIRECTION-CONTENT-GAPS.md
+    ?? docs/research-evidence/
+    ?? "docs/research-\344\272\224\346\226\271\345\220\221\344\272\213\345\256\236\350\246\201\347\202\271-2026-11-13.md"
+    ?? "docs/research-\345\255\220\346\226\271\345\220\221\344\272\213\345\256\236\350\246\201\347\202\271-2026-11-13.md"
+    ?? drafts/
+==========================================================================

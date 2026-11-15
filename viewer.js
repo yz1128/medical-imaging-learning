@@ -8,6 +8,12 @@
   const level = document.getElementById('window-level');
   const warning = document.getElementById('dataset-warning');
   const roiReadings = document.getElementById('roi-readings');
+  const orientationHint = document.getElementById('orientation-hint');
+  const ORIENTATIONS = {
+    axial: '上=前，下=后，左=患者右，右=患者左',
+    coronal: '上=头，下=足，左=患者右，右=患者左',
+    sagittal: '上=头，下=足，左=前，右=后',
+  };
   let metadata;
   let requestNumber = 0;
 
@@ -30,7 +36,7 @@
   }
 
   function showReadings(data) {
-    document.getElementById('reading-spacing').textContent = `${data.spacing.join(' × ')} mm`;
+    document.getElementById('reading-spacing').textContent = `${data.axcodes.join(' × ')}：${data.spacing.join(' × ')} mm`;
     document.getElementById('phantom-readings').hidden = !data.synthetic;
     document.getElementById('volume-comparison').hidden = !data.synthetic;
     roiReadings.hidden = data.synthetic;
@@ -61,7 +67,7 @@
   function update() {
     if (!metadata) return;
     const currentAxis = axis();
-    const dimension = { axial: 2, coronal: 0, sagittal: 1 }[currentAxis];
+    const dimension = metadata.axes[currentAxis];
     index.max = metadata.shape[dimension] - 1;
     if (currentAxis !== lastAxis) {
       // 换轴时回到该方向的中间层，否则会停在上一个轴的层号上（常落在体边缘）
@@ -77,6 +83,7 @@
       ww: width.value, wl: level.value, overlay: overlaySelect.value });
     image.src = `/api/volume/slice?${query}`;
     status.textContent = `${metadata.label} 切片`;
+    if (orientationHint) orientationHint.textContent = ORIENTATIONS[currentAxis];
   }
 
   async function loadCase() {
@@ -96,8 +103,7 @@
       setOptions(data.synthetic
         ? [['none', '无'], ['mask', '专家掩膜'], ['pred', '预测掩膜']]
         : [['none', '无'], ...data.rois.map(roi => [`roi:${roi.name}`, roi.name])]);
-      index.max = data.shape[2] - 1;
-      index.value = Math.floor(data.shape[2] / 2);
+      lastAxis = null;
       showReadings(data);
       update();
     } catch (error) {

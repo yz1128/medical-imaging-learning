@@ -1,0 +1,30 @@
+{
+  "title": "图像分割：逐像素标出器官与病灶",
+  "content": "# 图像分割：逐像素标出器官与病灶\n\n> 本站「五类科研方向」第 1 页（样板页）。\n\n## 一句话定位\n\n**逐像素或逐体素描出器官、病灶。**\n\n（与「科研全景」方向卡文案逐字一致，入口在 `panorama.html#directions`。）\n\n## 历史沿革（任务视角）\n\n先说清楚这段史讲什么：这里只讲「分割这个任务的做法」怎么变。成像技术本身的历史（X 线 → CT → MRI）在 `panorama.html#history`；方法整体谱系在 `evolution.html#chain`。三条线不要混。\n\n| 节点 | 做法 | 为什么被换掉 / 留下的问题 | 来源 |\n|---|---|---|---|\n| 1. 规则法 | 阈值、边缘检测、区域生长、形态学 | 规则依赖强度分布：一张图调好的阈值，换台设备、换个协议就崩 | 年份**待核**（站内 timeline 未标年份） |\n| 2. 2015 U-Net | 编码器降分辨率取语义，解码器恢复尺寸，跳跃连接补回边界 | 需要逐像素标注；小病灶与弱边界仍是难点 | arXiv 1505.04597（MICCAI 2015） |\n| 3. 2021 nnU-Net | 不靠网络结构创新，把重采样、归一化、训练策略、后处理按数据自动配置 | 变成「强基线」：新模块必须赢过它才算真改进 | Nat Methods 2021;18(2):203-211 |\n| 4. 2021 UNETR | 三维体切成 patch 序列，用 Transformer 学更大范围的关系 | 显存与训练成本高，小样本下稳定性未必更好 | arXiv 2103.10504 |\n| 5. 2024 MedSAM | 大规模图像＋掩膜预训练，用框提示指定目标，减少每个任务从头训练 | 提示式用法能否接进真实工作流、罕见病灶与新模态上的表现仍待验证 | Nat Commun 2024;15:654 |\n\n读法：每一代都在解决上一代的实际困难，**新模型不等于更好**。\n\n## 现在怎么做（五步）\n\n### 1. 数据与标签\n\n- 需要两样东西：影像 + 与影像逐体素对齐的**掩膜**（`glossary.html#mask`）；掩膜圈出的区域就是 **ROI**（`glossary.html#roi`）。\n- 开工第一件事是打印标签取值：同一个「肿瘤」在不同数据集里可能是 1/2/3 几个子区，不是一类。看错标签，后面全白做。\n- 训练/验证/测试按**患者级**划分（`glossary.html#patient-split`）。按切片随机分，同一次检查的相邻切片会同时进训练和测试 → **数据泄漏**（`glossary.html#leakage`），指标虚高。\n\n### 2. 预处理\n\n- **重采样**统一体素间距（`glossary.html#resampling`）：`1×1×2 mm` 和 `0.8×0.8×1 mm` 混在一起，模型学到的是扫描协议差异，不是解剖差异（`glossary.html#spacing`）。\n- **归一化**按模态定（`glossary.html#normalization`）：CT 有物理参照的衰减值（`glossary.html#attenuation`），MRI 没有，只能按序列各自处理。\n- **数据增强**（`glossary.html#augmentation`）只在训练集上做，验证集和测试集不做。\n- 影像与掩膜必须执行**完全相同**的几何变换；掩膜重采样只能用最近邻，插值会造出不存在的类别值。\n\n### 3. 方法\n\n- 第一版用 2D **U-Net**（`glossary.html#unet`）跑通完整循环，再上 3D 或 **nnU-Net**（`glossary.html#nnunet`）。\n- 先用 1–2 例做过拟合测试：训练损失降不下去，就是管线或标签接错了，不是模型不够强。\n\n### 4. 指标\n\n- **Dice**（`glossary.html#dice`）看整体重叠，**IoU**（`glossary.html#iou`）看交集占比，两者可互相换算：`Dice = 2·IoU / (1 + IoU)`。\n- **空掩膜的分母为零**：参考里没有病灶、预测也空时，必须在协议里写明算 1 还是跳过。不写，别人无法复现你的数字。\n- 边界误差用 HD95 / ASSD：必须用真实 spacing，且写清实现方式（这两个词词典尚未收录，**本站待补**）。\n- Dice 高 ≠ 临床可用。一个 5 mm 的小病灶整块漏掉，放在大器官上对 Dice 几乎没影响，所以要单独报小病灶的**灵敏度**（`glossary.html#sensitivity`）。\n- 逐例报指标，不只报平均值，并给**置信区间**（`glossary.html#confidence`）。\n\n### 5. 常见错误\n\n- 切片级随机划分（泄漏）。\n- 在测试集上反复调阈值、选模型。\n- 增强或归一化污染验证集。\n- 只报平均 Dice，不看最差病例。\n- 掩膜插值重采样，标签值变成 1.5 这种不存在的类。\n\n> 教学基线：本站 `roadmap.html#case-dice` 的算例里 Dice `0.80` 对应 IoU `0.67`（按上式换算）。这是**教学数值，不是文献 SOTA**，不能拿去和论文比。\n\n## 下一步衔接\n\n本节指**页面阅读顺序**；学习周计划（第几周做什么）看 `roadmap.html#plan`，词条之间的依赖关系看词典图谱。\n\n按这个顺序走，不要跳：\n\n1. 先把指标吃透：`roadmap.html#case-dice`\n2. 数据管线与评价（第 4–6 周）：`roadmap.html#plan`\n3. 训练一个可复现的分割基线（第 7–10 周）：`roadmap.html#plan`\n4. 第一个闭环项目：`roadmap.html#first-project`\n5. 复现报告该记录什么：`roadmap.html#reproducibility`\n6. 在真实病例上看影像长什么样、窗宽窗位怎么改：`viewer.html`\n\n## 可组合方向\n\n唯一依据是站内图谱边表 `glossary-graph.json`。当前 `segmentation` 节点只有 3 条入边（CT / MRI / 多模态，都是弱边）和 1 条对照边。下面两条能追溯到边表：\n\n| 组合 | 依据边 | 一句可执行的问题 |\n|---|---|---|\n| 分割 → 分类 | `segmentation` —[contrast]→ `classification`（一个输出掩膜，一个输出类别或概率） | 同一批 MRI，先用分割掩膜裁出病灶区域再做良恶性分类，AUC（`glossary.html#auc`）比整图输入高多少？ |\n| 分割 → 影像组学 | `radiomics` —[depends]→ `mask`（组学特征在掩膜或 ROI 范围内提取） | 同一批 CT，掩膜边界向内/向外各膨胀 2 mm 后，纹理特征变化多大、对预后模型（`glossary.html#prognosis`）的排序影响多大？ |\n\n**和概念图的区别**：`panorama.html#section-3` 讲的是同一张图能提不同问题（任务差异 + 误差传递）；这里是**两个任务接成一条流水线**，是同一个课题里的先后步骤。\n\n**暂时不能写**：分割 + 域泛化（跨中心稳健性）。图谱里 `segmentation → domain` 这条边还不存在，页面不得先写；需先把关系补进图谱数据（这一条是方向卡上「创新可落在跨中心稳健性」的落地方式，缺口记录在案）。\n\n## 入门第一份复现\n\n**任务**：Medical Segmentation Decathlon 的 Task01_BrainTumour（4 模态 MRI）。\n\n**为什么选它**：原始数据自带逐体素标签，任务定义清楚，本站 `roadmap.html#first-project` 也指向同一份数据，不用另找素材。\n\n**数据事实**（`484`/`266` 已核官方：MSD 论文 Table 1 与官网首页一致；`472/484` 是对训练集标签的统计结果，官方未明示）：`imagesTr` 484 例带标签、`imagesTs` 266 例标签不公开；原始标签 `1` = 水肿、`2` = 非增强肿瘤/坏死、`3` = 增强肿瘤；**没有「整瘤」类**，要自己组合 `WT = 1|2|3`、`TC = 2|3`、`ET = 3`；非增强瘤类只在 472/484 例出现（对训练集标签的统计结果，官方未明示）。\n\n**许可**：CC BY-SA 4.0，发布结果前核对许可与署名要求。\n\n**最小验收（不是刷分）**：\n\n1. 患者级划分固定并落盘（一份 ID 清单）。\n2. 先用 1–2 例过拟合成功（训练 Dice > 0.9），证明管线没接错。\n3. 每例 Dice 表 + 最差 3 例的叠加图。\n4. 用真实 spacing 算 HD95，并把空掩膜约定写进脚本。\n5. 记录显存实测值。**不要**照搬「8–12 GB 能跑 nnU-Net」这类说法，先跑一轮试验看你机器实际占用。\n\n**明确不要做**：在测试集上反复调参；只报平均 Dice；把本页教学数值当成 SOTA 与论文对比。\n\n---\n\n### 本页待核 / 缺口\n\n- 规则法（阈值、区域生长）的具体年份：站内未标，本页写「待核」。\n- HD95 / ASSD 词典未收录，本页只能文字解释。\n- 组合关系缺少 `segmentation → domain` 边，第「可组合方向」节因此只有两条。\n- MSD 的 `484` / `266` 已核官方（论文 Table 1 + 官网）；`472/484` 是对训练集标签的统计结果，官方未明示，需更高置信度可下载训练集实跑一次标签计数。",
+  "sources": [
+    {
+      "title": "Ronneberger, Fischer, Brox. U-Net: Convolutional Networks for Biomedical Image Segmentation (2015)",
+      "url": "https://arxiv.org/abs/1505.04597"
+    },
+    {
+      "title": "Isensee F, et al. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nat Methods 2021;18(2):203-211",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33288961/"
+    },
+    {
+      "title": "Hatamizadeh A, et al. UNETR: Transformers for 3D Medical Image Segmentation (2021)",
+      "url": "https://arxiv.org/abs/2103.10504"
+    },
+    {
+      "title": "Ma J, et al. Segment anything in medical images. Nat Commun 2024;15(1):654",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38253604/"
+    },
+    {
+      "title": "Antonelli M, et al. The Medical Segmentation Decathlon. Nat Commun 2022;13(1):4128",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35840566/"
+    },
+    {
+      "title": "Medical Segmentation Decathlon 官方数据集说明（Task01_BrainTumour）",
+      "url": "https://medicaldecathlon.com/"
+    }
+  ]
+}

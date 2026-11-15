@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.4",
+  "objectives": [
+    "区分包级标签、实例标签未知与报告抽取假阴 / 假阳三种噪声结构",
+    "说明 MIL 的 patch 采样数 k 与聚合算子为什么会改变切片级分数",
+    "设计一份同时报告切片级 AUC、患者级 AUC 与采样策略的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0.3 标签三态与未标注的处置",
+      "href": "direction-classification-foundation.html#section-2-0-3"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清包级监督信号、实例标签缺失与三种噪声，不把弱标签当成强标签。",
+      "headings": [
+        "先分清：包级标签、实例标签与三种噪声"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用抽样概率复算采样数 k 的影响，再运行代码核对不同 k 的命中率。",
+      "headings": [
+        "手算：采样 k 个 patch 时看见阳性区域的概率",
+        "能运行的采样覆盖率核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把固定特征、固定采样策略与两级评价写成一份 MIL 复现实验。",
+      "headings": [
+        "把 2.4 变成一次可复现练习"
+      ]
+    }
+  ]
+}

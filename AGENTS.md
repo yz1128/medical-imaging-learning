@@ -7,11 +7,22 @@
 
 - 技术栈：原生 HTML/JS（无框架）、`server.py`（stdlib http.server）、`study_store.py`（SQLite 访问）、`data/learning.sqlite3`（notes / articles / events 三表）
 - 服务：`python server.py`，日常端口 8766，只监听 127.0.0.1。环境变量 `STUDY_PORT`、`STUDY_DB` 供测试使用
-- 验证：`python test_study.py`；接口自检用 `curl`
+- 验证：`.venv/Scripts/python.exe -m unittest discover -p "test_*.py"`；接口自检用 `curl`
 - 写请求头：`Content-Type: application/json` + `X-Study-Client: study-notes-v1`
 - 内容发布只能走 `POST /api/notes/{id}/publish`（title + content + sources 至少一条），**不要直接把 status 改成 published**
 - 待处理笔记：`GET /api/notes?status=pending&kind=confused`
-- 数据安全：不要删 `data/`，改动前用 SQLite backup API 或先停服务，避免丢 WAL
+- 数据安全：不要删 `data/`，改动前用 SQLite backup API 或先停服务，避免丢 WAL。学习库测试必须把 `STUDY_DB` 指向临时数据库，不得读取或改动真实的 `data/learning.sqlite3`
+
+## 课程构建与内容源（2026-11-15 起）
+
+- 45 门课的唯一元数据在 `content/courses.json`；正文来自 `docs/taxonomy/01-spatial.md` … `05-generalization.md`，补充教学来自 `docs/lesson-extras/`。不要手改生成的 64 个页面，改源稿后重建。
+- 单一构建入口：`.venv/Scripts/python.exe build_site.py`。它生成 45 课、10 个章节页、方向概览、课程地图、`search-index.js`、`glossary-data.js` 与 `glossary.html`。
+- 构建一致性检查：`.venv/Scripts/python.exe build_site.py --check`，应输出 `check passed: 64 generated files match`。
+- 45 门课均已有 `content/teaching/<id>.json`（三层学习路径）、`content/questions/<id>.json`（概念/计算/解释题）与 `docs/research-evidence/claims.json` 中的证据台账（每课 3–5 条，共 193 条）。证据等级只表示该条论断的核验深度：截至 2026-11-15，仅 7 条达到「原文已核」，其余为题录已核/教学构造/项目约定/待核/冲突/未找到；不能把尚无原文级核验的课程当成医学事实已逐条核准。`lesson_materials.py` 会校验标题、题目字段、证据等级、来源编号与引用位置；标题对不上正文 h3 时构建直接失败。
+- 证据等级只能由来源表原始状态推导：`✅` 默认是「题录已核」；只有出现原文/页面/源码等定位且明确完成核验时才可标「原文已核」。该解析只做来源层的必要检查，claim 是否被完整支持仍需人工判定，既有 claims 不自动升级。教学构造与项目约定不得挂靠论文抬高等级。
+- 没有教学稿或题稿的课程会显示「尚未配置」，不得临时编造通用三题。JS 编辑器测试：`cd tests/js && npm test`。
+- 学习库新增 `progress` 表；课程页进度走 `GET /api/progress` 与 `POST /api/progress/{课程编号}`，未连本地服务时只存浏览器 localStorage。课程地图顶部按进度给出“继续学习”的一门课（优先“学习中”，否则第一门未完成；全部完成时导向实践项目），每课教学路径末尾给出下一课与理由。备份/恢复用 `study_backup.py export|verify|restore`；恢复默认只接受新库或空库，`--force` 覆盖也在单事务中执行，失败回滚。AI 配置和密钥不进入备份。
+- 搜索索引现在按 section + subsection 建条目，排除 `x.y.0 写死项` 与「自测与答案」；当前 865 条。不要为了凑数量把导航块或答案重新加入索引。
 
 ## 角色分工
 
@@ -22,7 +33,7 @@
 - 只做已确认的需求。动手前先给「改动清单 / 影响文件 / 回滚方式」，确认后再写盘
 - 文案和医学内容一律不自己编，从本文件或「作者」给的稿子取；缺稿就停下来问
 - 一次只改一个模块，禁止顺手重构、禁止动无关文件
-- 改完必须跑 `python test_study.py` 或起 `server.py` 后 `curl` 自检，贴真实输出
+- 改完必须跑 `.venv/Scripts/python.exe -m unittest discover -p "test_*.py"`（涉及页面时再加 `build_site.py --check`），或起 `server.py` 后 `curl` 自检，贴真实输出
 - 没跑过验证不许说"完成"
 - 输出格式：改动清单 → diff 摘要 → 验证命令与真实输出 → 剩余风险
 
@@ -77,3 +88,11 @@
 ```
 
 4. 内容类任务卡：`@作者 处理 notes 里 id=<N>，读者是大二，写完给 JSON` → `@审校 核这条` → 你裁决 → `@工程师 接上发布接口`。
+
+## 环境事实（本机，2026-11-13 实测）
+
+- 预览：站点常驻服务已在 `http://127.0.0.1:8766/`（`启动学习站.cmd` 拉起），**不要再起第二个端口**；换端口会因 `PORT` 校验触发「划词收藏需要本地服务」横幅。
+- 单测：`.venv/Scripts/python.exe -m unittest discover -p "test_*.py"`（系统 python 缺 nibabel/bs4，直接跑可能报 ModuleNotFoundError）。
+- 构建依赖 bs4/markdown（已装入 `.venv`）。不要单独运行 `build_navigation.py` 或旧版 `build_direction_lessons.py` 来改站点；从 `build_site.py` 进入，它按顺序调用课程渲染、导航、搜索索引、术语表与学习资源注入。
+- 两项单测依赖外部数据集 `E:/datasets/NSCLC-Radiomics/LUNG1-001/`（`STUDY_VOLUME_DIR`），本机缺失时 `VolumeTests` 必挂 2 项，与非相关改动无关。
+- `evolution.html` 有 1 处 `</section>` 与 `<div>` 不平衡（长期存在），改它之前先修结构。

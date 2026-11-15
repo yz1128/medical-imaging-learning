@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.3",
+  "objectives": [
+    "区分名义分型与有序分级，并说明为什么分级不能只看准确率",
+    "手算二次加权 kappa，解释“错一级”和“错两级”的惩罚差异",
+    "把读者间一致性、相邻级混淆与模型-专家对照写进分级任务的主表"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0.4 必报指标最小集",
+      "href": "direction-classification-foundation.html#section-2-0-4"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清类别型分型与有序分级，并固定“错一级”在评价中的位置。",
+      "headings": [
+        "先分清：分型看类别，分级看顺序"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用 3 级混淆矩阵复算 QWK，再运行代码确认准确率与加权 kappa 的差别。",
+      "headings": [
+        "手算：QWK 为什么让“错一级”付出更小代价",
+        "能运行的 QWK 核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把序数头对照、读者一致性与相邻级混淆计数组织成可复现的分级实验。",
+      "headings": [
+        "把 2.3 变成一次可复现练习"
+      ]
+    }
+  ]
+}

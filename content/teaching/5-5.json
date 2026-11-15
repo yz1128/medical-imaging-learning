@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.5",
+  "objectives": [
+    "区分联邦中的标签异构与特征异构，并为它们匹配不同方法",
+    "手算加权平均、等权平均与最差中心的差距",
+    "写清联邦实验的最小报告集、资源账与隐私威胁模型"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.8 性能衰减量化：逐域报告与置信区间",
+      "href": "direction-domain-generalization-5-8.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清标签异构与特征异构，以及联邦并不自动等于隐私安全。",
+      "headings": [
+        "先分清：联邦里的“异构”分标签异构与特征异构"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用三个中心的构造数据手算加权平均，再运行代码核对最差中心。",
+      "headings": [
+        "手算：加权平均怎样把小中心藏起来",
+        "能运行的核对代码：加权平均、等权平均与最差中心"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把单中心、集中式上界、FedAvg 与异构方法放进同一套可复现实验。",
+      "headings": [
+        "把 5.5 变成一次可复现练习"
+      ]
+    }
+  ]
+}

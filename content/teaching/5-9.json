@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.9",
+  "objectives": [
+    "区分零样本、oracle prompt、自动提示与 k-shot 的报告口径",
+    "手算支持集抽样方差与“最好一组”的虚高",
+    "设计冻结权重、同 k 对照与资源账的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.1 预训练与微调：预训练语料与微调方式",
+      "href": "direction-domain-generalization-5-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清零样本、oracle prompt、自动提示与 k-shot 的边界。",
+      "headings": [
+        "先分清：零样本、少样本与轻量适配的边界"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用 5 次支持集抽样手算均值、方差与最好值虚高，再运行代码核对。",
+      "headings": [
+        "手算：支持集抽样与“最好一组”的虚高",
+        "能运行的核对代码：支持集方差与提示泄漏检查"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把权重冻结、k 扫描、支持集重复与延迟写进对比实验。",
+      "headings": [
+        "把 5.9 变成一次可复现练习"
+      ]
+    }
+  ]
+}

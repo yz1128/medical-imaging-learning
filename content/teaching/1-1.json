@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "course_id": "1.1",
+  "objectives": [
+    "说清多器官分割的输入、输出、标签边界与评价单位",
+    "区分 per-organ Dice、macro Dice 与 pooled Dice 各回答什么问题",
+    "独立跑通最小 Dice 核对脚本，并解释小器官漏检为何会被 pooled 指标掩盖"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-segmentation-foundation.html#section-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先把一例三维影像、标签数组和逐器官评价的对象对齐。",
+      "headings": [
+        "从一例三维影像走到逐器官评价"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一组构造数据复算 macro 与 pooled，再运行代码确认结果。",
+      "headings": [
+        "手算：总体好看时，小器官可能完全失败",
+        "能运行的指标核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把最小实验扩成按患者划分、逐器官报告的可复现评价。",
+      "headings": [
+        "把 1.1 变成一次可复现练习"
+      ]
+    }
+  ]
+}

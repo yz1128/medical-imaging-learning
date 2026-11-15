@@ -7,15 +7,32 @@ import json
 import os
 
 from study_store import Store
+from site_catalog import is_page
 
 
-SYSTEM_PROMPT = """角色：给计算机专业大二学生解释医学影像术语，读者零医学基础。
-输入：选中文字 text / 所在页面 page / 小节 section / 上下文 context。
+READER_PROMPTS = {
+    'course': '角色：给影像专业大二学生解释医学影像术语；读者零医学基础，正在按方向课程学习。\n',
+    'practice': '角色：给有编程基础的计算机专业学生解释医学影像术语；保留网站实践路线的定位。\n',
+    'general': '角色：给本站学习者解释医学影像术语，不要假定读者具备医学或编程背景。\n',
+}
+BASE_PROMPT = """输入：选中文字 text / 所在页面 page / 小节 section / 上下文 context。
 只输出 JSON：{"title":"","definition":"","why":"","where":"","analogy":"","numbers":[{"value":"","source_url":""}],"unverified":[""],"sources":[{"title":"","url":""}]}。
 definition ≤ 40 字；why 说清不学它会在哪一步卡住；where 只能写本站真实存在的页面路径，不确定就留空；analogy 用日常物件，不用医学类比医学。
 每个数值必须带 source_url；查不到就写“待核”，禁止估算、禁止生成年份、奖项、榜单分数、比例。
 sources 至少一条、不得编造标题；宁缺勿造。只输出 JSON，不要解释、不要 Markdown 围栏。"""
-PAGES = {'index.html', 'panorama.html', 'evolution.html', 'roadmap.html', 'glossary.html', 'library.html', 'direction-segmentation.html', 'direction-classification.html', 'direction-radiomics.html', 'direction-prognosis.html', 'direction-domain-generalization.html'}
+
+
+def reader_track(page):
+    page = page.split('#', 1)[0] if isinstance(page, str) else ''
+    if page == 'direction-courses.html' or page.startswith('direction-'):
+        return 'course'
+    if page in ('roadmap.html', 'viewer.html', 'panorama.html', 'evolution.html'):
+        return 'practice'
+    return 'general'
+
+
+def system_prompt(page):
+    return READER_PROMPTS[reader_track(page)] + BASE_PROMPT
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -78,7 +95,7 @@ def format_draft(payload, config):
     why = _string(payload.get('why'), 'why', 4000)
     where = _string(payload.get('where'), 'where', 200)
     analogy = _string(payload.get('analogy'), 'analogy', 4000)
-    if not title or not definition or not why or not analogy or (where and where.split('#', 1)[0] not in PAGES):
+    if not title or not definition or not why or not analogy or (where and not is_page(where)):
         raise ValueError('AI 返回词条字段不完整或页面路径无效')
     numbers = payload.get('numbers', [])
     unverified = payload.get('unverified', [])
@@ -112,7 +129,7 @@ def generate(config, note):
         raise ValueError('未配置 AI 供应商')
     endpoint = provider_url(config['base_url']) + '/chat/completions'
     body = json.dumps({'model': config['model'], 'temperature': 0,
-                       'messages': [{'role': 'system', 'content': SYSTEM_PROMPT},
+                       'messages': [{'role': 'system', 'content': system_prompt(note.get('page', ''))},
                                     {'role': 'user', 'content': json.dumps({key: note[key] for key in ('text', 'page', 'section', 'context')}, ensure_ascii=False)}]}, ensure_ascii=False).encode()
     request = Request(endpoint, data=body, headers={'Authorization': 'Bearer ' + config['key'], 'Content-Type': 'application/json', 'Accept': 'application/json'}, method='POST')
     try:

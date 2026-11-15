@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "3.8",
+  "objectives": [
+    "说清 radiogenomics 关联图谱与融合建模的区别，以及 FDR 和独立验证的角色",
+    "用构造数据计算多重检验期望假阳性与 BH 拒绝集",
+    "设计预注册、含单组学基线和独立验证的融合实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.1 IBSI 特征族与标准化",
+      "href": "direction-radiomics-3-1.html"
+    },
+    {
+      "label": "3.4 特征筛选与建模",
+      "href": "direction-radiomics-3-4.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清关联图谱与融合建模，再谈 FDR、配对和独立验证。",
+      "headings": [
+        "先分清：关联图谱、融合策略与独立验证"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造 p 值复算期望假阳性与 BH 拒绝集，再运行核对代码。",
+      "headings": [
+        "手算：100,000 次检验与 BH 阈值",
+        "能运行的核对代码：BH 校正与检验规模"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把预注册、单组学基线、校准融合与独立验证组织成完整研究。",
+      "headings": [
+        "把 3.8 变成一次可复现练习"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.2",
+  "objectives": [
+    "说清病灶分割与器官分割在评价单位上的差别，并写清匹配规则、最小病灶体积与空标注规则",
+    "复算 pooled Dice、per-lesion Dice 与 lesion-wise recall，解释小病灶漏检为何会被平均指标掩盖",
+    "为 LiTS 或 BraTS 型任务设计一份分层报告：检出、分割、FP/case 与漏检归因"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清病灶掩膜、嵌套亚区标签与按病灶计数的评价单位。",
+      "headings": [
+        "先分清：病灶掩膜、亚区标签与检出单位"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造算例复算 pooled 与 per-lesion 的差距，再运行代码检查匹配阈值敏感性。",
+      "headings": [
+        "手算：漏掉一个小病灶，pooled Dice 会藏掉多少",
+        "能运行的病灶级核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把匹配规则、分层 recall 与漏检归因写进一份可复现的病灶分割实验。",
+      "headings": [
+        "把 1.2 变成一次可复现练习"
+      ]
+    }
+  ]
+}

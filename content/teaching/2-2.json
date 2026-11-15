@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.2",
+  "objectives": [
+    "说清多标签任务与多分类任务在标签互斥性、评价单位和阈值上的差别",
+    "用三态标签处理“报告未提及”的样本，并解释未知当阴性会污染什么",
+    "按标签报告 AUPRC、macro-AUPRC 与最差标签，并在验证集上逐标签选定阈值"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0.3 标签三态与未标注的处置",
+      "href": "direction-classification-foundation.html#section-2-0-3"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清多标签、互斥类别与未知态，避免把一张图的多个病种压成一个标签。",
+      "headings": [
+        "先分清：多标签不是多分类"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一组构造标签复算污染率与 macro-AUPRC，再运行代码核对。",
+      "headings": [
+        "手算：缺失标签被当成阴性会污染什么",
+        "能运行的标签统计与阈值核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把标签字典、三态处置、逐标签阈值与共现矩阵写成一份复现实验卡。",
+      "headings": [
+        "把 2.2 变成一次可复现练习"
+      ]
+    }
+  ]
+}

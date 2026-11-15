@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-classification.html#subdirections">疾病分类概览</a> / <a href="direction-classification-topics.html#subdir-details">九课目录</a> / 2.3</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 2.3 课 / 9</span><h1>分型与分级</h1><p class="lesson-scope">范围提示：分子分型（IDH、1p/19q）、组织学分级；类间差异只有纹理级别</p><div class="lesson-summary"><p><strong>一句话定位</strong>：不是有没有，而是哪一型、第几级，错一级算不算错。</p>
 <p><strong>必报指标</strong>：QWK、±1 级内比例、相邻级混淆计数。</p>
-<p><strong>典型实现</strong>：CORAL 序数回归 vs 名义 softmax [S44]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-3-0">2.3.0 写死项</a><a href="#section-2-3-1">2.3.1 有序分级：ordinal 回归 vs 名义 softmax</a><a href="#section-2-3-2">2.3.2 一致性：金标准本身的天花板</a><a href="#section-2-3-3">2.3.3 分型：加&quot;不确定/无法判读&quot;类</a><a href="#section-2-3-4">2.3.4 分级标签噪声：观察者差异 vs 真噪声</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：CORAL 序数回归 vs 名义 softmax [S44]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="2.3"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>区分名义分型与有序分级，并说明为什么分级不能只看准确率</li><li>手算二次加权 kappa，解释“错一级”和“错两级”的惩罚差异</li><li>把读者间一致性、相邻级混淆与模型-专家对照写进分级任务的主表</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-classification-foundation.html#section-0">第 0 课：问题定义、数据划分与指标口径</a> · <a href="direction-classification-foundation.html#section-2-0-4">2.0.4 必报指标最小集</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清类别型分型与有序分级，并固定“错一级”在评价中的位置。</p><ol class="lesson-layer-links"><li><a href="#topic-2-6">先分清：分型看类别，分级看顺序</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">用 3 级混淆矩阵复算 QWK，再运行代码确认准确率与加权 kappa 的差别。</p><ol class="lesson-layer-links"><li><a href="#topic-2-7">手算：QWK 为什么让“错一级”付出更小代价</a></li><li><a href="#topic-2-8">能运行的 QWK 核对代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把序数头对照、读者一致性与相邻级混淆计数组织成可复现的分级实验。</p><ol class="lesson-layer-links"><li><a href="#topic-2-9">把 2.3 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-classification-2-4.html">2.4 弱监督分类 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-2-3-0">2.3.0 写死项</a><a href="#section-2-3-1">2.3.1 有序分级：ordinal 回归 vs 名义 softmax</a><a href="#section-2-3-2">2.3.2 一致性：金标准本身的天花板</a><a href="#section-2-3-3">2.3.3 分型：加&quot;不确定/无法判读&quot;类</a><a href="#section-2-3-4">2.3.4 分级标签噪声：观察者差异 vs 真噪声</a><a href="#topic-2-6">先分清：分型看类别，分级看顺序</a><a href="#topic-2-7">手算：QWK 为什么让“错一级”付出更小代价</a><a href="#topic-2-8">能运行的 QWK 核对代码</a><a href="#topic-2-9">把 2.3 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-2-3">从问题到复现</h2><p><strong>这个子方向回答</strong>：不是"有没有"，而是"是哪一型 / 第几级"，并且错一级到底算不算错。</p>
 <h3 id="section-2-3-0">2.3.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -81,15 +82,86 @@
   3. 噪声标签上的"高准确率"可能只是复现了标注者的偏倚。</li>
 <li><strong>最小可复现实验</strong>：ISUP 分级任务上，用 3 名读者独立重标 300 例构造软标签；对照 = 硬标签 CE vs 软标签 KL；主指标 = QWK（对独立第 4 名读者的"干净"子集）。</li>
 <li><strong>来源</strong>：<a href="#source-s40">S40</a><a href="#source-s41">S41</a><a href="#source-s45">S45</a></li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“2.3.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“2.3.4 分级标签噪声：观察者差异 vs 真噪声”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
-<li id="source-s40">[S40] <a href="https://arxiv.org/abs/2007.08199" target="_blank" rel="noopener">Song 等，Learning from Noisy Labels with Deep Neural Networks: A Survey，2020</a> <span class="source-status" aria-label="来源状态：已核" title="AX ✅">已核</span></li>
-<li id="source-s41">[S41] <a href="https://papers.nips.cc/paper_files/paper/2013/hash/3871bd64012152bfb53fdf04b401193f-Abstract.html" target="_blank" rel="noopener">Natarajan 等，Learning with Noisy Labels，NeurIPS 2013</a> <span class="source-status" aria-label="来源状态：已核" title="页面标题实测为 &quot;Learning with Noisy Labels&quot; ✅（无 DOI）">已核</span></li>
-<li id="source-s44">[S44] <a href="https://doi.org/10.1109/TKDE.2015.2457911" target="_blank" rel="noopener">Gutierrez 等，Ordinal Regression Methods: Survey and Experimental Study，IEEE TKDE 2016</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s45">[S45] <a href="https://doi.org/10.1097/PAS.0000000000001678" target="_blank" rel="noopener">van der Kwast 等，The 2019 International Society of Urological Pathology (ISUP) Consensus Conference on Grading of Prostatic Carcinoma，Am J Surg Pathol 2021</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li>
-<li id="source-s46">[S46] <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Cohen，Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit，Psychol Bull 1968</a> <span class="source-status" aria-label="来源状态：已核" title="CR ✅">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-2-6">先分清：分型看类别，分级看顺序</h3>
+<p>分型是名义多分类：类别之间没有大小顺序，错成另一型就是另一类错误。分级是有序多分类：1 级、2 级、3 级有次序，“错一级”和“错两级”的临床后果不同。把分级当普通 softmax 训练、却用二次加权 kappa（QWK）评价，会低估模型利用顺序信息的能力；反过来只报准确率，又会把“错一级”和“错三级”同等惩罚。分级任务至少同时报 QWK、准确率、“±1 级内”比例和相邻级混淆计数。<a href="#source-s44">S44</a></p>
+<p>分级标签本身带观察者差异。金标准常由多专家裁决或随访确认，读者间一致性是模型性能的经验上限参考。报告时必须把“模型 vs 金标准”和“模型 vs 单专家”分开，并给出读者两两一致性；只报“与金标准一致”而不报读者间一致性，会让读者误以为模型已经接近上限。<a href="#source-s45">S45</a><a href="#source-s46">S46</a></p>
+<h3 id="topic-2-7">手算：QWK 为什么让“错一级”付出更小代价</h3>
+<p>下面是<strong>教学构造数据</strong>。3 级分级、8 个样本，真值为行、预测为列，混淆矩阵如下：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>真值（行）/ 预测（列）</th>
+<th style="text-align: right;">1 级</th>
+<th style="text-align: right;">2 级</th>
+<th style="text-align: right;">3 级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 级</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>2 级</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>3 级</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>准确率是 <code>(3+1+2)/8=0.75</code>；所有预测都落在真值 ±1 级内，所以“±1 级内”比例是 <code>8/8=1.00</code>。QWK 使用二次权重 <code>w_ij=(i−j)^2/(K−1)^2</code>；K=3 时，相邻级权重是 0.25，隔一级权重是 1.00。观测到的加权 disagreement 是 <code>1×0.25+1×0.25=0.50</code>；按行、列边际算出的期望加权 disagreement 是 2.75；于是 <code>QWK=1−0.50/2.75≈0.818</code>。准确率只有 0.75 的模型，在“错一级”很常见时仍可能得到较高的 QWK，这正是分级任务不能只看准确率的原因。<a href="#source-s44">S44</a><a href="#source-s46">S46</a></p>
+<h3 id="topic-2-8">能运行的 QWK 核对代码</h3>
+<p>下面代码用上面的 3×3 混淆矩阵复算准确率、“±1 级内”比例和 QWK；矩阵是<strong>教学构造数据</strong>。真实实验要先从逐病例的等级对生成矩阵，并确认等级方向（1 级是低级别还是高级别）在标签字典里写死。</p>
+<pre><code class="language-python"># 教学构造数据：真实行、预测列的 3 级混淆矩阵
+confusion = [
+    [3, 1, 0],
+    [1, 1, 0],
+    [0, 0, 2],
+]
+
+def quadratic_weighted_kappa(matrix):
+    k = len(matrix)
+    n = sum(sum(row) for row in matrix)
+    row_sums = [sum(row) for row in matrix]
+    col_sums = [sum(matrix[i][j] for i in range(k)) for j in range(k)]
+    observed = expected = 0.0
+    for i in range(k):
+        for j in range(k):
+            weight = (i - j) ** 2 / (k - 1) ** 2
+            observed += weight * matrix[i][j]
+            expected += weight * row_sums[i] * col_sums[j] / n
+    return 1 - observed / expected
+
+correct = sum(confusion[i][i] for i in range(3))
+within_one = sum(confusion[i][j] for i in range(3) for j in range(3) if abs(i - j) &lt;= 1)
+accuracy = correct / 8
+qwk = quadratic_weighted_kappa(confusion)
+
+print(f"accuracy={accuracy:.3f}, within_one={within_one / 8:.3f}, QWK={qwk:.3f}")
+assert (correct, within_one) == (6, 8)
+assert round(qwk, 3) == 0.818
+</code></pre>
+<p>运行结果是 <code>accuracy=0.750, within_one=1.000, QWK=0.818</code>。注意 QWK 0.818 高于准确率 0.750 并不矛盾：两者惩罚错误的方式不同。</p>
+<h3 id="topic-2-9">把 2.3 变成一次可复现练习</h3>
+<p>选一个带有序分级标签的公开任务，先核对等级定义与样本量；样本少时可把 5 级合并成 3 类，但合并规则必须在看测试结果前写死。按患者划分开发集与测试集，基线用 ResNet-50 + 名义交叉熵，对照用 CORAL 序数头，同一划分、同一预处理、同一训练预算。主表给 QWK、准确率、“±1 级内”比例、每相邻级混淆计数和 MAE；另报读者间 QWK 与“模型 vs 单专家”的 QWK 并列表。若分级标签噪声明显，再比较硬标签交叉熵与多读者软标签 KL，并写清软标签构造规则和投票方式。<a href="#source-s44">S44</a><a href="#source-s45">S45</a><a href="#source-s46">S46</a></p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="2.3-q1" data-question-id="2.3-q1"><p class="question-meta">概念 · 选择题</p><h3>某 5 级分级任务只报准确率，为什么不够？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="分级是有序任务，“错一级”和“错四级”的临床后果不同。准确率对这两类错误一视同仁；QWK 用二次权重放大远距离错误，“±1 级内”比例直接回答临床可接受的偏差范围。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 准确率没有单位，无法比较</button><button type="button" class="quiz-option" data-choice="B">B. 准确率把错一级和错四级同等惩罚，不能反映有序距离，应同时报二次加权 kappa 和“±1 级内”比例</button><button type="button" class="quiz-option" data-choice="C">C. 准确率只适用于二分类</button><button type="button" class="quiz-option" data-choice="D">D. 分级任务没有测试集标签</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. 准确率把错一级和错四级同等惩罚，不能反映有序距离，应同时报二次加权 kappa 和“±1 级内”比例</p><p><strong>为什么</strong>：分级是有序任务，“错一级”和“错四级”的临床后果不同。准确率对这两类错误一视同仁；QWK 用二次权重放大远距离错误，“±1 级内”比例直接回答临床可接受的偏差范围。</p><p><strong>解题步骤</strong></p><ol><li>先确认等级是有序变量而不是名义类别</li><li>报告准确率、QWK 与“±1 级内”比例</li><li>再给相邻级混淆计数，定位主要错误方向</li></ol><p><strong>常见误解</strong></p><ul><li>准确率高就说明分级模型可用</li><li>QWK 和准确率回答同一个问题</li></ul><p><strong>自查点</strong></p><ul><li>我能解释准确率为什么掩盖远距离错误</li><li>我能说出分级任务至少三个必报指标</li></ul></div></details></article><article class="lesson-question" id="2.3-q2" data-question-id="2.3-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：3 级分级、12 个样本，真值为行、预测为列，混淆矩阵为 [[5,1,0],[0,3,1],[0,0,2]]。请计算准确率、“±1 级内”比例和二次加权 kappa（保留三位小数）。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：准确率=(5+3+2)/12≈0.833；“±1 级内”=12/12=1.000；QWK=1−0.5/3.6667≈0.864。</p><p><strong>为什么</strong>：QWK 的二次权重在 K=3 时为相邻级 0.25、隔一级 1.00。观测到的加权 disagreement 只有两个相邻级错误，共 0.50；期望加权 disagreement 为 3.6667；因此 QWK≈0.864。</p><p><strong>解题步骤</strong></p><ol><li>准确率：对角线和 5+3+2=10，除以 12 得 0.833</li><li>所有预测与真值相差不超过 1 级，所以“±1 级内”为 12/12=1.000</li><li>观测加权 disagreement：1×0.25+1×0.25=0.50</li><li>期望加权 disagreement：按行、列边际计算得 3.6667</li><li>QWK=1−0.50/3.6667≈0.864</li></ol><p><strong>常见误解</strong></p><ul><li>把 QWK 当成未加权 kappa 来计算</li><li>认为准确率 0.833 就一定会得到接近 0.833 的 QWK</li></ul><p><strong>自查点</strong></p><ul><li>我能写出 K=3 时二次权重的取值</li><li>我能区分观测 disagreement 与期望 disagreement</li></ul></div></details></article><article class="lesson-question" id="2.3-q3" data-question-id="2.3-q3"><p class="question-meta">解释 · 简答题</p><h3>某分级模型的 QWK 高于读者两两 QWK 的平均值。能不能直接说模型超过医生？请说明理由，并列出至少要并排报告的三个数。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：不能直接这样说。测试集标签可能是多专家裁决的金标准，模型可能学到裁决偏好或测试标签的构造方式。至少要并排报告：读者两两 QWK 矩阵及平均值、专家与金标准的一致性、模型与单专家的 QWK，并说明测试标签来源与裁决规则。</p><p><strong>为什么</strong>：金标准本身有噪声，读者间一致性是模型性能的经验上限参考。模型高于读者平均值，可能来自裁决金标准的构造偏倚，而不是真正的临床判断更强；必须把“模型 vs 金标准”和“模型 vs 单专家”分开。</p><p><strong>解题步骤</strong></p><ol><li>先确认测试标签由谁、按什么规则产生</li><li>计算读者两两 QWK 矩阵与平均值</li><li>计算模型与单专家的 QWK，与模型-金标准 QWK 并列</li><li>解释差异时先排除裁决偏倚与标签泄漏</li></ol><p><strong>常见误解</strong></p><ul><li>模型 QWK 高于读者平均值就证明模型超过医生</li><li>只要金标准是专家定的，就不需要报告读者间一致性</li></ul><p><strong>自查点</strong></p><ul><li>我能说出“模型 vs 金标准”和“模型 vs 单专家”的差别</li><li>我能列出至少三个必须并排报告的一致性数字</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>有序分级可以用序数回归或名义 softmax，序数回归已有综述与实验比较可供方法对照。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；S44 的具体实验排序与结论未在本页复核。">题录已核</span></td><td><a href="#source-s44">[S44]</a></td><td>docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax</td><td>只确认题录，未逐段核对原文；S44 的具体实验排序与结论未在本页复核。</td></tr><tr><td>ISUP 2019 共识给出前列腺癌 5 级分级体系的定义，可作为分级实验的标签依据。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；5 级体系的具体定义未逐段复核。">题录已核</span></td><td><a href="#source-s45">[S45]</a></td><td>docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax</td><td>只确认题录，未逐段核对原文；5 级体系的具体定义未逐段复核。</td></tr><tr><td>分级任务必须同时报告二次加权 kappa、准确率、±1 级内比例和相邻级混淆计数，不能只报准确率。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；分级任务还须报每级样本数与读者间一致性。">项目约定</span></td><td>—</td><td>docs/taxonomy/02-decision.md §2.3 · 2.3.1 有序分级：ordinal 回归 vs 名义 softmax</td><td>本站评价规则，不冒充文献结论；分级任务还须报每级样本数与读者间一致性。</td></tr><tr><td>3 级 8 样本的构造混淆矩阵算得准确率 0.75、±1 级内比例 1.00、QWK≈0.818，说明 QWK 与准确率的惩罚方式不同。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；混淆矩阵与 QWK 计算见 extra 手算段。">教学构造</span></td><td>—</td><td>docs/lesson-extras/2-3.md · 手算：QWK 为什么让“错一级”付出更小代价</td><td>构造算例，不是真实队列结果；混淆矩阵与 QWK 计算见 extra 手算段。</td></tr><tr><td>分型实验所需的公开分型数据集（如 HAM10000 类）在本页未核到题录，标为待核。</td><td><span class="source-status evidence-badge evidence-pending" aria-label="证据等级：待核" title="待核：正文写明 HAM10000 类数据集的题录未核，缺可引用的数据集题录；实验建议退化为自行重标 100 例。">待核</span></td><td>—</td><td>docs/taxonomy/02-decision.md §2.3 · 2.3.3 分型：加&quot;不确定/无法判读&quot;类</td><td>待核：正文写明 HAM10000 类数据集的题录未核，缺可引用的数据集题录；实验建议退化为自行重标 100 例。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s21">[S21] <a href="https://doi.org/10.1371/journal.pone.0118432" target="_blank" rel="noopener">Saito &amp; Rehmsmeier，The Precision-Recall Plot Is More Informative than the ROC Plot…，PLOS ONE 2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s28">[S28] <a href="https://arxiv.org/abs/1705.08500" target="_blank" rel="noopener">Geifman &amp; El-Yaniv，Selective Classification for Deep Neural Networks，2017</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="AX ✅">题录已核</span></li>
+<li id="source-s40">[S40] <a href="https://arxiv.org/abs/2007.08199" target="_blank" rel="noopener">Song 等，Learning from Noisy Labels with Deep Neural Networks: A Survey，2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="AX ✅">题录已核</span></li>
+<li id="source-s41">[S41] <a href="https://papers.nips.cc/paper_files/paper/2013/hash/3871bd64012152bfb53fdf04b401193f-Abstract.html" target="_blank" rel="noopener">Natarajan 等，Learning with Noisy Labels，NeurIPS 2013</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="页面标题实测为 &quot;Learning with Noisy Labels&quot; ✅（无 DOI）">题录已核</span></li>
+<li id="source-s44">[S44] <a href="https://doi.org/10.1109/TKDE.2015.2457911" target="_blank" rel="noopener">Gutierrez 等，Ordinal Regression Methods: Survey and Experimental Study，IEEE TKDE 2016</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s45">[S45] <a href="https://doi.org/10.1097/PAS.0000000000001678" target="_blank" rel="noopener">van der Kwast 等，The 2019 International Society of Urological Pathology (ISUP) Consensus Conference on Grading of Prostatic Carcinoma，Am J Surg Pathol 2021</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li>
+<li id="source-s46">[S46] <a href="https://doi.org/10.1037/h0026256" target="_blank" rel="noopener">Cohen，Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit，Psychol Bull 1968</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="CR ✅">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-8.html">分类前的定位与分割 →</a></p><nav class="lesson-pagination"><a href="direction-classification-2-2.html">← 上一课</a><a href="direction-classification-topics.html#subdir-details">九课目录</a><a href="direction-classification-2-4.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

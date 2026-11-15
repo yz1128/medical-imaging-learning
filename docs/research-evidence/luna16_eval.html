@@ -1,0 +1,796 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+        
+            
+
+
+<meta charset="UTF-8">
+<meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+        
+
+        
+            
+    
+
+
+
+<meta property="og:type" content="website">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://luna16.grand-challenge.org/Evaluation/">
+<meta property="og:site_name" content="grand-challenge.org">
+
+
+    
+
+    <meta name="title" content="LUNA16 - Grand Challenge">
+    <meta property="og:title" content="LUNA16 - Grand Challenge">
+
+    <meta name="description" content="The LUNA16 challenge: automatic nodule detection on chest CT">
+    <meta property="og:description" content="The LUNA16 challenge: automatic nodule detection on chest CT">
+
+    
+        <meta property="og:image" content="https://public.grand-challenge-user-content.org/logos/challenge/71/luna16_logo/1/300w.avif">
+    
+
+
+
+
+        
+
+        <title>
+            
+    Evaluation - LUNA16 - Grand Challenge
+
+            
+                
+            
+        </title>
+    
+
+    
+        
+
+
+
+
+<script type="text/javascript" src="https://static.grand-challenge.org/4308cf5/vendored/jquery/jquery.min.js"></script>
+
+    
+
+    
+        
+    
+
+    
+        
+
+
+<link rel="stylesheet" href="https://static.grand-challenge.org/4308cf5/CACHE/css/output.21129494455e.css" type="text/css" media="screen"><link rel="stylesheet" href="https://static.grand-challenge.org/4308cf5/CACHE/css/output.d5112c051ba1.css" type="text/css">
+
+<link rel="shortcut icon" href="https://static.grand-challenge.org/4308cf5/images/favicon.ico"/>
+
+    
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+
+    
+
+    
+        
+
+
+<nav class="navbar navbar-light navbar-top navbar-expand-md shadow bg-white">
+    <div class="container">
+        <a class="navbar-brand mr-md-2 text-capitalize"
+           href="https://grand-challenge.org/">
+            Grand Challenge
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse"
+                data-target="#collapsibleNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item">
+                    <a class="nav-link "
+                       href="https://grand-challenge.org/challenges/">
+                        Challenges
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link "
+                       href="https://grand-challenge.org/algorithms/">
+                        Algorithms
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link "
+                       href="https://grand-challenge.org/reader-studies/">
+                        Reader Studies
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                        <a class="dropdown-item" href="https://grand-challenge.org/blogs/">Blog</a>
+                        <a class="dropdown-item" href="https://grand-challenge.org/archives/">Archives</a>
+                        <div class="dropdown-divider"></div>
+                        
+                        <a class="dropdown-item" href="https://grand-challenge.org/about/"></a>
+                        <a class="dropdown-item" href="https://grand-challenge.org/stats/">Statistics</a>
+                        
+                            <a class="dropdown-item" href="https://grand-challenge.org/policies/terms-of-service/">Terms of Service</a>
+                        
+                            <a class="dropdown-item" href="https://grand-challenge.org/policies/privacy/">Privacy Policy</a>
+                        
+                    </div>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                
+
+
+
+<li class="nav-item dropdown my-auto">
+    <a href="#" class="nav-link dropdown-toggle"
+       data-toggle="dropdown" role="button"
+       aria-haspopup="true"
+       aria-expanded="false">
+        Help
+    </a>
+    <div class="dropdown-menu dropdown-menu-right">
+        
+            <h6 class="dropdown-header">LUNA16 Support</h6>
+            
+            
+                <a class="dropdown-item"
+                    target="_blank"
+                    href="mailto:colin.jacobs@radboudumc.nl">
+                    <i class="fas fa-envelope fa-fw"></i>
+                    &nbsp;Email LUNA16 Organizers
+                </a>
+            
+            <div class="dropdown-divider"></div>
+        
+        <h6 class="dropdown-header">Grand Challenge Support</h6>
+        <a class="dropdown-item"
+           href="https://grand-challenge.org/documentation/">
+            <i class="fas fa-book fa-fw"></i>
+            &nbsp;Grand Challenge Documentation
+        </a>
+    </div>
+</li>
+
+    <li class="pr-2 my-auto"><a
+            class="btn btn-outline-primary"
+            href="https://grand-challenge.org/accounts/login/?next=https://luna16.grand-challenge.org/Evaluation/#signin">Sign In</a></li>
+    <li class="my-auto"><a
+            class="btn btn-outline-primary"
+            href="https://grand-challenge.org/accounts/signup/?next=https://luna16.grand-challenge.org/Evaluation/#register">Register</a></li>
+
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    
+
+    <div class="container-fluid bg-primary">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="https://grand-challenge.org/challenges/">Challenges</a></li>
+        <li class="breadcrumb-item"><a
+                href="https://luna16.grand-challenge.org/">LUNA16</a></li>
+        <li class="breadcrumb-item active"
+            aria-current="page">
+            Evaluation
+        </li>
+    </ol>
+
+            </nav>
+        </div>
+    </div>
+
+    <main role="main" class="flex-fill">
+
+        
+            
+
+
+
+
+
+
+
+
+        
+
+        <div class="container pb-3 mt-3">
+
+            
+                
+                    
+
+
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <a style="width: 100%;"
+               href="https://luna16.grand-challenge.org/">
+                <picture>
+  <source type="image/avif"
+          srcset="https://public.grand-challenge-user-content.org/b/71/luna16_header/800w.avif 800w, https://public.grand-challenge-user-content.org/b/71/luna16_header/100w.avif 100w, https://public.grand-challenge-user-content.org/b/71/luna16_header/900w.avif 900w, https://public.grand-challenge-user-content.org/b/71/luna16_header/200w.avif 200w, https://public.grand-challenge-user-content.org/b/71/luna16_header/1000w.avif 1000w, https://public.grand-challenge-user-content.org/b/71/luna16_header/300w.avif 300w, https://public.grand-challenge-user-content.org/b/71/luna16_header/400w.avif 400w, https://public.grand-challenge-user-content.org/b/71/luna16_header/500w.avif 500w, https://public.grand-challenge-user-content.org/b/71/luna16_header/600w.avif 600w, https://public.grand-challenge-user-content.org/b/71/luna16_header/700w.avif 700w"
+          sizes="(min-width: 0px) and (max-width: 1199px) 100vw, 1200px">
+  <img src="https://public.grand-challenge-user-content.org/b/71/luna16_header.png" alt="Challenge Banner" width="100%" height="100%" class="rounded w-100" loading="lazy">
+</picture>
+
+            </a>
+        </div>
+    </div>
+
+
+                
+                <div id="messages">
+                    
+
+                </div>
+                
+
+            
+
+            
+                
+                    
+
+
+
+
+    <nav class="navbar navbar-expand-sm navbar-light p-0 mb-3 mx-0 border-bottom align-items-start challenge-topbar">
+        <div class="col mr-auto px-0">
+            <ul class="nav navbar-nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link  show active"
+                       href="https://luna16.grand-challenge.org/">
+                        <i class="fas fa-info fa-fw"></i>&nbsp;&nbsp;Info
+                    </a>
+                </li>
+
+                
+                
+
+                
+                <li class="nav-item">
+                    <a class="nav-link "
+                       href="https://luna16.grand-challenge.org/challenge/statistics/">
+                        <i class="fas fa-chart-bar fa-fw"></i>&nbsp;&nbsp;Statistics
+                    </a>
+                </li>
+                
+            </ul>
+        </div>
+
+        
+            <div class="col-auto py-0 px-0">
+                <a class="btn btn-success"
+                   href="https://luna16.grand-challenge.org/participants/registration/create/"
+                   role="button">
+                    Join
+                </a>
+            </div>
+        
+    </nav>
+
+
+
+                
+                <div class="row">
+                    
+    <div class="col-md-3">
+        <ul class="nav nav-pills flex-column mb-3">
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Home/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Home
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Description/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Description
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Procedure/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Procedure
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Data/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Data
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center active"
+                           href="https://luna16.grand-challenge.org/Evaluation/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Evaluation
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Results/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Results
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Download/">
+                            
+                                <i class="fa fa-fw mr-1 flex-shrink-0"></i>
+                            
+                            Download
+                        </a>
+                    </li>
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Submit/">
+                            
+                                <i class="fas fa-lock fa-fw mr-1 flex-shrink-0" title="Page is only visible by participants of this challenge"></i>
+                            
+                            Submit
+                        </a>
+                    </li>
+                
+            
+                
+            
+                
+            
+                
+            
+                
+                    <li class="nav-item">
+                        <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center "
+                           href="https://luna16.grand-challenge.org/Tutorial/">
+                            
+                                <i class="fas fa-lock fa-fw mr-1 flex-shrink-0" title="Page is only visible by participants of this challenge"></i>
+                            
+                            Tutorial
+                        </a>
+                    </li>
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+                <li class="nav-item">
+                    <a class="nav-link px-2 py-1 mb-1 d-flex align-items-center" target="_blank" href="mailto:colin.jacobs@radboudumc.nl">
+                        <i class="fas fa-envelope fa-fw mr-1"></i>
+                        Email organizers
+                    </a>
+                </li>
+            
+        </ul>
+    </div>
+
+                    <div class="col overflow-auto">
+                        
+    <div class="ml-lg-3">
+        
+
+        
+
+        
+
+        <div id="pageContainer">
+            <h3 id="evaluation">Evaluation<a class="headerlink text-muted small pl-1" href="#evaluation" title="Permanent link">¶</a></h3>
+<p>The evaluation is performed by measuring the detection sensitivity of
+the algorithm and the corresponding false positive rate per scan. A
+candidate is considered to be a true positive if it detects a nodule
+from the reference standard. Our hit criterium is that a candidate
+should be located within a distance R of the nodule center, where R is
+set to the diameter of the nodule divided by 2. Candidates that are not
+detecting any nodule are considered false positives. Candidates that are
+detecting irrelevant findings (see Data section in <a href="http://luna16.grand-challenge.org/data/">this
+page</a> for definition) are
+ignored during the evaluation and are not considered either false
+positives or true positives.   Analysis is performed using free receiver
+operating characteristic (FROC) analysis. To obtain a point on the FROC
+curve, only those findings of a CAD system whose degree of suspicion is
+above a threshold <em>t</em> are selected, and the sensitivity and average
+number of false positives per scan is determined. All thresholds that
+define a unique point on the FROC curve are evaluated. The point with
+the lowest false positive rate is connected to (0,0).</p>
+<p>The final score is defined as the average sensitivity at 7 predefined
+false positive rates: 1/8, 1/4, 1/2, 1, 2, 4, and 8 FPs per scan.
+Clearly a perfect system will have a score of 1 and the lowest possible
+score is 0. Most CAD systems in clinical use today have their internal
+threshold set to operate somewhere between 1 to 4 false positives per
+scan on average. Some systems allow the user to vary the threshold. To
+make the task more challenging, we included low false positive rates in
+our evaluation. This determines if a system can also identify a
+significant percentage of nodules with very few false alarms, as might
+be needed for CAD algorithms that operate more or less autonomously.</p>
+<p>We compute the 95% confidence interval using bootstrapping with 1,000
+bootstraps. For each bootstrap, a new set of candidates are constructed
+using (scan-level) sampling with replacement.</p>
+<p>This performance metric was introduced in the <a href="http://anode09.grand-challenge.org">ANODE09
+study</a> and is described in detail in
+the <a href="http://dx.doi.org/10.1016/j.media.2010.05.005">ANODE09 paper</a>.
+Evaluation script is provided in this
+<a href="https://www.dropbox.com/s/wue67fg9bk5xdxt/evaluationScript.zip?dl=0">link</a>,
+so that participants can use the same evaluation method for the
+development of the algorithm.</p>
+<h3 id="submission">Submission<a class="headerlink text-muted small pl-1" href="#submission" title="Permanent link">¶</a></h3>
+<p>Each participant should upload the results file in csv format and a
+description file. <strong>The name of the result file</strong> should follow the
+following format <strong>[NAME]_[TRACK].csv</strong>, where track would be:</p>
+<ol>
+<li><strong>NDET :</strong> the nodule detection track</li>
+<li><strong>FPRED :</strong> the false positive reduction track (use
+    <strong>candidates_V2.csv)</strong></li>
+</ol>
+<p>Example of the correct filename is <strong>LUNA16CAD_NDET.csv</strong>. A
+description of the algorithm in pdf format should be uploaded (with the
+same title like the result file, <strong>e.g. LUNA16CAD_NDET.pdf</strong>) and will
+be made available in the <a href="http://luna16.grand-challenge.org/results/">results
+page</a>. The description file
+should explain the algorithm that is used.</p>
+<h3 id="results-file">Results file<a class="headerlink text-muted small pl-1" href="#results-file" title="Permanent link">¶</a></h3>
+<p>The result file must be a simple comma separated values (csv) file that
+contains a string and four numbers per line. Each line holds one
+finding. The strings or numbers must be separated by spaces or tab
+characters. </p>
+<p>The string is the name of the scan (seriesuid) in which the finding is
+located. This string is followed by 3 numbers giving the x, y, and z
+coordinates of the finding, respectively. They can be floating point
+values if desired (use a decimal point, not a comma). Note that the
+first voxel in the supplied data has coordinates (-128.6,-175.3,-298.3).
+Coordinates are given in world coordinates or millimeters. You can
+verify if you use the correct way of addressing voxels by checking the
+supplied coordinates for the example data, the locations should refer to
+locations that hold a nodule.</p>
+<p>The final number is a degree of suspicion that should be higher for
+findings more likely to represent true nodules (can be a floating point
+value, use a decimal point in that case). The FROC curve of the system
+will be determined by thresholding this value.</p>
+<p>Between the strings and the numbers should be a comma character. The
+order of the lines is irrelevant.</p>
+<p>The following is an example result file:</p>
+<div class="codehilite"><pre><span></span>      seriesuid,coordX,coordY,coordZ,probability
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860,-128.6,-175.3,-298.3,1.0
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100225287222365663678666836860, 103.7,-211.9,-227.1,0.8
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100398138793540579077826395208,  69.6,-140.9, 876.3,0.2
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405, -24.0, 192.1,-391.0,0.5
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405,   2.4, 172.4,-405.4,1.0
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405,  90.9, 149.0,-426.5,1.0
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100621383016233746780170740405,  89.5, 196.4,-515.4,0.2
+        1.3.6.1.4.1.14519.5.2.1.6279.6001.100953483028192176989979435275,  81.5,  54.9,-150.3,0.1
+</pre></div>
+
+<p>This file contains 8 findings (obviously way too few). There are 5
+unique likelihood values. This means that there will be 5 unique
+thresholds that produce a distinct set of findings (each threshold
+discards finding below the threshold. That means there will be 5 points
+on the FROC curve.</p>
+<p>It has to be noted that for the 'false positive reduction' challenge
+track, 754,975 findings (the amount of given candidates) are expected.
+The order of the lines is irrelevant.</p>
+<h3 id="description-of-the-algorithms">Description of the algorithms<a class="headerlink text-muted small pl-1" href="#description-of-the-algorithms" title="Permanent link">¶</a></h3>
+<p>A pdf file describing the system that generated the results may be
+requested by the organizers. Ideally this document is a paper
+(scientific publication or technical report) describing the system that
+has been used to generate the results in such detail that others can
+reimplement it.</p>
+<p>References to accessible literature in the description are also
+acceptable, there is no need to repeat information that can be found in
+such publications. If you have not yet written a detailed paper, or have
+submitted this for publication and do not want it to become publicly
+available yet, or if you have other reasons why you want to withhold
+detailed information about your method, please indicate the reasons for
+this in the pdf file you submit and describe the system only briefly,
+using the checklist given below. If your system is commercial and you do
+not want to divulge details, please provide whatever you can release,
+and state the name and the version of the system and the company that is
+associated with it.</p>
+<p>The reason we require the upload of a descriptive document with every
+submitted result is that we believe that it is far less interesting to
+report results of systems whose working is unknown. We reserve the right
+to not process results that are not accompanied by a suitable
+description.</p>
+<p>For convenience, we provide a checklist below of items that we believe
+should be mentioned in a description of the CAD system.</p>
+<ul>
+<li>Contact details</li>
+<li>Mention the challenge track that you follow</li>
+<li>Does your system use training data, if so describe the characteristics
+  of the training data.</li>
+<li>Give the overall structure of the algorithm. In many cases this will
+  be lung segmentation, candidate detection, feature computation for
+  each candidate, classification of candidates</li>
+<li>Briefly describe each step in the structure of the algorithm (how were
+  the lung segmented, how were candidates detected, what features were
+  used, what classifier was used).</li>
+<li>List limitations of the algorithm. Is the algorithm specifically
+  designed to detect only certain types of nodules? What size ranges was
+  the algorithm optimized for? Can the method detect nodules connected
+  to vasculature, the pleural surface, can it detect non-solid and
+  part-solid nodules? Was it optimized to work for scans with thick or
+  thin slices, are other technical scan parameters expected to influence
+  detection performance?</li>
+<li>If the algorithm has been tested on other databases, you could
+  consider including those result</li>
+</ul>
+<h3 id="how-often-can-i-submit-results">How often can I submit results?<a class="headerlink text-muted small pl-1" href="#how-often-can-i-submit-results" title="Permanent link">¶</a></h3>
+<p>Teams can upload as often as they want, but the new submission is
+expected to be substantially different from previous submissions. If you
+have developed a new algorithm, and you are already listed on the site
+with another system, you can either use the same team or create a new
+team for your new algorithm.</p>
+        </div>
+
+        
+            
+        
+    </div>
+
+                    </div>
+                </div>
+            
+        </div>
+
+        
+        
+    </main>
+
+
+
+    
+
+
+
+    
+
+
+
+
+
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="row small border-top">
+                <div class="col-sm-6 col-md-3 pt-3">
+                    <h6 class="text-uppercase text-primary mb-2">Grand Challenge</h6>
+                    <ul class="list-unstyled ml-1 mb-0">
+                        
+                            <li>
+                                
+                                <a class="text-secondary"
+                                        
+                                   href="https://grand-challenge.org/about-us/">
+                                        
+                                    About Us
+                                </a>
+                            </li>
+                        
+                            <li>
+                                
+                                <a class="text-secondary"
+                                        
+                                   href="https://grand-challenge.org/challenge-pricing-and-hosting-requirements/">
+                                        
+                                    Challenge Pricing &amp; Hosting Requirements
+                                </a>
+                            </li>
+                        
+                            <li>
+                                
+                                <a class="text-secondary"
+                                        
+                                   href="https://grand-challenge.org/support/">
+                                        
+                                    Support &amp; Documentation
+                                </a>
+                            </li>
+                        
+                            <li>
+                                
+                                <a class="text-secondary"
+                                        
+                                   href="https://grand-challenge.org/vulnerability-disclosure/">
+                                        
+                                    Vulnerability Disclosure
+                                </a>
+                            </li>
+                        
+                        <li>
+                            <a class="text-secondary"
+                               href="https://grand-challenge.org/stats/">
+                                Statistics
+                            </a>
+                        </li>
+                        <li>
+                            <a class="text-secondary"
+                               href="https://diagnijmegen.github.io/rse-grand-challenge-status/"
+                               target="_blank">
+                                Status
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-md-3 pt-3">
+                    <h6 class="text-uppercase text-primary mb-2">Policies</h6>
+                    <ul class="list-unstyled ml-1 mb-0">
+                        
+                            <li>
+                                <a class="text-secondary"
+                                    href="https://grand-challenge.org/policies/terms-of-service/">
+                                        Terms of Service
+                                </a>
+                            </li>
+                        
+                            <li>
+                                <a class="text-secondary"
+                                    href="https://grand-challenge.org/policies/privacy/">
+                                        Privacy Policy
+                                </a>
+                            </li>
+                        
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-md-3 pt-3">
+                    <h6 class="text-uppercase text-primary mb-1">Follow Us</h6>
+                    <ul class="d-flex list-unstyled ml-1 mb-2">
+                        <li class="mt-2">
+                            <a class="h4 text-secondary"
+                                href="https://www.linkedin.com/company/grand-challenge/"
+                                title="Follow us on LinkedIn">
+                                <i class="fab fa-linkedin fa-lg"></i>
+                            </a>
+                        </li>
+                        <li class="mt-2">
+                            <a class="h4 mx-2 text-secondary"
+                                href="https://github.com/DIAGNijmegen/rse-grand-challenge/"
+                                title="Join us on GitHub">
+                                <i class="fab fa-github fa-lg"></i>
+                            </a>
+                        </li>
+                    </ul>
+                     <p class="small text-secondary ml-1 mb-0">
+                        Release notes and announcements.
+                    </p>
+                </div>
+                <div class="col-sm-6 col-md-3 pt-3">
+                    <h6 class="text-uppercase text-primary mb-1">Sponsors</h6>
+                    <ul class="d-flex list-unstyled ml-2 mb-0">
+                        <li class="text-center">
+                           <a href="https://aws.amazon.com/">
+                                 <img class="w-25 mx-2"
+                                     loading="lazy"
+                                     src="https://static.grand-challenge.org/4308cf5/images/Powered-By_logo-stack_RGB.png"
+                                     alt="Logo of Amazon Web Services"
+                                     title="Grand Challenge is sponsored by Amazon Web Services"
+                                >
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col text-center pt-2">
+                    <p class="text-muted small">&copy; 2012&ndash;2026 Radboud university medical center</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+
+
+
+    
+
+
+
+<script src="https://static.grand-challenge.org/4308cf5/vendored/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+
+<script src="https://static.grand-challenge.org/4308cf5/vendored/floating-scroll/dist/jquery.floatingscroll.min.js" defer></script>
+
+
+
+<script src="https://static.grand-challenge.org/4308cf5/CACHE/js/output.5fc6011173e7.js"></script>
+
+
+<script type="module" src="https://static.grand-challenge.org/4308cf5/js/datatables.defaults.mjs"></script>
+
+
+<script id="htmx-script" src="https://static.grand-challenge.org/4308cf5/vendored/htmx/htmx.min.js" defer></script>
+
+
+<script type="module" src="https://static.grand-challenge.org/4308cf5/js/copy_to_clipboard.mjs"></script>
+
+
+<script type="module" src="https://static.grand-challenge.org/4308cf5/js/disable_after_submit.mjs"></script>
+
+    
+
+
+
+
+
+<script id="setTimezoneUrl" type="application/json">"https://grand-challenge.org/api/v1/timezone/"</script>
+
+<script id="currentTimezone" type="application/json">"UTC"</script>
+<input type="hidden" name="csrfmiddlewaretoken" value="68wnUiHBxf7RoVpao4GgJGqtFUEvTqkuxs0xiuwyA8neA0rfZpG57zzDc8BJX2yL">
+<script src="https://static.grand-challenge.org/4308cf5/timezones/js/detect-timezone.mjs" type="module"></script>
+
+
+</body>
+</html>

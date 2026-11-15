@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.8",
+  "objectives": [
+    "区分区分度、校准与净收益，并为 DCA 写出临床可接受的阈值区间",
+    "手算阈值 0.20 与 0.50 下模型、全治、全不治的净收益",
+    "把 DCA、风险分层与模型更新组织成一次可复现的临床效用评价"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.1 生存分析：风险预测与校准",
+      "href": "direction-prognosis-4-1.html"
+    },
+    {
+      "label": "4.7 验证设计：校准与外部验证",
+      "href": "direction-prognosis-4-7.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 AUC、校准与净收益各自回答什么决策问题。",
+      "headings": [
+        "先分清：区分度、校准与净收益"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算两个阈值下三种策略的净收益，再运行 DCA 代码找优势区间。",
+      "headings": [
+        "手算：阈值 0.20 时三个策略的净收益",
+        "能运行的 DCA 净收益核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把阈值来源、预注册切点、增量指标与模型更新组织成可复现评价。",
+      "headings": [
+        "把 4.8 变成一次可复现练习"
+      ]
+    }
+  ]
+}

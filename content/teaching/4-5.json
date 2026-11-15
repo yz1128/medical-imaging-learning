@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.5",
+  "objectives": [
+    "把死亡标成竞争事件而不是删失，并写出复发-死亡的状态定义",
+    "手算同一小队列的 1−KM 与 Aalen–Johansen CIF，说明高估来自哪里",
+    "在预测与病因两个估计目标下并列报告 Fine–Gray 与原因别 Cox"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.1 生存分析：事件、删失与风险集",
+      "href": "direction-prognosis-4-1.html"
+    },
+    {
+      "label": "4.2 复发与进展：事件定义与删失规则",
+      "href": "direction-prognosis-4-2.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清竞争事件与删失，以及 CIF、Fine–Gray、原因别 Cox 的估计目标。",
+      "headings": [
+        "先分清：竞争事件不是删失"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算 6 例队列的 1−KM 与 CIF，再运行对照代码核对高估幅度。",
+      "headings": [
+        "手算：1−KM 比 CIF 高多少",
+        "能运行的 CIF 与 1−KM 对照代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把状态图、三类模型对照与误用审计组织成可复现的竞争风险分析。",
+      "headings": [
+        "把 4.5 变成一次可复现练习"
+      ]
+    }
+  ]
+}

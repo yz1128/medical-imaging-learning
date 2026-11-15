@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "4.4",
+  "objectives": [
+    "为每一次动态预测写清截至日，只使用截至日及此前已取得的数据",
+    "用真实天数计算相邻变化率，避免把不等间隔当成等间隔",
+    "在相同患者、结局和预测时点下比较仅基线、landmark 与 joint model"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.1 生存分析：时间原点与事件编码",
+      "href": "direction-prognosis-4-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先定义时间原点、预测截至日与可用信息边界。",
+      "headings": [
+        "从“连续测量”定义预测问题"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算不等间隔的变化率，再运行代码检查截至日过滤。",
+      "headings": [
+        "手算：不等间隔不能当成等间隔",
+        "三种模型怎样公平比较"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把数据字段、预测时点与缺失敏感性分析写进最小复现实验卡。",
+      "headings": [
+        "最小复现实验卡"
+      ]
+    }
+  ]
+}

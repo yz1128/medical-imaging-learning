@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.7",
+  "objectives": [
+    "把判别力、校准与覆盖率拆成三个可分别报告的问题",
+    "手算两个分箱的 ECE，并说明分箱数为什么必须写进报告",
+    "设计包含温度缩放、split conformal 与 risk–coverage 的校准实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0.4 必报指标最小集",
+      "href": "direction-classification-foundation.html#section-2-0-4"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 AUC、ECE 与 conformal 覆盖率各自回答什么问题，不互相替代。",
+      "headings": [
+        "先分清：判别力、校准与覆盖率是三件事"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用两个构造分箱复算 ECE，再运行代码核对置信度、准确率与加权差距。",
+      "headings": [
+        "手算：两个分箱的 ECE 怎么算",
+        "能运行的 ECE 核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把独立校准集、分箱敏感性、conformal 集合与转人工曲线写成一份实验。",
+      "headings": [
+        "把 2.7 变成一次可复现练习"
+      ]
+    }
+  ]
+}

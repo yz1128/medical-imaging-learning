@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.7",
+  "objectives": [
+    "把验证类型写清为内部验证、时间外推或外部验证，并说明切分依据",
+    "用构造日期队列核对切分后的患者数、事件数与每变量事件数",
+    "按嵌套 CV、冻结预处理与重校准的流程组织一次可复现验证"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.0 写死项：时间原点、随访与评价窗口",
+      "href": "direction-prognosis-foundation.html#section-4-0"
+    },
+    {
+      "label": "4.1 生存分析：C-index 与校准",
+      "href": "direction-prognosis-4-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清内部验证、时间外推与地理外部验证各自检验什么。",
+      "headings": [
+        "先分清：内部验证、时间外推与外部验证"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算日期切分后的事件数与每变量事件数，再运行切分核对代码。",
+      "headings": [
+        "手算：按日期切分后事件数还够不够",
+        "能运行的日期切分与事件数核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把冻结预处理、嵌套 CV、重校准与报告规范组织成可复现验证。",
+      "headings": [
+        "把 4.7 变成一次可复现练习"
+      ]
+    }
+  ]
+}

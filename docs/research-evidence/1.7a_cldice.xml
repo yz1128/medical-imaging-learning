@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Wr04rkhJN5YsCRIfIdSW5N5idss</id>
+  <title>arXiv Query: search_query=&amp;id_list=2003.07311&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-13T14:03:12Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2003.07311" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2003.07311v7</id>
+    <title>clDice -- A Novel Topology-Preserving Loss Function for Tubular Structure Segmentation</title>
+    <updated>2022-07-15T10:39:38Z</updated>
+    <link href="https://arxiv.org/abs/2003.07311v7" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2003.07311v7" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Accurate segmentation of tubular, network-like structures, such as vessels, neurons, or roads, is relevant to many fields of research. For such structures, the topology is their most important characteristic; particularly preserving connectedness: in the case of vascular networks, missing a connected vessel entirely alters the blood-flow dynamics. We introduce a novel similarity measure termed centerlineDice (short clDice), which is calculated on the intersection of the segmentation masks and their (morphological) skeleta. We theoretically prove that clDice guarantees topology preservation up to homotopy equivalence for binary 2D and 3D segmentation. Extending this, we propose a computationally efficient, differentiable loss function (soft-clDice) for training arbitrary neural segmentation networks. We benchmark the soft-clDice loss on five public datasets, including vessels, roads and neurons (2D and 3D). Training on soft-clDice leads to segmentation with more accurate connectivity information, higher graph similarity, and better volumetric scores.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-03-16T16:27:49Z</published>
+    <arxiv:comment>* The authors Suprosanna Shit and Johannes C. Paetzold contributed equally to the work</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Suprosanna Shit</name>
+    </author>
+    <author>
+      <name>Johannes C. Paetzold</name>
+    </author>
+    <author>
+      <name>Anjany Sekuboyina</name>
+    </author>
+    <author>
+      <name>Ivan Ezhov</name>
+    </author>
+    <author>
+      <name>Alexander Unger</name>
+    </author>
+    <author>
+      <name>Andrey Zhylka</name>
+    </author>
+    <author>
+      <name>Josien P. W. Pluim</name>
+    </author>
+    <author>
+      <name>Ulrich Bauer</name>
+    </author>
+    <author>
+      <name>Bjoern H. Menze</name>
+    </author>
+    <arxiv:doi>10.1109/CVPR46437.2021.01629</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/CVPR46437.2021.01629" title="doi"/>
+  </entry>
+</feed>

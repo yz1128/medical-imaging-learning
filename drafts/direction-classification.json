@@ -1,0 +1,26 @@
+{
+  "title": "图像分类：判断这张影像属于哪一类",
+  "content": "# 图像分类：判断这张影像属于哪一类\n\n> 本站「五类科研方向」第 2 页。\n\n## 一句话定位\n\n**输出疾病类别、分型或是否异常。指标除准确率，还应报告灵敏度、特异度、AUC 与校准。**\n\n## 历史沿革（任务视角）\n\n这里只讲「分类这个任务的做法」怎么变。成像技术本身的历史在 `panorama.html#history`；方法整体谱系在 `evolution.html#chain`。三条线不要混。\n\n| 节点 | 做法 | 为什么被换掉 / 留下的问题 | 来源 |\n|---|---|---|---|\n| 1. 2012 AlexNet | 多层卷积网络端到端学特征，用 GPU 在 ImageNet 上训练 | 学的是自然图像不是医学影像；但「不再手工设计特征」这个思路被整体搬进医学影像 | NIPS 2012 |\n| 2. 2017 CheXNet | 用深度网络做胸片多标签判别，并公开权重，成为胸片任务的常用对照基线 | 胸片标签常来自报告文本，噪声大；同一患者多张片，划分不小心就泄漏 | arXiv 1711.05225 |\n| 3. 2019 MIMIC-CXR | 大规模公开胸片库，影像与自由文本报告配对 | 报告不是金标准；用文本抽标签会引入第二层误差 | Sci Data 2019;6(1):317 |\n| 4. 2022 RadImageNet | 专门用放射影像做大规模预训练，替代自然图像预训练 | 预训练域与目标任务不匹配时迁移收益不稳定，必须自己对比 | Radiol Artif Intell 2022;4(5):e210315 |\n\n读法：每一代都在换掉上一代的实际困难，但**新模型不等于更好**。AlexNet 的贡献是范式，不是某个指标。\n\n## 现在怎么做（五步）\n\n### 1. 数据与标签\n\n- 先定标签粒度：二分类（有/无）、多分类（分型、分级）、多标签（一张片同时有多个发现）。三选一，混着做指标无法解释。\n- 标签来源决定可信度：病理 > 随访确认 > 影像报告文本 > 关键词抓取。用报告文本抽标签，必须单独写一段说明噪声来源。\n- 训练/验证/测试按**患者级**划分（`glossary.html#patient-split`）。同一患者的多次检查、增强前后序列必须落在同一侧，否则是**数据泄漏**（`glossary.html#leakage`），指标虚高。\n- 类别不平衡是常态（阳性可能只占几个百分点）。先数清每类样本数，再决定是否加权或重采样。\n\n### 2. 预处理\n\n- 统一像素间距做**重采样**（`glossary.html#resampling`）；CT 用**窗宽窗位**（`glossary.html#window`）压到软组织窗，因为 CT 的**衰减值**（`glossary.html#attenuation`）有物理参照；MRI 没有参照，只能按序列各自**归一化**（`glossary.html#normalization`）。\n- **数据增强**（`glossary.html#augmentation`）只在训练集做；验证集和测试集做增强，等于偷偷换了考题。\n- 多标签任务里，增强不能造出不存在的标签组合（例如左右翻转后把「右侧」标签原样照抄）。\n\n### 3. 方法\n\n- 第一版永远是「预训练卷积网络 + 全连接头」：直接用 **CNN**（`glossary.html#cnn`）的公开预训练权重，只训练最后几层。这一步是为了拿到可信基线，不是为了创新。\n- 基线稳定后再决定往哪走：换更强骨干、加**注意力**（`glossary.html#attention`）、或引入病灶定位（先分割再分类）。\n- 先用 1–2 个 batch 做过拟合测试：训练集上都学不动，就是管线或标签接错，不是模型不够大。\n\n### 4. 指标\n\n- 先画**混淆矩阵**，再算指标。类别不平衡时只看准确率几乎必然误导。\n- **灵敏度**（`glossary.html#sensitivity`）与**特异度**（`glossary.html#specificity`）必须成对报告；**AUC**（`glossary.html#auc`）看排序能力、与阈值无关；**校准**（`glossary.html#calibration`）看「预测 0.9 的那批人里是不是真有约九成阳性」。AUC 高而校准差是最常见的组合，临床上不能直接用。\n- 阈值在验证集上选定后写死，测试集只跑一次；不要在测试集上扫阈值。\n- 逐类报指标，给**置信区间**（`glossary.html#confidence`），并单独看最差的那一类。\n\n> 教学演算（**教学数值，不是文献 SOTA**）：假设测试集 60 例，计数为 TP=8、FN=2、FP=12、TN=38。直接算得：灵敏度 `8/10 = 0.80`、特异度 `38/50 = 0.76`、准确率 `46/60 ≈ 0.77`、阳性预测值 `8/20 = 0.40`、本批阳性占比 `10/60 ≈ 0.167`。这些数字由这张表算出，不来自任何论文。注意阳性预测值只有 0.40：灵敏度 0.80 听着不差，但阳性里超过一半是假阳性——只看灵敏度会得出错误结论。\n\n### 5. 常见错误\n\n- 切片级随机划分，同一患者跨了训练集和测试集。\n- 多标签任务按标签分别划分，同一张片同时出现在两侧。\n- 用测试集挑阈值、挑模型、挑增强方案。\n- 只报准确率与 AUC，不报校准与特异度。\n- 把报告文本抽出的标签当金标准，却不写抽取规则。\n\n## 下一步衔接\n\n按这个顺序走，不要跳：\n\n1. 先把指标吃透：`roadmap.html#case-dice`（分割用 Dice，分类用 AUC 与校准，是两套不能互相替代的口径）\n2. 数据管线与评价（第 4–6 周）：`roadmap.html#plan`\n3. 第一个闭环项目：`roadmap.html#first-project`\n4. 复现报告该记录什么：`roadmap.html#reproducibility`\n5. 在真实病例上看影像长什么样、窗宽窗位怎么改：`viewer.html`\n6. 五个方向之间的关系：`panorama.html#section-3`\n\n## 可组合方向\n\n唯一依据是站内图谱边表 `glossary-graph.json`。`classification` 在边表里有 6 条入边（胸片、超声、迁移学习是 `used_in`，分割是 `contrast`，AUC 与校准是 `depends`）。下面三条都能追溯到边表：\n\n| 组合 | 依据边 | 一句可执行的问题 |\n|---|---|---|\n| 分类 ← 分割 | `segmentation` —[contrast]→ `classification`（一个输出掩膜，一个输出类别或概率） | 同一批胸片，先用分割模型裁出病灶区域再分类，与整图输入相比，校准曲线的形状有没有改善？ |\n| 分类 ← 迁移学习 | `transfer` —[used_in]→ `classification` | 把骨干初始化从自然图像预训练换成放射影像预训练，同一批测试集上的灵敏度与校准各变多少？ |\n| 分类 → 评估口径 | `auc` —[depends]→ `classification`、`calibration` —[depends]→ `classification` | 把阈值固定在同一灵敏度下再比特异度，结论会不会和「比 AUC」不一样？ |\n\n**和概念图的区别**：`panorama.html#section-3` 讲同一张图能提不同问题；这里是两个任务接成一条流水线，或两种指标口径互相牵制。\n\n**暂时不能写**：分类 + 域泛化、分类 + 预后。图谱里 `classification → domain`、`classification → prognosis` 两条边还不存在，需先补边，页面不得先写（缺口记录在案）。\n\n## 入门第一份复现\n\n**任务**：用公开胸片数据做一次多标签分类，并把划分、阈值、校准三件事写清楚。\n\n**为什么选它**：影像与标签都公开，任务定义清楚，最容易暴露「划分泄漏」和「校准差」这两个真问题。\n\n**数据事实**：MIMIC-CXR（`Sci Data 2019;6(1):317`）是公开胸片库，影像与报告文本配对，访问要在 PhysioNet 完成认证与培训，不是点开就能下载。NIH ChestX-ray14 与 CheXpert 同样公开，但标签由报告文本或规则抽取，噪声特性不同。**各集合的具体样本量、类别数、许可条款以各自下载页为准**，本页不写具体数字。\n\n**最小验收（不是刷分）**：\n\n1. 划分清单落盘，同一患者只出现一次。\n2. 跑通「预训练骨干 + 线性头」，得到一份可信基线。\n3. 报混淆矩阵、每类灵敏度/特异度/AUC、校准曲线，附最差类。\n4. 阈值在验证集上选定后写死，测试集只跑一次。\n5. 记录数据版本与预处理参数，别人能照着重跑。\n\n**明确不要做**：在测试集上反复调参；只报准确率；把内部交叉验证当外部验证。\n\n---\n\n### 本页待核 / 缺口\n\n- 各公开胸片集合的规模与许可条款：以各自下载页为准，本页未写数字。\n- `classification → domain`、`classification → prognosis` 两条图谱边缺失，第「可组合方向」节因此只有三条。\n- 校准的常用度量（Brier 分数、ECE）本站词典尚未收录，本页只用文字说明。",
+  "sources": [
+    {
+      "title": "Krizhevsky A, Sutskever I, Hinton GE. ImageNet Classification with Deep Convolutional Neural Networks (NIPS 2012)",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html"
+    },
+    {
+      "title": "Rajpurkar P, et al. CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning (2017)",
+      "url": "https://arxiv.org/abs/1711.05225"
+    },
+    {
+      "title": "Johnson AEW, et al. MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports. Sci Data 2019;6(1):317",
+      "url": "https://europepmc.org/article/MED/31831740"
+    },
+    {
+      "title": "Mei X, et al. RadImageNet: An Open Radiologic Deep Learning Research Dataset for Effective Transfer Learning. Radiol Artif Intell 2022;4(5):e210315",
+      "url": "https://europepmc.org/article/MED/36204533"
+    },
+    {
+      "title": "MIMIC-CXR 数据库下载页（PhysioNet，需认证访问）",
+      "url": "https://physionet.org/content/mimic-cxr/"
+    }
+  ]
+}

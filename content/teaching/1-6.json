@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.6",
+  "objectives": [
+    "区分体素级不确定性与病例级失败风险，并说清校准与判别是两件事",
+    "复算 ECE 与失败检出 AUROC，解释分箱规则与失败阈值怎样改变数字",
+    "设计一套同时报告校准、失败检出、覆盖率与复核成本的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清体素级不确定性、病例级失败风险、校准与判别，不把 AUROC 当成校准。",
+      "headings": [
+        "先分清：体素级不确定性与病例级失败风险"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算 ECE 与失败检出 AUROC，再运行代码核对分箱与配对计数。",
+      "headings": [
+        "手算：ECE 与失败检出 AUROC",
+        "能运行的校准与失败检出核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把校准、失败检出、风险-覆盖率与复核成本写进一份可复现实验。",
+      "headings": [
+        "把 1.6 变成一次可复现练习"
+      ]
+    }
+  ]
+}

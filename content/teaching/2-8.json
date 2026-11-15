@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.8",
+  "objectives": [
+    "区分定位有效性、忠实性与读者收益，避免用热图好看替代量化评价",
+    "手算 pointing game 与随机命中基线，并说明中心 / 边缘基线的必要性",
+    "设计包含定位指标、读者交叉设计与捷径检查的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.3 一致性：金标准本身的天花板",
+      "href": "direction-classification-2-3.html#section-2-3-2"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 saliency 的定位有效性、忠实性与读者收益，不把三者混成一个结论。",
+      "headings": [
+        "先分清：定位有效性、忠实性与读者收益"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造的命中数与框面积复算 pointing game，再运行代码核对随机基线。",
+      "headings": [
+        "手算：pointing game 与随机命中基线",
+        "能运行的 pointing game 核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把量化定位指标、读者交叉设计与捷径消融组织成一份可复现研究。",
+      "headings": [
+        "把 2.8 变成一次可复现练习"
+      ]
+    }
+  ]
+}

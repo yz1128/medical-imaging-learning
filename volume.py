@@ -9,10 +9,14 @@ import re
 
 import nibabel as nib
 import numpy as np
+from nibabel.orientations import OrientationError
 from PIL import Image
 
 MISSING = '体模数据未生成，请先运行 .venv\\Scripts\\python.exe make_phantom.py'
-AXES = {'axial': 2, 'coronal': 0, 'sagittal': 1}
+# Canonical RAS+ array axes: 0=R, 1=A, 2=S.  Each plane tuple is
+# (fixed slice axis, display row axis, display column axis).
+AXES = {'axial': 2, 'coronal': 1, 'sagittal': 0}
+PLANES = {'axial': (2, 1, 0), 'coronal': (1, 2, 0), 'sagittal': (0, 2, 1)}
 SOURCE = 'TCIA NSCLC-Radiomics (Lung1)'
 ROI_COLORS = {'GTV-1': '#ff5064', 'Lung-Left': '#28d7c5',
               'Lung-Right': '#ffca63', 'Spinal-Cord': '#8e9cff'}
@@ -89,21 +93,43 @@ def load(source: DatasetSource):
         if not paths[0].is_file() or len(paths) == 1:
             raise VolumeMissing(f'病例 {source.id} 的 CT 或 ROI 数据文件缺失')
         names = tuple(path.name[3:-7] for path in paths[1:])
-    images = [nib.load(str(path)) for path in paths]
+    try:
+        images = [nib.as_closest_canonical(nib.load(str(path)), enforce_diag=True) for path in paths]
+    except OrientationError as exc:
+        raise ValueError('体数据方向不是轴对齐（可能存在斜切），暂不支持') from exc
     arrays = [np.asanyarray(image.dataobj) for image in images]
     if any(array.shape != arrays[0].shape for array in arrays[1:]):
         raise ValueError('体数据与掩膜形状不一致')
+    for name, image in zip(names, images[1:]):
+        if not np.allclose(image.affine, images[0].affine, rtol=0.0, atol=1e-3):
+            raise ValueError(f'掩膜 {name} 与 CT 的 affine 不一致，无法保证对齐')
+        if nib.aff2axcodes(image.affine) != ('R', 'A', 'S'):
+            raise ValueError(f'掩膜 {name} 的方向不是 RAS，无法保证对齐')
     return images, arrays, names
+
+
+def voxel_spacing(image):
+    """Physical spacing in canonical RAS axis order, from the affine."""
+    return tuple(float(value) for value in np.linalg.norm(image.affine[:3, :3], axis=0))
 
 
 def meta(source: DatasetSource, images, arrays, names):
     image = arrays[0]
-    raw_spacing = images[0].header.get_zooms()[:3]
-    spacing = [round(float(value), 4) for value in raw_spacing]
-    exact_voxel_volume = float(np.prod(raw_spacing))
+    spacing = [round(float(value), 4) for value in voxel_spacing(images[0])]
+    exact_voxel_volume = float(abs(np.linalg.det(images[0].affine[:3, :3])))
     voxel_volume = round(exact_voxel_volume, 6)
-    result = {'shape': list(image.shape), 'spacing': spacing,
-              'voxel_volume_mm3': voxel_volume, 'axes': list(AXES),
+    shape = list(image.shape)
+    planes = {}
+    for name, (_, row_axis, col_axis) in PLANES.items():
+        row_mm, col_mm = spacing[row_axis], spacing[col_axis]
+        planes[name] = {
+            'spacing_mm': [row_mm, col_mm],
+            'aspect': (shape[col_axis] * col_mm) / (shape[row_axis] * row_mm),
+        }
+    result = {'shape': shape, 'spacing': spacing,
+              'voxel_volume_mm3': voxel_volume,
+              'axes': dict(AXES), 'axcodes': list(nib.aff2axcodes(images[0].affine)),
+              'planes': planes,
               'case': source.id, 'label': source.label,
               'synthetic': source.synthetic,
               'source': '程序生成' if source.synthetic else SOURCE,
@@ -157,22 +183,39 @@ def parse_slice(params, shape, source: DatasetSource, names):
     return axis, index, ww, wl, overlay
 
 
-def render(arrays, names, axis, index, ww, wl, overlay):
-    dimension = AXES[axis]
-    selector = tuple(index if current == dimension else slice(None) for current in range(3))
-    pixels = arrays[0][selector].T
+def slice_plane(array, axis, index):
+    """Return one canonical 2D slice in display orientation.
+
+    On RAS+ arrays the transpose plus the 180-degree in-plane rotation gives
+    the radiological convention for all three planes: axial anterior-top,
+    coronal/sagittal superior-top, patient-right on the viewer's left.
+    """
+    fixed = AXES[axis]
+    selector = tuple(index if current == fixed else slice(None) for current in range(3))
+    return array[selector].T[::-1, ::-1]
+
+
+def render(arrays, names, axis, index, ww, wl, overlay, spacing):
+    pixels = slice_plane(arrays[0], axis, index)
     gray = np.uint8(np.clip((pixels - (wl - ww / 2)) * 255 / ww, 0, 255))
     rgb = np.repeat(gray[:, :, None], 3, axis=2)
     if overlay != 'none':
         if overlay.startswith('roi:'):
             name = overlay[4:]
-            mask = arrays[names.index(name) + 1][selector].T != 0
+            mask = slice_plane(arrays[names.index(name) + 1], axis, index) != 0
             color = ROI_COLORS.get(name, '#ff5064')
             color = np.array(tuple(bytes.fromhex(color[1:])))
         else:
-            mask = arrays[1 if overlay == 'mask' else 2][selector].T != 0
+            mask = slice_plane(arrays[1 if overlay == 'mask' else 2], axis, index) != 0
             color = np.array((0, 240, 235) if overlay == 'mask' else (255, 75, 170))
         rgb[mask] = np.uint8(0.42 * rgb[mask] + 0.58 * color)
+    rows, cols = gray.shape
+    row_mm, col_mm = spacing[PLANES[axis][1]], spacing[PLANES[axis][2]]
+    unit = min(row_mm, col_mm)
+    target = (max(1, round(cols * col_mm / unit)), max(1, round(rows * row_mm / unit)))
+    image = Image.fromarray(rgb, 'RGB')
+    if target != image.size:
+        image = image.resize(target, Image.Resampling.NEAREST)
     output = io.BytesIO()
-    Image.fromarray(rgb, 'RGB').save(output, format='PNG')
+    image.save(output, format='PNG')
     return output.getvalue()

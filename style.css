@@ -95,3 +95,78 @@ main section{padding:52px 0}.section-head{margin-bottom:24px}.section-head h2{fo
 .lesson-start{margin:18px 0 0}.lesson-start a{display:inline-block;padding:9px 14px;border-radius:10px;background:#83e4c722;border:1px solid #83e4c766;color:var(--mint);font-weight:700}
 .lesson-pagination{display:flex;justify-content:space-between;gap:12px;margin:28px 0 55px}.lesson-pagination a{padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 @media(max-width:700px){.lesson-summary{grid-template-columns:1fr}.lesson-content{max-width:100%}.lesson-content p,.lesson-content li{font-size:15px}.lesson-pagination{flex-wrap:wrap}}
+
+/* Authored teaching path, per-lesson checks, and evidence grades */
+.lesson-empty{max-width:82ch;margin:18px auto;padding:14px 18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:#ffffff08;line-height:1.7}
+.lesson-path{max-width:82ch;margin:28px auto 8px;padding:24px 0 30px}
+.lesson-path h2{margin:0 0 12px;color:var(--mint)}
+.lesson-objectives{border-left:3px solid var(--mint);padding:10px 16px;background:#83e4c70d;border-radius:0 12px 12px 0}
+.lesson-objectives h3{margin:0 0 8px;color:var(--sky);font-size:16px}
+.lesson-objectives ul{margin:0;padding-left:20px;color:var(--muted)}
+.lesson-objectives li{margin:4px 0}
+.lesson-prereq{color:var(--muted);font-size:14px;line-height:1.8}
+.lesson-layer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.lesson-layer{background:linear-gradient(160deg,var(--panel),#0d192b);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lesson-layer-label{display:inline-block;color:#092235;background:var(--mint);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.06em}
+.lesson-layer-desc{color:var(--muted);font-size:13px;line-height:1.65;margin:10px 0}
+.lesson-layer-links{margin:0;padding-left:18px;font-size:13px;line-height:1.65}
+.lesson-layer-links li{margin:4px 0}
+.lesson-check{max-width:82ch;margin:32px auto 42px}
+.lesson-check h2{color:var(--mint)}
+.lesson-question{background:#0f2134;border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;scroll-margin-top:94px}
+.question-meta{margin:0 0 6px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em}
+.lesson-question h3{margin:0 0 12px;color:var(--text);font-size:18px;line-height:1.55}
+.lesson-quiz{padding:16px;border-radius:12px;background:#13283b}
+.quiz-options{margin:4px 0}
+.lesson-question .quiz-feedback{min-height:24px;margin:6px 0 0}
+.question-answer{margin-top:14px;border-top:1px solid #ffffff17;padding-top:12px}
+.question-answer summary{cursor:pointer;color:var(--mint);font-weight:700;line-height:1.6}
+.question-answer summary:hover{color:#a0efd6}
+.answer-body{padding:12px 2px 2px;color:var(--muted);font-size:14px;line-height:1.75}
+.answer-body p{margin:7px 0}
+.answer-body strong{color:var(--text)}
+.answer-body ol,.answer-body ul{padding-left:22px;margin:6px 0 10px}
+.answer-body li{margin:4px 0}
+.evidence-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}
+.evidence-verified-text{color:#092235;background:var(--mint)}
+.evidence-verified-biblio{color:#092235;background:var(--sky)}
+.evidence-constructed{color:#3b2600;background:var(--gold)}
+.evidence-convention{color:#1b1230;background:#c7b9ff}
+.evidence-pending{color:var(--text);background:#526d7c}
+.evidence-conflict,.evidence-not-found{color:#3b0b12;background:var(--rose)}
+.lesson-claims{max-width:1080px;margin:32px auto 42px}
+.lesson-claims h2{color:var(--mint)}
+.claims-table{min-width:920px}
+.claims-table th,.claims-table td{font-size:13px;padding:13px}
+.claims-table td:first-child{color:var(--text);min-width:230px}
+.claims-table td:nth-child(2){white-space:nowrap}
+.claims-table td:nth-child(3){white-space:nowrap}
+.evidence-legend{margin:18px 0;color:var(--muted);font-size:13px;line-height:1.7}
+.evidence-legend summary{cursor:pointer;color:var(--sky);font-weight:700}
+.evidence-legend ul{padding-left:20px}
+@media(max-width:860px){.lesson-layer-grid{grid-template-columns:1fr}.lesson-path,.lesson-check{max-width:100%}}
+
+/* Per-lesson progress controls (server-backed with local fallback) */
+.lesson-progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}
+.lesson-progress strong{color:var(--mint);font-size:14px}
+.lesson-progress-status{color:var(--muted);font-size:13px;margin-right:4px}
+.lesson-progress button{border:1px solid #ffffff2b;background:#ffffff0c;color:var(--text);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.lesson-progress button:hover{background:#ffffff1c}
+.lesson-progress button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#092235;font-weight:800}
+.lesson-progress button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.lesson-progress{align-items:flex-start}.lesson-progress-status{width:100%;margin:0}}
+.course-prereq{color:var(--muted);font-size:12px;margin-left:8px}
+.course-progress-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:11px;white-space:nowrap}
+.course-progress-badge[data-status=in_progress]{border-color:var(--gold);color:var(--gold)}
+.course-progress-badge[data-status=completed]{border-color:var(--mint);color:var(--mint)}
+
+/* Continue-learning card on the course map and next-step hint in each lesson */
+.continue-learning{max-width:1080px;margin:28px auto 8px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#ffffff0d,#ffffff04)}
+.continue-learning h2{margin:0 0 8px;color:var(--mint);font-size:22px}
+.continue-copy{margin:0 0 12px;color:var(--muted);line-height:1.7}
+.continue-link{display:inline-block;border-radius:999px;background:var(--mint);color:#092235;font-weight:800;padding:8px 16px;text-decoration:none}
+.continue-link:hover{filter:brightness(1.06)}
+.lesson-next{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--mint);background:#ffffff08;color:var(--muted);line-height:1.7}
+.lesson-next strong{color:var(--mint)}
+.lesson-next a{color:var(--sky);font-weight:700}
+@media(max-width:600px){.continue-learning{padding:16px}.continue-link{display:block;text-align:center}}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.2",
+  "objectives": [
+    "为 RFS/PFS 写清时间原点、事件定义、删失规则与第二原发肿瘤的处理",
+    "把“发现进展的那次扫描”还原成删失区间，并用左端/右端/中点做敏感性分析",
+    "用端点字典、双人判定 Kappa 与反向 KM 中位随访组织一次可复现的复发分析"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.0 写死项：结局定义与判定标准",
+      "href": "direction-prognosis-foundation.html#section-4-0"
+    },
+    {
+      "label": "4.1 生存分析：时间原点与事件编码",
+      "href": "direction-prognosis-4-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 RFS/PFS 的事件、删失与“发现进展日”的区别。",
+      "headings": [
+        "先分清：RFS、PFS 与“发现进展的那次扫描”"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算进展区间与三种取值，再运行编码核对代码。",
+      "headings": [
+        "手算：一次“第 180 天发现进展”的三种编码",
+        "能运行的区间删失编码核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把端点字典、双人判定与敏感性分析组织成可复现的复发研究。",
+      "headings": [
+        "把 4.2 变成一次可复现练习"
+      ]
+    }
+  ]
+}

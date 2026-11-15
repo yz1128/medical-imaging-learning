@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.2",
+  "objectives": [
+    "说明 D1a 的数据条件，并区分 P(x)、P(y) 与 P(y|x) 三种偏移",
+    "同时计算适配净收益与源域回退，判断“目标域涨、源域塌”是否可接受",
+    "为伪标签自训练设计确认偏倚检查与最小报告集"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.1 预训练与微调：源域模型与外部基线",
+      "href": "direction-domain-generalization-5-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清 UDA 能对齐哪种分布，以及域判别器 50% 到底说明什么。",
+      "headings": [
+        "先分清：UDA 对齐的是哪一种分布"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用两种方法的构造结果同时核对目标域收益与源域回退，再运行代码验证。",
+      "headings": [
+        "手算：目标域涨点不等于适配成功",
+        "能运行的核对代码：Δ_adapt 与源域回退一起算"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把 D1a 边界、强制对照与确认偏倚检查写进可复现实验。",
+      "headings": [
+        "把 5.2 变成一次可复现练习"
+      ]
+    }
+  ]
+}

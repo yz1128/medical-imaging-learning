@@ -1,17 +1,73 @@
 /* Database features use the local HTTP origin; static file reading stays available. */
 (()=>{
-  const isLocal=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='8766';
+  const isLocal=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
   const base='http://127.0.0.1:8766/';
   const nav=document.querySelector('.nav-links');
   [['学习库','library.html']].forEach(([name,url])=>{if(!nav?.querySelector(`a[href="${url}"]`)){const a=document.createElement('a');a.href=url;a.textContent=name;nav?.append(a)}});
   async function api(path,options={}){
     if(!isLocal)throw Error('请使用本地服务版：双击“启动学习站.cmd”，然后打开 http://127.0.0.1:8766/');
     let response;try{response=await fetch('/api/'+path,{...options,headers:{'Content-Type':'application/json','X-Study-Client':'study-notes-v1',...options.headers}})}catch{throw Error('本地服务未连接，请重新运行“启动学习站.cmd”')}
+    const type=response.headers.get('content-type')||'';if(!type.includes('application/json'))throw Error('本地服务未连接，请重新运行“启动学习站.cmd”');
     const data=await response.json();if(!response.ok)throw Error(data.error||'操作失败');return data;
   }
   window.studyAPI=api;
   function toast(text){let el=document.querySelector('.study-toast');if(!el){el=document.createElement('div');el.className='study-toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=text;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,5500)}
   window.studyToast=toast;
+  function setupProgress(){
+    const panels=[...document.querySelectorAll('[data-course-progress]')];
+    const badges=[...document.querySelectorAll('[data-course-progress-badge]')];
+    const continueBox=document.querySelector('[data-continue-learning]');
+    const courseLinks=[...document.querySelectorAll('[data-course-link]')];
+    if(!panels.length&&!badges.length&&!continueBox)return;
+    const key='medical-imaging-course-progress';let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+    const labels={not_started:'未标记',in_progress:'学习中',completed:'已完成'};
+    const updateContinue=map=>{
+      if(!continueBox||!courseLinks.length)return;
+      const link=continueBox.querySelector('[data-continue-link]');
+      const copy=continueBox.querySelector('[data-continue-copy]');
+      if(!link)return;
+      const active=courseLinks.find(item=>map[item.dataset.courseId]==='in_progress');
+      const target=active||courseLinks.find(item=>map[item.dataset.courseId]!=='completed');
+      if(!target){link.href='roadmap.html#first-project';link.textContent='进入实践项目 →';if(copy)copy.textContent='九节课都已标记完成。下一步用实践项目把方法、评价与复现合成一份报告。';return}
+      link.href=target.getAttribute('href');
+      link.textContent=`继续学习 ${target.dataset.courseId} ${target.dataset.courseTitle} →`;
+      if(copy)copy.textContent=active?'你标记为“学习中”的课程还没完成，先从这里接着学。':'按课程顺序，这是第一门尚未标记完成的课。';
+    };
+    const apply=map=>{
+      panels.forEach(panel=>{
+        const status=map[panel.dataset.courseId]||'not_started';
+        const label=panel.querySelector('.lesson-progress-status');if(label)label.textContent='学习进度：'+labels[status];
+        panel.dataset.status=status;
+        panel.querySelectorAll('[data-progress-status]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.progressStatus===status)));
+      });
+      badges.forEach(badge=>{
+        const status=map[badge.dataset.courseProgressBadge]||'not_started';
+        badge.textContent=labels[status];badge.dataset.status=status;
+      });
+      updateContinue(map);
+    };
+    const current=()=>{
+      if(!isLocal)return Promise.resolve(local);
+      return api('progress').then(data=>{const map={};for(const row of data.progress||[])map[row.course_id]=row.status;local=map;localStorage.setItem(key,JSON.stringify(local));return map}).catch(()=>local);
+    };
+    current().then(apply);
+    panels.forEach(panel=>panel.querySelectorAll('[data-progress-status]').forEach(button=>button.addEventListener('click',async()=>{
+      const courseId=panel.dataset.courseId,status=button.dataset.progressStatus;
+      panel.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{
+        if(isLocal){await api('progress/'+encodeURIComponent(courseId),{method:'POST',body:JSON.stringify({status})});apply(await current())}
+        else{
+          if(status==='not_started')delete local[courseId];else local[courseId]=status;
+          localStorage.setItem(key,JSON.stringify(local));apply(local);
+        }
+      }catch(error){
+        if(status==='not_started')delete local[courseId];else local[courseId]=status;
+        localStorage.setItem(key,JSON.stringify(local));apply(local);
+        toast(error.message+'（进度已仅保存在此浏览器）');
+      }finally{panel.querySelectorAll('button').forEach(b=>b.disabled=false)}
+    })));
+  }
+  setupProgress();
   if(!isLocal){const banner=document.createElement('div');banner.className='database-banner';const link=document.createElement('a');link.href=base+(location.pathname.split('/').pop()||'index.html');link.textContent='打开数据库版 →';banner.append('划词收藏需要本地服务。先双击文件夹中的“启动学习站.cmd”。 ',link);document.querySelector('header')?.after(banner);return}
   const menu=document.createElement('div');menu.className='selection-menu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','保存选中文字');
   const label=document.createElement('span');label.textContent='添加到学习库';menu.append(label);

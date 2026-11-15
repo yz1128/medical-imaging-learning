@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.5",
+  "objectives": [
+    "说明切片级概率到患者级结论之间为什么必须显式选择聚合算子",
+    "手算 max、mean 与 top-3 mean，并解释实例数 n 如何改变患者级判定",
+    "用 ΔAUC、ΔSpec 与按 n 分层的报告设计患者级聚合实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.1 患者级筛查：多张片子怎么合成一个结论",
+      "href": "direction-classification-2-1.html#section-2-1-4"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清切片级输出与患者级决策，并把聚合算子当成实验变量。",
+      "headings": [
+        "先分清：切片级概率不等于患者级结论"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用两个切片数不同的构造患者复算三种聚合，再运行代码核对阈值判定。",
+      "headings": [
+        "手算：同一个阴性患者，切片数不同会得到不同聚合值",
+        "能运行的聚合算子核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把冻结输出、患者级重选阈值、ΔAUC 与按 n 分层写成一份聚合消融实验。",
+      "headings": [
+        "把 2.5 变成一次可复现练习"
+      ]
+    }
+  ]
+}

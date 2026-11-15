@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/iIeNqiQMQ3xFUlT6gB7exYhGIlk</id>
+  <title>arXiv Query: search_query=&amp;id_list=2006.10726&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-13T13:46:59Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2006.10726" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2006.10726v3</id>
+    <title>Tent: Fully Test-time Adaptation by Entropy Minimization</title>
+    <updated>2021-03-18T17:58:01Z</updated>
+    <link href="https://arxiv.org/abs/2006.10726v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2006.10726v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A model must adapt itself to generalize to new and different data during testing. In this setting of fully test-time adaptation the model has only the test data and its own parameters. We propose to adapt by test entropy minimization (tent): we optimize the model for confidence as measured by the entropy of its predictions. Our method estimates normalization statistics and optimizes channel-wise affine transformations to update online on each batch. Tent reduces generalization error for image classification on corrupted ImageNet and CIFAR-10/100 and reaches a new state-of-the-art error on ImageNet-C. Tent handles source-free domain adaptation on digit recognition from SVHN to MNIST/MNIST-M/USPS, on semantic segmentation from GTA to Cityscapes, and on the VisDA-C benchmark. These results are achieved in one epoch of test-time optimization without altering training.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-06-18T17:55:28Z</published>
+    <arxiv:comment>ICLR 2021 Spotlight</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Dequan Wang</name>
+    </author>
+    <author>
+      <name>Evan Shelhamer</name>
+    </author>
+    <author>
+      <name>Shaoteng Liu</name>
+    </author>
+    <author>
+      <name>Bruno Olshausen</name>
+    </author>
+    <author>
+      <name>Trevor Darrell</name>
+    </author>
+  </entry>
+</feed>

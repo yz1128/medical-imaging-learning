@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "course_id": "5.1",
+  "objectives": [
+    "区分预训练语料与微调方式，并说明外部基线 M_ext0 为什么必须先测",
+    "用同 epoch 预算的三组初始化拆出最终收益与收敛收益",
+    "为 k 值与冻结方案设计公平对照，并写清可训练参数与阴性结果"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清预训练、微调与外部基线各指什么，再谈收益。",
+      "headings": [
+        "先分清：预训练语料、微调方式与外部基线"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一组构造数据拆分最终收益与收敛收益，再运行参数占比核对代码。",
+      "headings": [
+        "手算：同一笔预算怎样拆成最终收益与收敛收益",
+        "能运行的核对代码：可训练参数占比与 Δ_adapt"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把三组初始化、k 扫描与冻结方案做成同预算的可复现实验。",
+      "headings": [
+        "把 5.1 变成一次可复现练习"
+      ]
+    }
+  ]
+}

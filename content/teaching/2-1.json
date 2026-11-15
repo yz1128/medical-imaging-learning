@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.1",
+  "objectives": [
+    "把异常筛查写成可评价的二分类任务，并固定检查级或患者级统计单位",
+    "用固定敏感度或每千例假阳数描述工作点，而不是只报 AUC",
+    "根据目标人群患病率重算 PPV/NPV，并解释患病率对筛查收益的影响"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：敏感度、特异度、PPV 与数据划分",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.0 写死项：标签来源、患者划分与评价单位",
+      "href": "direction-classification-foundation.html#section-2-0"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清筛查目标、工作点和患病率，不把 AUC 当成上线结论。",
+      "headings": [
+        "先分清：这是筛查，不是确诊"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造队列复算 PPV，再运行代码检查患病率变化时的结果。",
+      "headings": [
+        "手算：患病率怎样改变 PPV",
+        "能运行的最小核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把工作点、患者级聚合与患病率重算写进一张复现实验卡。",
+      "headings": [
+        "把 2.1 变成一次可复现练习"
+      ]
+    }
+  ]
+}

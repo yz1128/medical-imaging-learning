@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.4",
+  "objectives": [
+    "区分 D1b 与 D1a，说明 TTA 的外部基线怎样在线建立",
+    "手算 batch=1 归一化的后果，解释 BN 统计在小 batch 下为何不可靠",
+    "设计顺序敏感性、类别塌缩与资源账的核对方案"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.8 性能衰减量化：Δ 与置信区间",
+      "href": "direction-domain-generalization-5-8.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清在线流、外部基线与可更新的参数范围。",
+      "headings": [
+        "先分清：TTA 只允许看当前样本，且步数与学习率要预先写死"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算 batch=1 的标准化，再运行顺序依赖与塌缩模拟。",
+      "headings": [
+        "手算：batch=1 的归一化为什么把两个样本抹成一样",
+        "能运行的核对代码：顺序依赖与类别塌缩检查"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把 batch 分层、顺序重复、塌缩检查与延迟写进部署实验。",
+      "headings": [
+        "把 5.4 变成一次可复现练习"
+      ]
+    }
+  ]
+}

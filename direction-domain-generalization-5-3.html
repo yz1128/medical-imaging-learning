@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-domain-generalization.html#subdirections">域泛化概览</a> / <a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a> / 5.3</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 5.3 课 / 9</span><h1>域泛化 DG</h1><p class="lesson-scope">范围提示：多源训练、IRM/因果不变性、元学习、强增强</p><div class="lesson-summary"><p><strong>一句话定位</strong>：目标域一个样本都看不到，靠多源训练让模型天生更稳。</p>
 <p><strong>必报指标</strong>：留出域划分方案、模型选择规则、逐域 Δ、训练成本。</p>
-<p><strong>典型实现</strong>：IRM [S18]、MixStyle 风格增广 [S21]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-3-0">5.3.0 写死项</a><a href="#section-5-3-1">5.3.1 不变性正则：IRM / v-REx 与其失效条件</a><a href="#section-5-3-2">5.3.2 数据增广与风格随机化</a><a href="#section-5-3-3">5.3.3 元学习 / 情景训练</a><a href="#section-5-3-4">5.3.4 DG 的公平评测协议（这一节决定前面三节的结论可不可信）</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：IRM [S18]、MixStyle 风格增广 [S21]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="5.3"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>解释 D0/D3 与 leave-one-domain-out 为什么是 DG 实验的基本结构</li><li>从逐域结果手算平均 Δ 与最差域，识别被平均掩盖的负迁移</li><li>按统一评测协议写清模型选择规则、预算与逐域报告</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-domain-generalization-foundation.html#section-0">第 0 课：域偏移、外部验证与指标口径</a> · <a href="direction-domain-generalization-5-1.html">5.1 预训练与微调：源域模型怎样建立</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清留出域、源域选择与最终评价的边界。</p><ol class="lesson-layer-links"><li><a href="#topic-5-6">先分清：DG 的“目标域”是一个从未看过的留出域</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">用三个留出域的构造结果手算平均与最差域，再运行代码核对。</p><ol class="lesson-layer-links"><li><a href="#topic-5-7">手算：三个留出域的平均 Δ 会掩盖什么</a></li><li><a href="#topic-5-8">能运行的核对代码：逐域 Δ、平均与最差域</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把同预算、源域选模型、留出域只读一次的协议落成实验清单。</p><ol class="lesson-layer-links"><li><a href="#topic-5-9">把 5.3 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-domain-generalization-5-4.html">5.4 测试时适应 TTA →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-5-3-0">5.3.0 写死项</a><a href="#section-5-3-1">5.3.1 不变性正则：IRM / v-REx 与其失效条件</a><a href="#section-5-3-2">5.3.2 数据增广与风格随机化</a><a href="#section-5-3-3">5.3.3 元学习 / 情景训练</a><a href="#section-5-3-4">5.3.4 DG 的公平评测协议（这一节决定前面三节的结论可不可信）</a><a href="#topic-5-6">先分清：DG 的“目标域”是一个从未看过的留出域</a><a href="#topic-5-7">手算：三个留出域的平均 Δ 会掩盖什么</a><a href="#topic-5-8">能运行的核对代码：逐域 Δ、平均与最差域</a><a href="#topic-5-9">把 5.3 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-5-3">从问题到复现</h2><p><strong>这个子方向回答</strong>：目标域一个样本都看不到时，靠什么让模型"天生"更稳。</p>
 <h3 id="section-5-3-0">5.3.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -105,17 +106,99 @@
   5. <strong>把协议当结果写</strong>：本节是<strong>项目约定</strong>（评测协议），不是"已证实的排名结论"；把它写成文献结论属于状态升级 ⚠️（与 <a href="direction-domain-generalization-foundation.html#section-0-2">§0.2</a> P1 同一条纪律）。</li>
 <li><strong>来源</strong>：<a href="#source-s20">S20</a><a href="#source-s26">S26</a></li>
 <li><strong>状态</strong>：✅（协议本身是项目约定，论证依据为 <a href="#source-s20">S20</a>；"排名缩水的具体幅度"⚠️ 待核）。</li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“5.3.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“5.3.4 DG 的公平评测协议（这一节决定前面三节的结论可不可信）”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s18">[S18] <a href="https://arxiv.org/abs/1907.02893" target="_blank" rel="noopener">Arjovsky 等，Invariant Risk Minimization，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s19">[S19] <a href="https://arxiv.org/abs/2010.05761" target="_blank" rel="noopener">Rosenfeld 等，The Risks of Invariant Risk Minimization，2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s20">[S20] <a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani &amp; Lopez-Paz，In Search of Lost Domain Generalization（DomainBed），2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s21">[S21] <a href="https://arxiv.org/abs/2104.02008" target="_blank" rel="noopener">Zhou 等，Domain Generalization with MixStyle，2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1903.06864" target="_blank" rel="noopener">Carlucci 等，Domain Generalization by Solving Jigsaw Puzzles，2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s23">[S23] <a href="https://doi.org/10.1609/aaai.v32i1.11596" target="_blank" rel="noopener">Li 等，Learning to Generalize: Meta-Learning for Domain Generalization，AAAI 2018</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s24">[S24] <a href="https://doi.org/10.1109/iccv.2019.00153" target="_blank" rel="noopener">Li 等，Episodic Training for Domain Generalization，ICCV 2019</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s25">[S25] <a href="https://doi.org/10.1007/978-3-030-59713-9_46" target="_blank" rel="noopener">Liu 等，Shape-Aware Meta-learning for Generalizing Prostate MRI Segmentation to Unseen Domains，MICCAI 2020</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li>
-<li id="source-s26">[S26] <a href="https://doi.org/10.24963/ijcai.2021/628" target="_blank" rel="noopener">Wang 等，Generalizing to Unseen Domains: A Survey on Domain Generalization，IJCAI 2021</a> <span class="source-status" aria-label="来源状态：已核" title="✅ Crossref">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-5-6">先分清：DG 的“目标域”是一个从未看过的留出域</h3>
+<p>域泛化对应 <strong>D0</strong>：目标域一个样本都没有；多源时是 <strong>D3</strong>，即若干有标签源域、目标域不可见。因为看不到目标域，实验只能用<strong>留出域</strong>模拟：每次拿 k−1 个域训练、剩下一个域只用于最后评价，再逐域轮换（leave-one-domain-out）。这个留出域在方法开发期间必须当成“不存在”，否则 DG 就退化成普通调参。</p>
+<p>由此产生三条纪律：模型选择（含早停、λ、增广强度）只能用源域验证集；留出域指标只读一次；每个留出域单独一行报告，不能先合并成平均。代表性方法包括不变性正则 IRM/v-REx <a href="#source-s18">S18</a>、风格增广 MixStyle <a href="#source-s21">S21</a>、拼图式自监督 pretext <a href="#source-s22">S22</a>、元学习与情景训练 <a href="#source-s23">S23</a><a href="#source-s24">S24</a><a href="#source-s25">S25</a>。IRM 对惩罚系数与优化细节敏感，不报 λ 扫描就不可复现 <a href="#source-s19">S19</a>；域数只有 2–3 个时，不变性约束本身几乎没有约束力。统一协议下，不少方法的优势相对 ERM 会明显缩水，所以 ERM 基线必须出现 <a href="#source-s20">S20</a>。</p>
+<h3 id="topic-5-7">手算：三个留出域的平均 Δ 会掩盖什么</h3>
+<p>下面是<strong>教学构造数据</strong>，指标为留出域 AUC，<code>Δ</code> 均为“方法减 ERM”。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>留出域</th>
+<th style="text-align: right;">ERM</th>
+<th style="text-align: right;">方法 X</th>
+<th style="text-align: right;">X 的 Δ</th>
+<th style="text-align: right;">方法 Y</th>
+<th style="text-align: right;">Y 的 Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">+0.02</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">+0.01</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">+0.01</td>
+</tr>
+<tr>
+<td>平均</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">≈−0.007</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">≈+0.003</td>
+</tr>
+<tr>
+<td>最差域</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>方法 X 在 A、B 都涨，却在 C 掉了 5 个百分点，平均只剩约 −0.7 个百分点；方法 Y 只在一个域涨 1 个百分点，平均约 +0.3，但最差域是 0。只看平均，Y 略好；只看最好的两个域，X 更吸引人。真正的选择取决于部署目标是否可能是 C，以及“最差域”能否被接受——这正是逐域报数要回答的问题，平均回答不了。</p>
+<h3 id="topic-5-8">能运行的核对代码：逐域 Δ、平均与最差域</h3>
+<pre><code class="language-python"># 教学构造数据：留出域 AUC，不是文献结果
+erm = {"A": 0.82, "B": 0.75, "C": 0.80}
+results = {
+    "method_x": {"A": 0.84, "B": 0.76, "C": 0.75},
+    "method_y": {"A": 0.82, "B": 0.75, "C": 0.81},
+}
+
+for method, scores in results.items():
+    deltas = {domain: scores[domain] - erm[domain] for domain in erm}
+    mean_delta = sum(deltas.values()) / len(deltas)
+    worst_delta = min(deltas.values())
+    print(method, {d: f"{v:+.2f}" for d, v in deltas.items()},
+          f"mean={mean_delta:+.3f} worst={worst_delta:+.2f}")
+
+assert round(results["method_x"]["C"] - erm["C"], 2) == -0.05
+assert round(sum(results["method_x"][d] - erm[d] for d in erm) / 3, 2) == -0.01
+</code></pre>
+<p>输出会显示方法 X 的 <code>mean=-0.007</code>、<code>worst=-0.05</code>，方法 Y 的 <code>mean=+0.003</code>、<code>worst=+0.00</code>。真实报告还要给每个留出域配 95% CI，并写清这个排名是在哪一套模型选择规则下得到的；换一套选择规则，名次可能改变 <a href="#source-s20">S20</a>。</p>
+<h3 id="topic-5-9">把 5.3 变成一次可复现练习</h3>
+<p>准备至少 3 个源域，按 leave-one-domain-out 轮换；所有方法共用同一超参搜索预算、同一组随机种子与同一划分。先跑多源混训的 ERM，再跑一个 DG 方法（如 IRM、MixStyle 或元学习），ERM 必须出现在每张表里。模型选择与早停只用源域验证集，留出域只评一次；增广强度和 λ 的扫描曲线也要按源域验证集解释。报告逐域的 n、阳性数、主指标、Δ 与 95% CI，另列最差域；如果声称“超过 SOTA”，必须附同协议下复现该 SOTA 的结果，否则只能写“相对我们复现的 ERM”。最后把训练与搜索成本列进资源账，避免用更贵的搜索预算换来的提升被误读成方法优势。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="5.3-q1" data-question-id="5.3-q1"><p class="question-meta">概念 · 选择题</p><h3>用留出域的表现挑选 IRM 的惩罚系数 λ 与训练轮次，然后仍宣称这是 DG 结果。这属于什么问题？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="DG 的留出域模拟“从未见过的目标域”，用它的表现选 λ 或 epoch 相当于提前看了答案；模型选择必须只用源域验证集，留出域只评一次。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 正常调参，DG 本来就该看目标域</button><button type="button" class="quiz-option" data-choice="B">B. 选择泄漏，是 P2 在 DG 场景的版本</button><button type="button" class="quiz-option" data-choice="C">C. 数据增广强度没写清</button><button type="button" class="quiz-option" data-choice="D">D. 负迁移的必然结果</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. 选择泄漏，是 P2 在 DG 场景的版本</p><p><strong>为什么</strong>：DG 的留出域模拟“从未见过的目标域”，用它的表现选 λ 或 epoch 相当于提前看了答案；模型选择必须只用源域验证集，留出域只评一次。</p><p><strong>解题步骤</strong></p><ol><li>确认 λ 与早停是否只用源域验证集决定</li><li>检查留出域指标被读取的次数是否为 1</li><li>把最终配置固定后再在留出域上评一次</li><li>若已经用留出域调过，该结果只能降级为调参记录</li></ol><p><strong>常见误解</strong></p><ul><li>只看留出域一次就不算泄漏</li><li>DG 的目标域不可见，所以随便怎么调都不影响结论</li></ul><p><strong>自查点</strong></p><ul><li>我能指出选择泄漏与普通调参的区别</li><li>我能说出留出域允许被读取的次数</li></ul></div></details></article><article class="lesson-question" id="5.3-q2" data-question-id="5.3-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：留出域 A、B、C 的 ERM AUC 为 0.82、0.75、0.80，方法 X 为 0.84、0.76、0.75。请计算方法 X 在三个域上的 Δ、平均 Δ 与最差域 Δ。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：Δ 分别为 +0.02、+0.01、−0.05；平均 Δ≈−0.007（约 −0.7 个百分点）；最差域 Δ=−0.05。</p><p><strong>为什么</strong>：平均 Δ 把两个小涨和一个大跌混在一起，接近 0；最差域显示 C 掉了 5 个百分点。只看平均会误判方法有效。</p><p><strong>解题步骤</strong></p><ol><li>A：0.84−0.82=+0.02</li><li>B：0.76−0.75=+0.01</li><li>C：0.75−0.80=−0.05</li><li>平均：(0.02+0.01−0.05)/3≈−0.0067</li><li>最差：min(+0.02,+0.01,−0.05)=−0.05</li></ol><p><strong>常见误解</strong></p><ul><li>2/3 的域上涨就说明方法整体有效</li><li>平均为负但接近 0，可以当成没有差异而不报最差域</li></ul><p><strong>自查点</strong></p><ul><li>我能逐域算出 Δ 并指出最差域</li><li>我能解释平均 Δ 为什么会掩盖负迁移</li></ul></div></details></article><article class="lesson-question" id="5.3-q3" data-question-id="5.3-q3"><p class="question-meta">解释 · 简答题</p><h3>某 DG 方法报告“平均提升 0.3 个百分点”，但只给了一个合并后的数字。请说明这个报告缺了什么，以及你会要求补做哪些分析。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：缺逐域结果、最差域、ERM 基线、模型选择规则与置信区间。应补 leave-one-domain-out 的逐域 Δ 与 95% CI、最差域指标、同预算的 ERM 对照，并说明排名是在哪一套选择规则下得到的；还要检查是否存在用留出域选超参的选择泄漏。</p><p><strong>为什么</strong>：平均提升可能由一个大域拉动，也可能掩盖某个域的大幅下降；DG 的核心风险正是“看起来平均没变，最差中心已经不可用”。</p><p><strong>解题步骤</strong></p><ol><li>要求逐域 n、阳性数、Δ 与 CI</li><li>要求列出最差域以及该域是否达到临床可接受下限</li><li>核对 ERM 基线是否同预算、同划分</li><li>核对模型选择是否只用源域验证集</li></ol><p><strong>常见误解</strong></p><ul><li>平均值是正的就足以支持部署</li><li>最差域只是小样本噪声，不需要单独报告</li></ul><p><strong>自查点</strong></p><ul><li>我能列出 DG 报告至少四项缺一不可的内容</li><li>我能解释为什么平均提升不能代替逐域结论</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>IRM 的失效风险与惩罚系数 λ 及优化细节有关，报告 λ 敏感性有助于复现。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文：S19 为 Rosenfeld 等 2020（arXiv 2010.05761）；具体反例构造与 λ 敏感性曲线未核，不能引用其数值。">题录已核</span></td><td><a href="#source-s19">[S19]</a></td><td>docs/taxonomy/05-generalization.md §5.3 · 5.3.1 不变性正则：IRM / v-REx 与其失效条件</td><td>只确认题录，未逐段核对原文：S19 为 Rosenfeld 等 2020（arXiv 2010.05761）；具体反例构造与 λ 敏感性曲线未核，不能引用其数值。</td></tr><tr><td>MixStyle 的特征统计混合风格增广与拼图式自监督 pretext，是 DG 的代表性方法。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文：S21 为 MixStyle（Zhou 等 2021，arXiv 2104.02008），S22 为拼图式 DG（Carlucci 等 2019，arXiv 1903.06864）；最优增广强度在源稿中标待核。">题录已核</span></td><td><a href="#source-s21">[S21]</a> <a href="#source-s22">[S22]</a></td><td>docs/taxonomy/05-generalization.md §5.3 · 5.3.2 数据增广与风格随机化</td><td>只确认题录，未逐段核对原文：S21 为 MixStyle（Zhou 等 2021，arXiv 2104.02008），S22 为拼图式 DG（Carlucci 等 2019，arXiv 1903.06864）；最优增广强度在源稿中标待核。</td></tr><tr><td>本站写死：DG 采用 leave-one-domain-out 逐域留出，模型选择与早停只用源域验证集，留出域只在最后评一次。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；这是 §5.3.4 的评测协议，不能把它写成“已证实的排名结论”。">项目约定</span></td><td>—</td><td>docs/taxonomy/05-generalization.md §5.3 · 5.3.4 DG 的公平评测协议（这一节决定前面三节的结论可不可信）</td><td>本站评价规则，不冒充文献结论；这是 §5.3.4 的评测协议，不能把它写成“已证实的排名结论”。</td></tr><tr><td>构造算例中方法 X 在 A、B 域分别 +0.02、+0.01，在 C 域 −0.05，平均 Δ≈−0.007；方法 Y 平均 +0.003、最差域为 0。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；这是留出域 AUC 的教学构造数据，逐域报告与最差域才是选择依据。">教学构造</span></td><td>—</td><td>docs/lesson-extras/5-3.md · 手算：三个留出域的平均 Δ 会掩盖什么</td><td>构造算例，不是真实队列结果；这是留出域 AUC 的教学构造数据，逐域报告与最差域才是选择依据。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s18">[S18] <a href="https://arxiv.org/abs/1907.02893" target="_blank" rel="noopener">Arjovsky 等，Invariant Risk Minimization，2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s19">[S19] <a href="https://arxiv.org/abs/2010.05761" target="_blank" rel="noopener">Rosenfeld 等，The Risks of Invariant Risk Minimization，2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s20">[S20] <a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani &amp; Lopez-Paz，In Search of Lost Domain Generalization（DomainBed），2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s21">[S21] <a href="https://arxiv.org/abs/2104.02008" target="_blank" rel="noopener">Zhou 等，Domain Generalization with MixStyle，2021</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s22">[S22] <a href="https://arxiv.org/abs/1903.06864" target="_blank" rel="noopener">Carlucci 等，Domain Generalization by Solving Jigsaw Puzzles，2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s23">[S23] <a href="https://doi.org/10.1609/aaai.v32i1.11596" target="_blank" rel="noopener">Li 等，Learning to Generalize: Meta-Learning for Domain Generalization，AAAI 2018</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s24">[S24] <a href="https://doi.org/10.1109/iccv.2019.00153" target="_blank" rel="noopener">Li 等，Episodic Training for Domain Generalization，ICCV 2019</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s25">[S25] <a href="https://doi.org/10.1007/978-3-030-59713-9_46" target="_blank" rel="noopener">Liu 等，Shape-Aware Meta-learning for Generalizing Prostate MRI Segmentation to Unseen Domains，MICCAI 2020</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li>
+<li id="source-s26">[S26] <a href="https://doi.org/10.24963/ijcai.2021/628" target="_blank" rel="noopener">Wang 等，Generalizing to Unseen Domains: A Survey on Domain Generalization，IJCAI 2021</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ Crossref">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-segmentation-1-9.html">域偏移在分割任务中的评价 →</a></p><nav class="lesson-pagination"><a href="direction-domain-generalization-5-2.html">← 上一课</a><a href="direction-domain-generalization-topics.html#subdir-details">九课目录</a><a href="direction-domain-generalization-5-4.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

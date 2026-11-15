@@ -4,6 +4,9 @@ import json
 import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
+
+from site_catalog import is_page
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -29,6 +32,10 @@ class Store:
                 CREATE TABLE IF NOT EXISTS events (
                   id INTEGER PRIMARY KEY, note_id INTEGER NOT NULL REFERENCES notes(id),
                   action TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS progress (
+                  course_id TEXT PRIMARY KEY,
+                  status TEXT NOT NULL CHECK(status IN ('in_progress','completed')),
+                  updated_at TEXT NOT NULL);
             ''')
             if 'blocker' not in {row['name'] for row in db.execute('PRAGMA table_info(notes)')}:
                 db.execute("ALTER TABLE notes ADD COLUMN blocker TEXT CHECK(blocker IN ('concept','formula','code'))")
@@ -81,7 +88,7 @@ class Store:
             raise ValueError('blocker 只允许 concept、formula、code 或 null')
         text = self.string(data.get('text', ''), 2000, True)
         page = self.string(data.get('page', ''), 200)
-        if page not in ('index.html','panorama.html','evolution.html','roadmap.html','glossary.html','library.html') and not re.fullmatch(r'direction-[a-z0-9-]+\.html', page):
+        if not is_page(page):
             raise ValueError('未知来源页面')
         section = self.string(data.get('section', ''), 200)
         context = self.string(data.get('context', ''), 4000)
@@ -144,3 +151,173 @@ class Store:
     def articles(self):
         with self.connect() as db:
             return [self.decode(r) for r in db.execute('SELECT a.*,n.text AS term,n.page,n.section FROM articles a JOIN notes n ON n.id=a.note_id ORDER BY a.updated_at DESC,a.id DESC')]
+
+    def health(self):
+        """Return True when the SQLite store can answer a basic read."""
+        try:
+            with self.connect() as db:
+                db.execute('SELECT COUNT(*) FROM notes').fetchone()
+            return True
+        except sqlite3.Error:
+            return False
+
+    def progress(self):
+        with self.connect() as db:
+            return [dict(row) for row in db.execute(
+                'SELECT course_id,status,updated_at FROM progress ORDER BY course_id')]
+
+    def set_progress(self, course_id, status):
+        if not isinstance(course_id, str) or not re.fullmatch(r'[1-5]\.[1-9]', course_id):
+            raise ValueError('课程编号无效')
+        if status == 'not_started':
+            with self.connect() as db:
+                db.execute('DELETE FROM progress WHERE course_id=?', (course_id,))
+            return {'course_id': course_id, 'status': 'not_started', 'updated_at': None}
+        if status not in ('in_progress', 'completed'):
+            raise ValueError('进度状态只允许 in_progress、completed 或 not_started')
+        stamp = now()
+        with self.connect() as db:
+            db.execute(
+                'INSERT INTO progress(course_id,status,updated_at) VALUES(?,?,?) '
+                'ON CONFLICT(course_id) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at',
+                (course_id, status, stamp))
+        return {'course_id': course_id, 'status': status, 'updated_at': stamp}
+
+    def snapshot(self):
+        """Return one consistent, restorable snapshot of all learning data."""
+        with self.connect() as db:
+            db.execute('BEGIN')
+            notes = [self.decode(row) for row in db.execute('SELECT * FROM notes ORDER BY id')]
+            articles = [self.decode(row) for row in db.execute('SELECT * FROM articles ORDER BY id')]
+            events = [dict(row) for row in db.execute('SELECT * FROM events ORDER BY id')]
+            progress = [dict(row) for row in db.execute(
+                'SELECT course_id,status,updated_at FROM progress ORDER BY course_id')]
+        return {
+            'format': 'medical-imaging-learning-backup',
+            'schema_version': 2,
+            'exported_at': now(),
+            'notes': notes,
+            'articles': articles,
+            'events': events,
+            'progress': progress,
+        }
+
+    @staticmethod
+    def _restore_rows(data):
+        if not isinstance(data, dict) or data.get('format') != 'medical-imaging-learning-backup':
+            raise ValueError('不是学习库备份文件')
+        if data.get('schema_version') not in (1, 2):
+            raise ValueError('不支持的备份版本')
+        notes = data.get('notes')
+        articles = data.get('articles')
+        events = data.get('events')
+        progress = data.get('progress', [])
+        if not all(isinstance(value, list) for value in (notes, articles, events, progress)):
+            raise ValueError('备份中的 notes/articles/events/progress 必须是数组')
+        note_ids = set()
+        for row in notes:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), int):
+                raise ValueError('备份笔记缺少有效 id')
+            if row['id'] in note_ids:
+                raise ValueError('备份笔记 id 重复')
+            note_ids.add(row['id'])
+            for key in ('kind', 'text', 'page', 'section', 'context', 'remark', 'status',
+                        'title', 'content', 'created_at', 'updated_at'):
+                if not isinstance(row.get(key), str):
+                    raise ValueError(f'备份笔记 {row["id"]} 缺少 {key}')
+            if not isinstance(row.get('sources'), list):
+                raise ValueError(f'备份笔记 {row["id"]} 的 sources 必须是数组')
+            if row.get('blocker') not in (None, 'concept', 'formula', 'code'):
+                raise ValueError(f'备份笔记 {row["id"]} 的 blocker 非法')
+        for row in articles:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), int):
+                raise ValueError('备份文章缺少有效 id')
+            if row.get('note_id') not in note_ids:
+                raise ValueError('备份文章引用了不存在的笔记')
+            if not isinstance(row.get('sources'), list):
+                raise ValueError('备份文章的 sources 必须是数组')
+            for key in ('kind', 'title', 'content', 'created_at', 'updated_at'):
+                if not isinstance(row.get(key), str):
+                    raise ValueError(f'备份文章 {row["id"]} 缺少 {key}')
+        for row in events:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), int):
+                raise ValueError('备份事件缺少有效 id')
+            if row.get('note_id') not in note_ids:
+                raise ValueError('备份事件引用了不存在的笔记')
+            for key in ('action', 'created_at'):
+                if not isinstance(row.get(key), str):
+                    raise ValueError(f'备份事件 {row["id"]} 缺少 {key}')
+        for row in progress:
+            if not isinstance(row, dict) or not isinstance(row.get('course_id'), str):
+                raise ValueError('备份进度缺少课程编号')
+            if not re.fullmatch(r'[1-5]\.[1-9]', row['course_id']):
+                raise ValueError('备份进度含非法课程编号')
+            if row.get('status') not in ('in_progress', 'completed'):
+                raise ValueError('备份进度状态非法')
+            if not isinstance(row.get('updated_at'), str):
+                raise ValueError('备份进度缺少更新时间')
+        return notes, articles, events, progress
+
+    @classmethod
+    def validate_snapshot(cls, data):
+        notes, articles, events, progress = cls._restore_rows(data)
+        return {
+            'notes': len(notes),
+            'articles': len(articles),
+            'events': len(events),
+            'progress': len(progress),
+        }
+
+    @classmethod
+    def restore_snapshot(cls, data, path, overwrite=False):
+        """Restore a v1/v2 JSON snapshot into a new or empty SQLite store.
+
+        The target must be new/empty unless overwrite=True. Inserts run in one
+        transaction; a failed restore leaves an existing target unchanged.
+        """
+        notes, articles, events, progress = cls._restore_rows(data)
+        path = str(path)
+        existed = Path(path).exists()
+        store = cls(path)
+        try:
+            with store.connect() as db:
+                if existed and not overwrite:
+                    occupied = sum(
+                        db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+                        for table in ('notes', 'articles', 'events', 'progress'))
+                    if occupied:
+                        raise ValueError('目标学习库非空；请换新文件或使用 overwrite=True')
+                if overwrite:
+                    for table in ('articles', 'events', 'notes', 'progress'):
+                        db.execute(f'DELETE FROM {table}')
+                for row in notes:
+                    db.execute(
+                        'INSERT INTO notes(id,kind,text,page,section,context,remark,status,title,content,'
+                        'sources,created_at,updated_at,published_at,blocker) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (row['id'], row['kind'], row['text'], row['page'], row['section'],
+                         row['context'], row['remark'], row['status'], row['title'], row['content'],
+                         json.dumps(row['sources'], ensure_ascii=False), row['created_at'],
+                         row['updated_at'], row.get('published_at'), row.get('blocker')))
+                for row in articles:
+                    db.execute(
+                        'INSERT INTO articles(id,note_id,kind,title,content,sources,created_at,updated_at) '
+                        'VALUES(?,?,?,?,?,?,?,?)',
+                        (row['id'], row['note_id'], row['kind'], row['title'], row['content'],
+                         json.dumps(row['sources'], ensure_ascii=False), row['created_at'], row['updated_at']))
+                for row in events:
+                    db.execute(
+                        'INSERT INTO events(id,note_id,action,created_at) VALUES(?,?,?,?)',
+                        (row['id'], row['note_id'], row['action'], row['created_at']))
+                for row in progress:
+                    db.execute(
+                        'INSERT INTO progress(course_id,status,updated_at) VALUES(?,?,?)',
+                        (row['course_id'], row['status'], row['updated_at']))
+                violations = db.execute('PRAGMA foreign_key_check').fetchall()
+                if violations:
+                    raise ValueError('备份关联校验失败，已回滚')
+        except Exception:
+            if not existed:
+                for suffix in ('', '-wal', '-shm'):
+                    Path(path + suffix).unlink(missing_ok=True)
+            raise
+        return store

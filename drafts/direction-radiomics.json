@@ -1,0 +1,34 @@
+{
+  "title": "影像组学：把影像变成可计算的数字",
+  "content": "# 影像组学：把影像变成可计算的数字\n\n> 本站「五类科研方向」第 3 页。\n\n## 一句话定位\n\n**从分割区域提取强度、形状、纹理等定量特征，再做特征筛选和建模。**\n\n## 历史沿革（任务视角）\n\n这里只讲「把影像当数据源」这件事怎么一步步标准化。成像技术本身的历史在 `panorama.html#history`；方法整体谱系在 `evolution.html#chain`。三类线不要混。\n\n| 节点 | 做法 | 为什么被换掉 / 留下的问题 | 来源 |\n|---|---|---|---|\n| 1. 2012 影像组学提出 | 把影像当数据源，批量提取强度、形状、纹理特征，再和临床、基因变量一起分析 | 特征没有统一算法：同一张图换个软件，数值就变，结论无法互相比较 | Eur J Cancer 2012;48(4):441-446 |\n| 2. 2014 影像表型 | 把组学特征与基因表达、预后联系起来，形成「无创取表型」的研究范式 | 特征维数常远超样本数，过拟合几乎必然；外部验证经常掉点 | Nat Commun 2014;5:4006 |\n| 3. 2017 PyRadiomics | 开源实现，把特征计算变成可复现的代码 | 有代码不等于有标准：插值、离散化、重采样参数不同，数值仍不一致 | Cancer Res 2017;77(21):e104-e107 |\n| 4. 2020 IBSI | 影像生物标志物标准化倡议，统一特征定义与计算流程 | 规范落地程度因软件而异；规范版本号与特征总数本站**待核** | Radiology 2020;295(2):328-338 |\n\n读法：这一段的主线不是「模型更聪明」，而是**同一张图能不能算出同一个数**。算不出一致的数，后面所有模型都白做。\n\n## 现在怎么做（五步）\n\n### 1. 数据与 ROI\n\n- 组学特征不是在全图上算的，而是在**掩膜**（`glossary.html#mask`）圈定的 **ROI**（`glossary.html#roi`）里算。ROI 从人工勾画、半自动还是自动分割来，必须写清楚。\n- ROI 边界一动，纹理就变。开始做之前先做一次边界敏感性测试：把掩膜向内/向外各膨胀若干毫米，看特征值漂多少。\n- **窗设置**（`glossary.html#window`）与**重建核**（`glossary.html#reconstruction-kernel`）会改变纹理。同一台 CT 用不同重建核重算，特征就变了——这是组学研究里最常被忽略的两个变量。\n\n### 2. 特征提取\n\n- 三类特征：强度（一阶统计）、形状、纹理。三类对预处理的敏感度不同，形状特征对重采样最敏感。\n- 固定软件与版本、固定插值方式、固定灰度离散化方案，并把参数写进报告。换版本等于换了测量尺。\n- 参照 **IBSI**（`glossary.html#ibsi`）给出的特征定义核对你的实现，别只信默认参数。\n\n### 3. 特征筛选\n\n- 先筛**稳定性**：同一患者重复扫描、不同重建核、ROI 微扰下都不稳的特征，不要进模型。稳定性检验要在训练数据内做。\n- 再筛**冗余**：高度相关的特征只留一个。\n- 筛选必须**只在训练折内**做。用全数据集挑完特征再交叉验证，是最常见的泄漏方式，指标会虚高一大截。\n\n### 4. 建模与验证\n\n- 先上简单模型：logistic 回归或 **SVM**（`glossary.html#svm`）。简单模型的系数可解释，便于判断是不是预处理在起作用。\n- 特征数远多于样本数时用**正则化**（`glossary.html#regularization`），并用**嵌套交叉验证**（`glossary.html#crossval`），让筛选也落在内层。\n- 最后一定要做**外部验证**（`glossary.html#external`）：换中心、换设备、换时间段。内部交叉验证只是同批数据内部划分，替代不了它。\n\n### 5. 指标与常见错误\n\n- 报告 **AUC**（`glossary.html#auc`）与**校准**（`glossary.html#calibration`），并给出特征数、样本数、事件数三者关系。\n- 逐例看最差病例，不只报平均值；给**置信区间**（`glossary.html#confidence`）。\n- 常见错误：全数据筛特征、只报 AUC 不报校准、不写软件版本与参数、拿内部交叉验证当外部验证、ROI 来自未来时间点的检查。\n\n> 教学演算（**教学数值，不是文献 SOTA**）：若你有 1000 个与结局毫无关系的特征，每个都做一次 α=0.05 的显著性检验，期望假阳性个数是 `1000 × 0.05 = 50` 个。如果样本只有 100 例，这 50 个「显著特征」全是噪声。这就是为什么筛选必须在折内做、必须先筛稳定性，也是为什么「我筛出 12 个显著特征」本身不构成证据。\n\n## 下一步衔接\n\n按这个顺序走，不要跳：\n\n1. 先补数据处理与图像基础（第 1–3 周）：`roadmap.html#plan`\n2. 掩膜与 ROI 怎么来：`panorama.html#direction-segmentation`（分割方向页）\n3. 评价口径与泄漏：`roadmap.html#case-leakage`\n4. 复现报告该记录什么：`roadmap.html#reproducibility`\n5. 影像本身长什么样、窗宽窗位怎么改：`viewer.html`\n6. 词条之间的依赖关系：`glossary.html#ibsi` 展开的图谱面板\n\n## 可组合方向\n\n唯一依据是站内图谱边表 `glossary-graph.json`。下面四条都能追溯到边表：\n\n| 组合 | 依据边 | 一句可执行的问题 |\n|---|---|---|\n| 组学 ← 分割 | `radiomics` —[depends]→ `mask`（特征在掩膜或 ROI 范围内提取） | 同一批 CT，掩膜向内/向外各膨胀 2 mm 后，纹理特征变化多大、对模型排序影响多大？ |\n| 组学 → 预后 | `radiomics` —[used_in]→ `survival` | 组学特征加上临床变量，与只用临床变量相比，C-index 的提升是否超过置信区间？ |\n| 组学 ← 传统分类器 | `svm` —[used_in]→ `radiomics` | 线性 SVM 与随机森林在同一组特征上，校准曲线差多少？ |\n| 组学 × 扫描协议 | `window` —[risk]→ `radiomics`、`reconstruction-kernel` —[risk]→ `radiomics` | 换重建核重算一遍，多少比例的特征变化超过自身重复性误差？ |\n\n**和概念图的区别**：`panorama.html#section-3` 讲同一张图能提不同问题；这里是「特征提取」这个环节被上下游任务共用，前后步骤互相牵连。\n\n**暂时不能写**：组学 + 域泛化、组学 + 分类。图谱里 `radiomics → domain`、`radiomics → classification` 两条边还不存在，需先补边（缺口记录在案）。\n\n## 入门第一份复现\n\n**任务**：用一份带肿瘤轮廓与随访信息的公开 CT 集合，做一次完整的组学闭环：提取 → 稳定性筛选 → 建模 → 校准与外部验证。\n\n**为什么选它**：TCIA 上的 NSCLC-Radiomics 集合含 CT、肿瘤轮廓与生存字段，是组学论文最常复现的一份公开数据，链路（影像 + 掩膜 + 结局）齐全。**具体病例数、字段结构与许可条款以 TCIA 下载页为准，本页不写数字。**\n\n**最小验收（不是刷分）**：\n\n1. 固定软件版本与全部提取参数，写进报告，附特征矩阵的校验值。\n2. 做一次边界敏感性测试（掩膜膨胀/腐蚀），给出每个特征的变化幅度。\n3. 做一次重复性筛选，把不稳的特征明确剔除，并记录剔除了多少。\n4. 嵌套交叉验证 + 独立外部验证各一份结果，都报 AUC 与校准。\n5. 明确写清特征数、样本数、事件数，以及筛特征发生在哪一层。\n\n**明确不要做**：在全数据集上筛完特征再交叉验证；只报 AUC 不报校准；不写软件版本；把内部交叉验证说成外部验证。\n\n---\n\n### 本页待核 / 缺口\n\n- IBSI 规范的版本号与特征总数：本页未写，**待核**。\n- 各公开组学集合的病例数与许可条款：以 TCIA 下载页为准，本页未写数字。\n- `radiomics → domain`、`radiomics → classification` 两条图谱边缺失，第「可组合方向」节因此只有四条。\n- 特征稳定性的常用指标（ICC）本站词典尚未收录，本页只用文字说明。",
+  "sources": [
+    {
+      "title": "Lambin P, et al. Radiomics: extracting more information from medical images using advanced feature analysis. Eur J Cancer 2012;48(4):441-446",
+      "url": "https://europepmc.org/article/MED/22257792"
+    },
+    {
+      "title": "Aerts HJWL, et al. Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach. Nat Commun 2014;5:4006",
+      "url": "https://europepmc.org/article/MED/24892406"
+    },
+    {
+      "title": "van Griethuysen JJM, et al. Computational Radiomics System to Decode the Radiographic Phenotype. Cancer Res 2017;77(21):e104-e107",
+      "url": "https://europepmc.org/article/MED/29092951"
+    },
+    {
+      "title": "Zwanenburg A, et al. The Image Biomarker Standardization Initiative: Standardized Quantitative Radiomics for High-Throughput Image-based Phenotyping. Radiology 2020;295(2):328-338",
+      "url": "https://europepmc.org/article/MED/32154773"
+    },
+    {
+      "title": "IBSI 影像生物标志物标准化倡议 官方文档",
+      "url": "https://theibsi.github.io/"
+    },
+    {
+      "title": "PyRadiomics 特征提取库 文档",
+      "url": "https://pyradiomics.readthedocs.io/"
+    },
+    {
+      "title": "TCIA NSCLC-Radiomics 集合页",
+      "url": "https://www.cancerimagingarchive.net/collection/nsclc-radiomics/"
+    }
+  ]
+}

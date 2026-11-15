@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.9",
+  "objectives": [
+    "分清预后富集与预测富集，并为 marker-based 与 marker-strategy 设计写出可回答的问题",
+    "用构造的阳性率、事件率与所需事件数手算富集前后 N、筛查量与 NNS",
+    "把模型冻结、切点预注册、交互检验与外部有效性代价组织成一次可复现的富集设计"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.6 混杂与因果：预后 vs 预测标志物",
+      "href": "direction-prognosis-4-6.html"
+    },
+    {
+      "label": "4.7 验证设计：模型冻结与外部验证",
+      "href": "direction-prognosis-4-7.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清预后富集与预测富集，以及两种标志物设计能回答的问题。",
+      "headings": [
+        "先分清：预后富集与预测富集"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算富集前后 N、筛查量与 NNS，再运行富集核算代码。",
+      "headings": [
+        "手算：富集后样本量、筛查量与 NNS",
+        "能运行的富集核算代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把假设表、靶向设计效率与外部有效性审计组织成可复现设计。",
+      "headings": [
+        "把 4.9 变成一次可复现练习"
+      ]
+    }
+  ]
+}

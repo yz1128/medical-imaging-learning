@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "2.9",
+  "objectives": [
+    "区分线性探针、全量微调与参数高效微调各自回答的问题与成本",
+    "手算可训练参数占比和标签预算，解释小样本下全量微调的过拟合风险",
+    "设计同一划分、同一预处理下的三设置 × 三标签比例对照实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：问题定义、数据划分与指标口径",
+      "href": "direction-classification-foundation.html#section-0"
+    },
+    {
+      "label": "2.7 后处理校准与 ECE 的已知缺陷",
+      "href": "direction-classification-2-7.html#section-2-7-1"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清冻结编码器、全量更新与低秩旁路各自能回答什么，不把成本差异当成性能差异。",
+      "headings": [
+        "先分清：线性探针、全量微调与 PEFT 回答不同问题"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用一组构造参数量复算可训练占比与标签数，再运行代码核对百分比。",
+      "headings": [
+        "手算：可训练参数占比与标签预算",
+        "能运行的参数量与标签预算核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把固定划分、三设置 × 三标签比例、三个种子与两个锚点写成一份实验协议。",
+      "headings": [
+        "把 2.9 变成一次可复现练习"
+      ]
+    }
+  ]
+}

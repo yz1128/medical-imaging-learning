@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "3.6",
+  "objectives": [
+    "分清端到端 CNN、冻结主干线性探针与手工特征基线的可比条件",
+    "计算参数量与 n/参数比，并用逐折均值±SD 描述 DLR 对照",
+    "设计同划分同指标、含预训练重叠审计与归因一致性的 DLR 实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.1 IBSI 特征族与标准化",
+      "href": "direction-radiomics-3-1.html"
+    },
+    {
+      "label": "3.4 特征筛选与建模",
+      "href": "direction-radiomics-3-4.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清端到端表征、线性探针与手工特征基线各自的可比条件。",
+      "headings": [
+        "先分清：端到端表征、线性探针与手工特征基线"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造数据复算参数量与 n/参数比，再运行逐折统计代码。",
+      "headings": [
+        "手算：参数量、n/参数比与逐折均值",
+        "能运行的核对代码：参数量与逐折统计"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把同划分对照、重叠审计、增量与归因一致性组织成完整实验。",
+      "headings": [
+        "把 3.6 变成一次可复现练习"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.3",
+  "objectives": [
+    "解释 D0/D3 与 leave-one-domain-out 为什么是 DG 实验的基本结构",
+    "从逐域结果手算平均 Δ 与最差域，识别被平均掩盖的负迁移",
+    "按统一评测协议写清模型选择规则、预算与逐域报告"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.1 预训练与微调：源域模型怎样建立",
+      "href": "direction-domain-generalization-5-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清留出域、源域选择与最终评价的边界。",
+      "headings": [
+        "先分清：DG 的“目标域”是一个从未看过的留出域"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用三个留出域的构造结果手算平均与最差域，再运行代码核对。",
+      "headings": [
+        "手算：三个留出域的平均 Δ 会掩盖什么",
+        "能运行的核对代码：逐域 Δ、平均与最差域"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把同预算、源域选模型、留出域只读一次的协议落成实验清单。",
+      "headings": [
+        "把 5.3 变成一次可复现练习"
+      ]
+    }
+  ]
+}

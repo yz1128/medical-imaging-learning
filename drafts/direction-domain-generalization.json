@@ -1,0 +1,30 @@
+{
+  "title": "迁移学习与域泛化：换个医院还准不准",
+  "content": "# 迁移学习与域泛化：换个医院还准不准\n\n> 本站「五类科研方向」第 5 页。\n\n## 一句话定位\n\n**研究模型从一个数据集、医院或设备迁往另一个场景时能否保持表现。**\n\n## 历史沿革（任务视角）\n\n这里只讲「换场景还能不能用」这件事的做法怎么变。成像技术本身的历史在 `panorama.html#history`；方法整体谱系在 `evolution.html#chain`。\n\n| 节点 | 做法 | 为什么被换掉 / 留下的问题 | 来源 |\n|---|---|---|---|\n| 1. 2015 批归一化 | 用批统计量归一化中间层，训练更稳，也让「输入分布变了会怎样」变成可讨论的问题 | 批统计量依赖训练分布；测试分布一变就可能失配 | arXiv 1502.03167 |\n| 2. 2015 域对抗训练 | 加一个「判别你来自哪个域」的分支，逼特征变得分不出域 | 只在训练里见过的域上有效；目标域仍需要一点信息 | arXiv 1505.07818（JMLR 2016） |\n| 3. 2018 跨院胸片实证 | 用同一模型在不同医院胸片上测试，发现表现随来源显著变化，并定位到设备与流程差异 | 说明「换个医院掉点」不是模型不够大，而是分布变了 | PLoS Med 2018;15(11):e1002683 |\n| 4. 2021 nnU-Net | 把预处理、训练策略按数据自动配置，成为跨数据集比较的强基线 | 跨数据集仍要在目标域重新训练，不是免训练的域泛化 | Nat Methods 2021;18(2):203-211 |\n\n读法：这条线的主线不是「更强的模型」，而是**先把掉点量化出来，再谈方法**。没有分域报数的外部测试，任何域泛化结论都不成立。\n\n## 现在怎么做（五步）\n\n### 1. 先把「域」定义清楚\n\n- 域可以按医院、设备厂商、扫描协议、人群（年龄、性别构成）、甚至按时间段划分。**至少要有两个能清楚区分的域**，否则这个课题不成立。\n- 域划分要落在患者级（`glossary.html#patient-split`），同一患者的多条记录不能横跨两个域。\n- 写一张域清单：每个域的中心、设备、协议、病例数与阳性率。后面所有结论都要回到这张表。\n\n### 2. 先建「不微调」的外部基线\n\n- 在 A 域训练，直接在 B 域测试，**先不改任何东西**。这个数字是整个课题的锚点，务必先拿到。\n- 同时报内部**交叉验证**（`glossary.html#crossval`）与**外部验证**（`glossary.html#external`）两组数，两者差距就是域偏移的量化结果。\n- 分域报指标，不要只报平均。平均掉点 3 个点，可能意味着某个中心掉了 15 个点。\n\n### 3. 再谈方法\n\n- 三种手段，从便宜到贵：更合适的**预处理标准化**（统一重采样、`glossary.html#normalization`、扫描协议）、**预训练**（`glossary.html#pretraining`）与**微调**（`glossary.html#finetuning`）、域适应（无标签目标域）。\n- 微调用多少目标域数据、剩多少做测试，必须**事先**分开。用测试数据挑微调轮数，等于自欺。\n- 加**正则化**（`glossary.html#regularization`）与**早停**（`glossary.html#early-stop`）控制**过拟合**（`glossary.html#overfit`）——过拟合的表现之一正是外部数据上掉点更厉害。\n\n### 4. 评价\n\n- 每个域各报一份指标（灵敏度、特异度、AUC（`glossary.html#auc`）、校准（`glossary.html#calibration`）），并给**置信区间**（`glossary.html#confidence`）。\n- 报「掉点幅度」而不是只报「外部 AUC」。掉点幅度 = 内部指标 − 外部指标，同口径相减。\n- 校准漂移要单独看：判别能力没掉、但概率整体偏移，临床上同样不能用。\n\n### 5. 常见错误\n\n- 把同中心交叉验证当外部验证（`external` 与 `crossval` 是两件事，边表里就有这条对照边）。\n- 目标域数据参与调参或选模型。\n- 只报平均指标，掩盖某一个域的严重掉点。\n- 认为「换个更大的模型」能解决设备差异——差异在数据和协议里，不在参数量里。\n- 域清单不写清，结果无法被别人复现。\n\n> 教学演算（**教学数值，不是文献 SOTA**）：同一个模型，灵敏度固定 `0.80`、特异度固定 `0.90`，换到阳性率更低的场景会发生什么？阳性率 30% 时，阳性预测值 `0.24 / (0.24 + 0.07) ≈ 0.77`；阳性率降到 10% 时，`0.08 / (0.08 + 0.09) ≈ 0.47`。模型没变、灵敏度特异度没变，阳性预测值掉了一半。这就是只换人群构成、不换设备也会发生的「域偏移」，两个乘除法而已，不需要任何论文。\n\n## 下一步衔接\n\n按这个顺序走，不要跳：\n\n1. 先把泄漏与划分搞对：`roadmap.html#case-leakage`\n2. 训练、早停与过拟合：`roadmap.html#case-training`\n3. 数据管线与评价（第 4–6 周）：`roadmap.html#plan`\n4. 复现报告该记录什么：`roadmap.html#reproducibility`\n5. 影像本身长什么样、换设备差别在哪：`viewer.html`\n6. 词条依赖关系：`glossary.html#domain` 展开的图谱面板\n\n## 可组合方向\n\n唯一依据是站内图谱边表 `glossary-graph.json`。`domain` 与 `transfer` 两个节点在边表里各有 1 条边，`pretraining` 有 2 条。下面四条都能追溯到边表：\n\n| 组合 | 依据边 | 一句可执行的问题 |\n|---|---|---|\n| 域泛化 → 分类 | `transfer` —[used_in]→ `classification` | 在中心 A 训练、中心 B 直接测的掉点，与加入少量 B 数据微调后的掉点，差多少？ |\n| 域泛化 × 外部验证 | `domain` —[contrast]→ `external`（域偏移是问题来源，外部验证是检验方式） | 同批数据内部交叉验证与真正外部验证的差距有多大？这个差距就是域偏移的量。 |\n| 域泛化 × 过拟合 | `overfit` —[risk]→ `external` | 继续加训练轮数，内部指标还在涨、外部指标从哪一轮开始掉？ |\n| 域泛化 ← 预训练 | `pretraining` —[derive]→ `foundation`、`pretraining` —[pipeline]→ `finetuning` | 换更大规模预训练权重，外部掉点是否缩小？微调层数多少最划算？ |\n\n**和概念图的区别**：`panorama.html#section-3` 讲同一张图能提不同问题；这里问的是**同一套流程换到另一个场景**还成不成立，属于验证层面的问题，不是新的任务类型。\n\n**暂时不能写**：分割 + 域泛化、组学 + 域泛化。图谱里 `segmentation → domain`、`radiomics → domain` 两条边还不存在——而方向卡上「创新可落在跨中心稳健性」正是这两种组合的落地方式，缺口已记录在案，需先补边。\n\n## 入门第一份复现\n\n**任务**：用两份公开胸片数据做一次跨数据集测试：A 训练、B 测试，先拿不微调基线，再做最小代价的适配。\n\n**为什么选它**：胸片数据公开、量够大、任务定义简单，是练「域偏移量化」最省力的场景。CheXpert（斯坦福）与 NIH ChestX-ray14 都公开，但**两者的标签体系与抽取方式不同**：一个来自人工标注加规则，一个来自报告文本自动抽取。先逐类核对标签定义，只保留定义确实一致的类别，映射表要自己写、自己写清依据——本页不给映射表。\n\n**最小验收（不是刷分）**：\n\n1. 一份域清单：两个数据集的来源、设备与采集特点、病例数、阳性率（以各自下载页与论文为准）。\n2. 一份不微调的外部结果，分域分指标报，含掉点幅度。\n3. 内部交叉验证与外部验证并列，差距写进结论。\n4. 一次最小适配（少量目标域数据微调，或统一预处理），与不微调基线同口径对比。\n5. 校准曲线两份（内部与外部），说明概率有没有整体偏移。\n\n**明确不要做**：用目标域测试数据挑模型或挑轮数；只报平均指标；把内部交叉验证写成外部验证；把标签定义不同的类别硬凑成同一类。\n\n---\n\n### 本页待核 / 缺口\n\n- 两个公开数据集的样本量、类别数与许可条款：以各自下载页与论文为准，本页未写数字。\n- `segmentation → domain`、`radiomics → domain` 两条图谱边缺失，「分割/组学 + 域泛化」的组合因此写不成，需先补边。\n- 域适应方法的系统分类（对抗式、重建式、归一化式）本站词典尚未收录，本页只用文字概括。",
+  "sources": [
+    {
+      "title": "Ioffe S, Szegedy C. Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift (2015)",
+      "url": "https://arxiv.org/abs/1502.03167"
+    },
+    {
+      "title": "Ganin Y, et al. Domain-Adversarial Training of Neural Networks (2015; JMLR 2016)",
+      "url": "https://arxiv.org/abs/1505.07818"
+    },
+    {
+      "title": "Zech JR, et al. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study. PLoS Med 2018;15(11):e1002683",
+      "url": "https://europepmc.org/article/MED/30399157"
+    },
+    {
+      "title": "Isensee F, et al. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nat Methods 2021;18(2):203-211",
+      "url": "https://europepmc.org/article/MED/33288961"
+    },
+    {
+      "title": "Irvin J, et al. CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison (2019)",
+      "url": "https://arxiv.org/abs/1901.07031"
+    },
+    {
+      "title": "Wang X, et al. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks (2017)",
+      "url": "https://arxiv.org/abs/1705.02315"
+    }
+  ]
+}

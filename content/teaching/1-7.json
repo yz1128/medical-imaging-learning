@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "1.7",
+  "objectives": [
+    "说清管状结构为什么必须把连通性与分支数作为主指标，而不是只看 Dice",
+    "复算细管断裂时 Dice 与 Betti 误差的变化，解释两者为何背离",
+    "设计一套同时报告拓扑精度、骨架实现与按管径分层召回的可复现实验"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：指标报法与文档约定",
+      "href": "direction-segmentation-foundation.html#section-0"
+    },
+    {
+      "label": "1.1 器官与解剖结构分割",
+      "href": "direction-segmentation-1-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清体素重叠、中心线指标与拓扑指标各自的盲区。",
+      "headings": [
+        "先分清：体素重叠、连通分量与管径"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算一次与两次断裂的 Dice 与 β0，再运行代码确认连通分量变化。",
+      "headings": [
+        "手算：断一处细管，Dice 与 Betti 各变多少",
+        "能运行的断裂与连通分量核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把骨架实现、管径分层与断裂失败病例写进一份可复现实验。",
+      "headings": [
+        "把 1.7 变成一次可复现练习"
+      ]
+    }
+  ]
+}

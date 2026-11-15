@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-segmentation.html#subdirections">图像分割概览</a> / <a href="direction-segmentation-topics.html#subdir-details">九课目录</a> / 1.3</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 1.3 课 / 9</span><h1>病例级 3D 分割</h1><p class="lesson-scope">范围提示：各向异性体素、稀疏层厚、层间一致性</p><div class="lesson-summary"><p><strong>一句话定位</strong>：一整例体数据的完整 3D 掩膜，跨切片一致。</p>
 <p><strong>必报指标</strong>：全例 Dice/HD95、接缝表面误差、层间抖动。</p>
-<p><strong>典型实现</strong>：高斯加权滑窗 [S2]、MONAI 推理器 [S8]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-3-1">1.3.1 显存受限下的全例推理（滑窗与融合）</a><a href="#section-1-3-2">1.3.2 层间（through-plane）一致性</a><a href="#section-1-3-3">1.3.3 多序列配准与缺失模态</a><a href="#section-1-3-4">1.3.4 病例级后处理与解剖约束</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：高斯加权滑窗 [S2]、MONAI 推理器 [S8]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="1.3"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>说清病例级 3D 分割的交付单位，以及滑窗推理为什么必须覆盖全例</li><li>复算重叠率对窗数的影响，并用层间 IoU 抖动与 through-plane 表面距离暴露整层偏移</li><li>设计一组同时检查接缝、层间一致性与缺失模态的可复现实验</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-segmentation-foundation.html#section-0">第 0 课：指标报法与文档约定</a> · <a href="direction-segmentation-1-1.html">1.1 器官与解剖结构分割</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清整例掩膜、patch 训练与全例推理，以及接缝和层间误差为何不在整例 Dice 里显形。</p><ol class="lesson-layer-links"><li><a href="#topic-1-5">先分清：整例掩膜、滑窗推理与接缝</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">手算重叠率下的窗数与整层偏移的 Dice，再运行代码检查层间抖动。</p><ol class="lesson-layer-links"><li><a href="#topic-1-6">手算：重叠率、窗数与整层偏移</a></li><li><a href="#topic-1-7">能运行的滑窗计数与层间抖动代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把接缝、层间一致性与缺失模态压力测试写进一份可复现的整例推理实验。</p><ol class="lesson-layer-links"><li><a href="#topic-1-8">把 1.3 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-segmentation-1-4.html">1.4 弱监督与半监督 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-1-3-1">1.3.1 显存受限下的全例推理（滑窗与融合）</a><a href="#section-1-3-2">1.3.2 层间（through-plane）一致性</a><a href="#section-1-3-3">1.3.3 多序列配准与缺失模态</a><a href="#section-1-3-4">1.3.4 病例级后处理与解剖约束</a><a href="#topic-1-5">先分清：整例掩膜、滑窗推理与接缝</a><a href="#topic-1-6">手算：重叠率、窗数与整层偏移</a><a href="#topic-1-7">能运行的滑窗计数与层间抖动代码</a><a href="#topic-1-8">把 1.3 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-1-3">从问题到复现</h2><p><strong>输入/输出</strong>：输入一整例体数据（常为多序列、各向异性体素）；输出该例完整 3D 掩膜，要求<strong>跨切片一致</strong>、体积可信。
 <strong>任务设定</strong>：3D、全监督、无交互；训练用 patch，推理必须覆盖全例（滑窗或级联）。
 <strong>临床动机</strong>：体积测量与疗效随访、放疗计划、纵向配准——这类场景要的是"整例一致的器官/病灶边界"，不是单层漂亮的轮廓。</p>
@@ -40,17 +41,76 @@
 <li><strong>该主题特有的坑</strong>：① 最大连通分量过滤会删掉真实多发病灶，在转移灶数据上是<strong>直接漏诊</strong>；② 后处理阈值在测试集上调配 = 隐性过拟合，必须留独立集或写死规则；③ "后处理提分"高度依赖数据干净程度，干净挑战赛上 +0.5 Dice，真实多中心数据上可能 −1.0。</li>
 <li><strong>最小可复现实验</strong>：数据 LiTS；基线 nnU-Net 输出 + 固定连通域阈值；主指标 FP/case、漏检病灶数、Dice 三项同时报；24GB 单卡约数小时（纯后处理实验）。</li>
 <li><strong>来源</strong>：<a href="#source-s10">S10</a> <a href="#source-s6">S6</a></li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“1.3.1 显存受限下的全例推理（滑窗与融合）”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“1.3.4 病例级后处理与解剖约束”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1904.08128" target="_blank" rel="noopener">Isensee 等, Automated Design of Deep Learning Methods for Biomedical Image Segmentation（nnU-Net 预印本；与期刊版标题不同）</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s3">[S3] <a href="https://doi.org/10.1148/ryai.230024" target="_blank" rel="noopener">Wasserthal 等, TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s8">[S8] <a href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener">Cardoso 等, MONAI: An open-source framework for deep learning in healthcare</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s9">[S9] <a href="https://doi.org/10.1109/TMI.2014.2377694" target="_blank" rel="noopener">Menze 等, The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s10">[S10] <a href="https://doi.org/10.1016/j.media.2022.102680" target="_blank" rel="noopener">Bilic 等, The Liver Tumor Segmentation Benchmark (LiTS)</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s11">[S11] <a href="https://arxiv.org/abs/2103.10504" target="_blank" rel="noopener">Hatamizadeh 等, UNETR: Transformers for 3D Medical Image Segmentation</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s12">[S12] <a href="https://doi.org/10.1007/978-3-031-08999-2_22" target="_blank" rel="noopener">Hatamizadeh 等, Swin UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors in MRI Images</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li></ol></section>
+</ul>
+<h3 id="topic-1-5">先分清：整例掩膜、滑窗推理与接缝</h3>
+<p>病例级 3D 分割的交货单位不是“一张切片好看”，而是整例体数据的一副完整掩膜，要求跨切片一致、体积可信 <a href="#source-s2">S2</a>。训练时常用 patch，推理时必须覆盖全例：要么滑窗逐块前向再融合，要么先低分辨率整例定位、再在原分辨率 ROI 重分割 <a href="#source-s1">S1</a><a href="#source-s8">S8</a>。这一步引入两个容易被平均指标藏掉的问题。</p>
+<p>第一是接缝。相邻 patch 的预测在重叠区融合，若权重或预处理不一致，边界处会出现台阶或断裂；整例 Dice 几乎看不出来，薄结构（肠壁、血管、胆囊壁）却可能断开。第二是层间。各向异性体素（层厚远大于层内间距）下，z 方向一层错位会被三维 Dice 平均掉，必须另报 through-plane 方向的表面距离与层间 IoU 抖动 <a href="#source-s1">S1</a><a href="#source-s3">S3</a>。因此本课的主指标要写成三行：整例 Dice/HD95、接缝区表面误差、层间一致性；重叠率、patch 大小、融合权重和测试硬件都是实验设置的一部分，不能省略 <a href="#source-s8">S8</a>。</p>
+<h3 id="topic-1-6">手算：重叠率、窗数与整层偏移</h3>
+<p><strong>教学构造数据</strong>：一例体积为 512×512×300 体素，patch 为 128×128×128。滑窗步长按 <code>patch×(1−overlap)</code> 取整。</p>
+<ul>
+<li>overlap=0.5，步长 64：三个轴的位置数为 7、7、4，共 <code>7×7×4=196</code> 个窗。</li>
+<li>overlap=0.25，步长 96：位置数为 5、5、3，共 <code>5×5×3=75</code> 个窗。</li>
+<li>同一例从 196 个窗降到 75 个窗，前向次数约为原来的 38%，但接缝风险随之变化；重叠率必须和目标硬件、延迟一起报。</li>
+</ul>
+<p>再看层间误差。假设某器官在 10 张连续切片上每层面积都是 314 体素，预测整体向 z 正方向偏移一层、仍占 10 层。交集是 9 层，真值与预测各 10 层，<code>Dice=2×9/(10+10)=0.90</code>。也就是说，整例整体错一层，三维 Dice 仍有 0.90；若逐层看，首尾两层的 IoU 为 0，层间 IoU 序列的抖动会把这个问题暴露出来。层间指标必须与 through-plane 表面距离一起报，不能只看三维 Dice。</p>
+<h3 id="topic-1-7">能运行的滑窗计数与层间抖动代码</h3>
+<p>下段保存为 <code>check_case_inference.py</code>，用 <code>python check_case_inference.py</code> 运行。它复算窗数与整层偏移的层间 IoU 抖动。</p>
+<pre><code class="language-python">from math import ceil, sqrt
+
+
+def window_positions(length, patch, overlap):
+    if not 0 &lt;= overlap &lt; 1:
+        raise ValueError("overlap 必须在 [0, 1) 内")
+    step = int(round(patch * (1 - overlap)))
+    if step &lt;= 0:
+        raise ValueError("步长必须为正")
+    return ceil((length - patch) / step) + 1
+
+
+def count_windows(shape, patch, overlap):
+    return [window_positions(length, patch, overlap) for length in shape]
+
+
+for overlap in (0.25, 0.5):
+    positions = count_windows((512, 512, 300), 128, overlap)
+    total = positions[0] * positions[1] * positions[2]
+    print(f"overlap={overlap:.2f} positions={positions} windows={total}")
+
+# 教学构造数据：10 层等面积器官，预测整体向 z+1 偏移一层
+slice_area = 314
+gt_areas = [slice_area] * 10
+pred_areas = [0] + [slice_area] * 10
+ious = []
+for z in range(len(pred_areas)):
+    gt = gt_areas[z] if z &lt; len(gt_areas) else 0
+    pred = pred_areas[z]
+    if gt == 0 and pred == 0:
+        continue  # 空层规则：两层都空时跳过
+    ious.append(min(gt, pred) / max(gt, pred))
+mean_iou = sum(ious) / len(ious)
+jitter = sqrt(sum((value - mean_iou) ** 2 for value in ious) / len(ious))
+case_dice = 2 * 9 * slice_area / (10 * slice_area + 10 * slice_area)
+print(f"slice_iou_mean={mean_iou:.3f} jitter_std={jitter:.3f} case_dice={case_dice:.3f}")
+
+assert count_windows((512, 512, 300), 128, 0.5) == [7, 7, 4]
+assert count_windows((512, 512, 300), 128, 0.25) == [5, 5, 3]
+assert round(case_dice, 3) == 0.9
+assert round(mean_iou, 3) == 0.818
+</code></pre>
+<p>这段代码只核对窗数与层间 IoU 的算术。真实实验还要读取仿射矩阵、按体素间距计算表面距离，并检查 patch 边界附近是否存在断裂；均匀权重与高斯权重的差异应在同一批病例上做配对比较。</p>
+<h3 id="topic-1-8">把 1.3 变成一次可复现练习</h3>
+<p>选 AMOS 或 BraTS 的获准子集，先按患者划分，再固定 patch 大小与测试硬件。基线用 nnU-Net 默认高斯滑窗 <a href="#source-s2">S2</a><a href="#source-s1">S1</a>，对照重叠率 {0.25, 0.5, 0.75} 与 {均匀, 高斯} 两种融合权重 <a href="#source-s8">S8</a>；主指标同时报整例 Dice/HD95、接缝区表面距离、层间 IoU 抖动，以及峰值显存和单例端到端耗时。另做两组压力测试：把同一批数据下采样到粗层厚重采样，观察 through-plane 误差；对验证集施加平移并随机缺一个序列，记录性能衰减曲线 <a href="#source-s11">S11</a><a href="#source-s12">S12</a>。每项结果都写清重叠率、融合权重、patch 大小、重采样间距和测试机器；否则跨论文比较没有意义。</p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="1.3-q1" data-question-id="1.3-q1"><p class="question-meta">概念 · 选择题</p><h3>教学构造数据：整例 Dice=0.90 仍不能证明滑窗推理没有接缝问题，为什么？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="整例 Dice 汇总所有前景体素，接缝区的少量错误对总量影响很小；但薄结构在接缝处断裂会让临床使用失败。因此还要专门看 patch 边界附近的表面距离。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 因为 Dice 只在二维切片上计算</button><button type="button" class="quiz-option" data-choice="B">B. 因为接缝只影响 patch 边界附近少数体素，整例 Dice 会把它平均掉；薄结构断裂还可能正好发生在边界处</button><button type="button" class="quiz-option" data-choice="C">C. 因为 HD95 一定比 Dice 低</button><button type="button" class="quiz-option" data-choice="D">D. 因为滑窗推理不需要设置重叠率</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. 因为接缝只影响 patch 边界附近少数体素，整例 Dice 会把它平均掉；薄结构断裂还可能正好发生在边界处</p><p><strong>为什么</strong>：整例 Dice 汇总所有前景体素，接缝区的少量错误对总量影响很小；但薄结构在接缝处断裂会让临床使用失败。因此还要专门看 patch 边界附近的表面距离。</p><p><strong>解题步骤</strong></p><ol><li>确认 Dice 的分母是整例前景体素，不是接缝局部</li><li>估计接缝区体素占整例前景的比例</li><li>补看接缝区表面距离与薄结构断裂，而不是只报整例 Dice</li></ol><p><strong>常见误解</strong></p><ul><li>整例 Dice 高就说明融合策略没问题</li><li>接缝伪影只影响外观，不影响临床使用</li></ul><p><strong>自查点</strong></p><ul><li>我能说出接缝伪影为什么在整例 Dice 上不可见</li><li>我能给出至少两个接缝专用的检查指标</li></ul></div></details></article><article class="lesson-question" id="1.3-q2" data-question-id="1.3-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据：体积为 512×512×300 体素，patch 为 128×128×128。请分别计算 overlap=0.5 与 overlap=0.25 时三个轴的位置数和总窗数；再计算 10 层等面积器官整体向 z 方向偏移一层时的三维 Dice（真值与预测各占 10 层、每层面积相同）。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：overlap=0.5：位置数 [7, 7, 4]，总窗数 196；overlap=0.25：位置数 [5, 5, 3]，总窗数 75；整层偏移一层：Dice=2×9/(10+10)=0.90。</p><p><strong>为什么</strong>：步长等于 patch×(1−overlap)。位置数按 ceil((长度−patch)/步长)+1 计算。整层偏移时，10 层中只有 9 层相交，三维 Dice 等于 18/20。</p><p><strong>解题步骤</strong></p><ol><li>overlap=0.5 时步长 64；512 方向位置数 ceil(384/64)+1=7，300 方向 ceil(172/64)+1=4</li><li>overlap=0.25 时步长 96；512 方向 ceil(384/96)+1=5，300 方向 ceil(172/96)+1=3</li><li>总窗数分别为 7×7×4=196 与 5×5×3=75</li><li>整层偏移：交集 9 层，真值与预测各 10 层，Dice=2×9/(10+10)=0.90</li></ol><p><strong>常见误解</strong></p><ul><li>重叠率减半，窗数也正好减半</li><li>整层错一层会让 Dice 掉到 0.5 左右</li><li>位置数可以直接用长度除以步长</li></ul><p><strong>自查点</strong></p><ul><li>我能写出位置数公式并代入三个轴</li><li>我能解释为什么整层偏移对三维 Dice 影响不大</li></ul></div></details></article><article class="lesson-question" id="1.3-q3" data-question-id="1.3-q3"><p class="question-meta">解释 · 简答题</p><h3>为什么 through-plane 方向的误差会被三维 Dice 平均掉？你会补报哪些指标和实验设置，让读者判断层间一致性？</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：三维 Dice 汇总整例所有体素，z 方向整体偏移一层只会减少一部分重叠。应补报逐层 IoU 序列及其抖动、through-plane 方向的表面距离分量、体积偏倚，以及体素间距、重采样方式、patch 形状和融合权重；最好同时在粗层厚与细层厚数据上分层报告。</p><p><strong>为什么</strong>：Dice 是体积级聚合指标，层数越多、单层误差被平均得越厉害。层间指标直接看相邻切片的预测一致性，能暴露整层错位和层间抖动。</p><p><strong>解题步骤</strong></p><ol><li>先说明三维 Dice 的分母是整例前景体素总数</li><li>指出整体偏移一层只损失部分层间重叠</li><li>补报逐层 IoU 序列、抖动、through-plane HD95 与体积偏倚</li><li>写清体素间距、重采样、patch 形状和融合权重</li></ol><p><strong>常见误解</strong></p><ul><li>三维 Dice 高就说明每一层都分割正确</li><li>层厚大的数据上追求层间一致一定有意义，因为标注是精确的</li><li>HD95 一个数就能同时代表 in-plane 与 through-plane 误差</li></ul><p><strong>自查点</strong></p><ul><li>我能解释整层偏移为什么只让 Dice 掉一点</li><li>我能列出层间一致性报告至少三项内容</li><li>我能说明粗层厚标注本身的不确定性</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>滑窗推理加高斯加权融合是 nnU-Net 的默认全例推理策略，融合权重按到 patch 中心的距离衰减。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；S2 为 Nature Methods 期刊版，默认参数细节未在本页复核。">题录已核</span></td><td><a href="#source-s2">[S2]</a></td><td>docs/taxonomy/01-spatial.md §1.3 · 1.3.1 显存受限下的全例推理（滑窗与融合）</td><td>只确认题录，未逐段核对原文；S2 为 Nature Methods 期刊版，默认参数细节未在本页复核。</td></tr><tr><td>病例级 3D 分割报告必须同时给整例 Dice/HD95、接缝区表面误差与层间一致性，并把重叠率、patch 大小与融合权重写进实验设置。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；三行指标与实验设置清单是本页写死的报告约定。">项目约定</span></td><td>—</td><td>docs/lesson-extras/1-3.md · 先分清：整例掩膜、滑窗推理与接缝</td><td>本站评价规则，不冒充文献结论；三行指标与实验设置清单是本页写死的报告约定。</td></tr><tr><td>构造算例中，512×512×300 体数据、128³ patch，overlap=0.5 需 196 个窗，overlap=0.25 只需 75 个窗。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；窗数由该 h3 的步长公式直接算出，真实实验还受边界补齐与硬件影响。">教学构造</span></td><td>—</td><td>docs/lesson-extras/1-3.md · 手算：重叠率、窗数与整层偏移</td><td>构造算例，不是真实队列结果；窗数由该 h3 的步长公式直接算出，真实实验还受边界补齐与硬件影响。</td></tr><tr><td>MONAI 的 SlidingWindowInferer 把窗大小、重叠率与 blending 参数化。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录，未逐段核对原文；S8 为 MONAI 框架论文，具体 API 行为未在本页复核。">题录已核</span></td><td><a href="#source-s8">[S8]</a></td><td>docs/taxonomy/01-spatial.md §1.3 · 1.3.1 显存受限下的全例推理（滑窗与融合）</td><td>只确认题录，未逐段核对原文；S8 为 MONAI 框架论文，具体 API 行为未在本页复核。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://arxiv.org/abs/1904.08128" target="_blank" rel="noopener">Isensee 等, Automated Design of Deep Learning Methods for Biomedical Image Segmentation（nnU-Net 预印本；与期刊版标题不同）</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1038/s41592-020-01008-z" target="_blank" rel="noopener">Isensee 等, nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1148/ryai.230024" target="_blank" rel="noopener">Wasserthal 等, TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s6">[S6] <a href="https://arxiv.org/abs/2302.01790" target="_blank" rel="noopener">Reinke 等, Understanding metric-related pitfalls in image analysis validation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s8">[S8] <a href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener">Cardoso 等, MONAI: An open-source framework for deep learning in healthcare</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s9">[S9] <a href="https://doi.org/10.1109/TMI.2014.2377694" target="_blank" rel="noopener">Menze 等, The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s10">[S10] <a href="https://doi.org/10.1016/j.media.2022.102680" target="_blank" rel="noopener">Bilic 等, The Liver Tumor Segmentation Benchmark (LiTS)</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s11">[S11] <a href="https://arxiv.org/abs/2103.10504" target="_blank" rel="noopener">Hatamizadeh 等, UNETR: Transformers for 3D Medical Image Segmentation</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s12">[S12] <a href="https://doi.org/10.1007/978-3-031-08999-2_22" target="_blank" rel="noopener">Hatamizadeh 等, Swin UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors in MRI Images</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-domain-generalization-5-9.html">跨中心分割接域泛化 →</a></p><nav class="lesson-pagination"><a href="direction-segmentation-1-2.html">← 上一课</a><a href="direction-segmentation-topics.html#subdir-details">九课目录</a><a href="direction-segmentation-1-4.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

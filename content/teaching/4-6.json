@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "4.6",
+  "objectives": [
+    "分清预后关联、预测标志物与治疗因果效应，并写清时间原点与治疗分配顺序",
+    "用构造的分层表手算 IPTW 权重、加权前后 SMD 与有效样本量",
+    "把目标试验六要素、balance 表与 E-value 敏感性分析组织成一次可复现的因果分析"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：结局、删失与时间泄漏",
+      "href": "direction-prognosis-foundation.html#section-0"
+    },
+    {
+      "label": "4.0 写死项：治疗时间原点与结局",
+      "href": "direction-prognosis-foundation.html#section-4-0"
+    },
+    {
+      "label": "4.1 生存分析：时间原点与删失",
+      "href": "direction-prognosis-4-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清预测关联、预后标志物与因果效应，避免把系数当疗效。",
+      "headings": [
+        "先分清：预后关联与因果效应"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "手算一层 IPTW 的权重与 SMD，再运行代码核对 ESS 和平衡。",
+      "headings": [
+        "手算：一层 IPTW 权重怎样把两组拉平",
+        "能运行的权重与 SMD 核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把目标试验、时依权重、交互检验与 E-value 组织成可复现分析。",
+      "headings": [
+        "把 4.6 变成一次可复现练习"
+      ]
+    }
+  ]
+}

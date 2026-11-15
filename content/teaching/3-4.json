@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "course_id": "3.4",
+  "objectives": [
+    "分清无监督压缩、有监督筛选与评估三层，并说清每层允许使用什么信息",
+    "计算 EPV，用相关聚类示例说明候选特征数如何影响样本量要求",
+    "设计嵌套 CV 与选择频率报告，识别全集筛选造成的泄漏"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：影像组学流程、ROI 与重采样",
+      "href": "direction-radiomics-foundation.html#section-0"
+    },
+    {
+      "label": "3.2 分割敏感性分析",
+      "href": "direction-radiomics-3-2.html"
+    },
+    {
+      "label": "3.3 可重复性与批次效应",
+      "href": "direction-radiomics-3-3.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先分清哪些步骤只看特征、哪些步骤看结局，以及评估层放在哪里。",
+      "headings": [
+        "先分清：无监督压缩、有监督筛选与评估层"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用构造数据复算 EPV，再运行相关聚类与 EPV 核对代码。",
+      "headings": [
+        "手算：EPV 从 0.4 到 10.0",
+        "能运行的核对代码：相关聚类与 EPV"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把预注册、折内筛选、选择频率和泄漏审计组织成一次可复现建模。",
+      "headings": [
+        "把 3.4 变成一次可复现练习"
+      ]
+    }
+  ]
+}

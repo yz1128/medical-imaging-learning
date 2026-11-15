@@ -4,8 +4,9 @@
 <nav class="lesson-breadcrumb"><a href="direction-prognosis.html#subdirections">预后预测概览</a> / <a href="direction-prognosis-topics.html#subdir-details">九课目录</a> / 4.2</nav>
 <section id="lesson-overview" class="deep-lesson"><span class="kicker">第 4.2 课 / 9</span><h1>复发与进展</h1><p class="lesson-scope">范围提示：RFS/PFS，结局定义与随访间隔必须写死</p><div class="lesson-summary"><p><strong>一句话定位</strong>：治疗或手术后何时复发、进展，模式如何区分。</p>
 <p><strong>必报指标</strong>：事件数与删失原因、反向 KM 中位随访、CIF。</p>
-<p><strong>典型实现</strong>：RECIST 1.1 [S1]；RANO [S2]；DATECAN 定义字典 [S7]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再逐节对照方法、评价口径与最小复现实验。文中的 ✅ / ⚠️ / ❌ / ⚡ 分别表示已核、待核、未找到与来源冲突。</p></section>
-<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-2-0">4.2.0 写死项</a><a href="#section-4-2-1">4.2.1 结局定义规范化（DATECAN 式工作）</a><a href="#section-4-2-2">4.2.2 进展时间的区间删失处理</a><a href="#section-4-2-3">4.2.3 复发模式作为竞争结局</a><a href="#section-4-2-4">4.2.4 早期 vs 晚期复发的分层建模</a><a href="#lesson-sources">本课来源</a></nav>
+<p><strong>典型实现</strong>：RECIST 1.1 [S1]；RANO [S2]；DATECAN 定义字典 [S7]。</p></div><p class="lesson-guide">学习顺序：先读任务设定，再按“本课怎么学”的三层路径推进，最后用自测和证据表核对。来源标记只表示核验到哪一步：<strong>题录已核</strong>（文献身份）、<strong>原文已核</strong>（已对照原文/源码/页面）、<strong>教学构造</strong>（为讲解构造的数据）、<strong>项目约定</strong>（本站写死的评价规则），另有待核、冲突、未找到。题录已核不等于该来源支持本页的具体论断。</p><div class="lesson-progress" data-course-progress data-course-id="4.2"><strong>学习进度</strong><span class="lesson-progress-status">未标记</span><button type="button" data-progress-status="in_progress">学习中</button><button type="button" data-progress-status="completed">已完成</button><button type="button" data-progress-status="not_started">清除</button></div></section>
+<section id="lesson-path" class="deep-lesson lesson-path"><h2>本课怎么学</h2><div class="lesson-objectives"><h3>学完能做什么</h3><ul><li>为 RFS/PFS 写清时间原点、事件定义、删失规则与第二原发肿瘤的处理</li><li>把“发现进展的那次扫描”还原成删失区间，并用左端/右端/中点做敏感性分析</li><li>用端点字典、双人判定 Kappa 与反向 KM 中位随访组织一次可复现的复发分析</li></ul></div><p class="lesson-prereq"><strong>先会什么</strong>：<a href="direction-prognosis-foundation.html#section-0">第 0 课：结局、删失与时间泄漏</a> · <a href="direction-prognosis-foundation.html#section-4-0">4.0 写死项：结局定义与判定标准</a> · <a href="direction-prognosis-4-1.html">4.1 生存分析：时间原点与事件编码</a></p><div class="lesson-layer-grid"><article class="lesson-layer"><span class="lesson-layer-label">理解概念</span><p class="lesson-layer-desc">先分清 RFS/PFS 的事件、删失与“发现进展日”的区别。</p><ol class="lesson-layer-links"><li><a href="#topic-4-6">先分清：RFS、PFS 与“发现进展的那次扫描”</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">动手核对</span><p class="lesson-layer-desc">手算进展区间与三种取值，再运行编码核对代码。</p><ol class="lesson-layer-links"><li><a href="#topic-4-7">手算：一次“第 180 天发现进展”的三种编码</a></li><li><a href="#topic-4-8">能运行的区间删失编码核对代码</a></li></ol></article><article class="lesson-layer"><span class="lesson-layer-label">研究扩展</span><p class="lesson-layer-desc">把端点字典、双人判定与敏感性分析组织成可复现的复发研究。</p><ol class="lesson-layer-links"><li><a href="#topic-4-9">把 4.2 变成一次可复现练习</a></li></ol></article></div><p class="lesson-next"><strong>下一步</strong>：<a href="direction-prognosis-4-3.html">4.3 治疗反应 →</a>。理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。</p></section>
+<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong><a href="#section-4-2-0">4.2.0 写死项</a><a href="#section-4-2-1">4.2.1 结局定义规范化（DATECAN 式工作）</a><a href="#section-4-2-2">4.2.2 进展时间的区间删失处理</a><a href="#section-4-2-3">4.2.3 复发模式作为竞争结局</a><a href="#section-4-2-4">4.2.4 早期 vs 晚期复发的分层建模</a><a href="#topic-4-6">先分清：RFS、PFS 与“发现进展的那次扫描”</a><a href="#topic-4-7">手算：一次“第 180 天发现进展”的三种编码</a><a href="#topic-4-8">能运行的区间删失编码核对代码</a><a href="#topic-4-9">把 4.2 变成一次可复现练习</a><a href="#lesson-check">本课自测</a><a href="#lesson-claims">证据等级</a><a href="#lesson-sources">本课来源</a></nav>
 <section id="lesson-content" class="lesson-content"><h2 id="section-4-2">从问题到复现</h2><p><strong>这个子方向回答</strong>：治疗结束后（或治疗中）"什么时候复发/进展"，以及复发模式如何区分。</p>
 <h3 id="section-4-2-0">4.2.0 写死项</h3>
 <div class="table-wrap"><table>
@@ -69,17 +70,85 @@
 <li><strong>必报</strong>：切分点依据（预先指定 vs 数据驱动）、两组事件数、交互检验 p。</li>
 <li><strong>坑</strong>：数据驱动找切分点（如扫描最优 cut-off）→ 过拟合且 p 值无效，必须用内层 CV 或预注册切点。</li>
 <li><strong>来源</strong>：<a href="#source-s20">S20</a>（landmark 原则）<a href="#source-s39">S39</a>（模型开发七步）</li>
-</ul></section>
-<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><ol><li>说清本课任务的输入、输出、标注条件和评价单位。</li><li>以“4.2.0 写死项”为例，解释一种方法为什么适用，并指出一个会改变结论的评价口径。</li><li>围绕“4.2.4 早期 vs 晚期复发的分层建模”写一张复现实验卡：数据、患者划分、基线、主指标和失败分析。</li></ol></section>
-<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照">已核</span></li>
-<li id="source-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</a> <span class="source-status" aria-label="来源状态：已核" title="✅ 表 4 数值经原文 PDF 核对">已核</span></li>
-<li id="source-s3">[S3] <a href="https://doi.org/10.1016/S1470-2045%2815%2970057-4" target="_blank" rel="noopener">Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s16">[S16] <a href="https://doi.org/10.1002/sim.2712" target="_blank" rel="noopener">Putter 等，Competing risks and multi-state models（tutorial），Stat Med 2007</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s17">[S17] <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719" target="_blank" rel="noopener">Austin 等，Introduction to the Analysis of Survival Data in the Presence of Competing Risks，Circulation 2016</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status" aria-label="来源状态：已核" title="✅">已核</span></li>
-<li id="source-s39">[S39] <a href="https://doi.org/10.1093/eurheartj/ehu207" target="_blank" rel="noopener">Steyerberg &amp; Vergouwe，Towards better clinical prediction models: seven steps，Eur Heart J 2014</a> <span class="source-status" aria-label="来源状态：已核" title="✅（注：eht207 是错的）">已核</span></li>
-<li id="source-s58">[S58] <a href="https://doi.org/10.1201/b12290-19" target="_blank" rel="noopener">Bias Assessment in Progression-Free Survival Analysis，in *Interval-Censored Time-to-Event Data*（Chapman &amp; Hall/CRC，2012），章节</a> <span class="source-status" aria-label="来源状态：待核" title="⚠️ 专著章节，Crossref 核实题名/年份；非指南（§4.2.2）">待核</span></li></ol></section>
+</ul>
+<h3 id="topic-4-6">先分清：RFS、PFS 与“发现进展的那次扫描”</h3>
+<p>RFS 的时间原点通常是手术日（未手术者为治疗首日），PFS 是随机化日或治疗首日；两者都要求把事件定义、判定标准和删失规则写死在方案里。实体瘤按 RECIST 1.1 判进展，脑转移按 RANO-BM，胶质瘤按 RANO <a href="#source-s1">S1</a> <a href="#source-s2">S2</a> <a href="#source-s3">S3</a>；本站约定：“影像学可疑但未达标准”一律不算事件。</p>
+<p>复发或进展真正发生的时间，通常落在“上一次没有进展的评估”和“第一次发现进展的评估”之间，而不是恰好等于某次扫描日。把发现日直接当作事件日，会把事件时间系统性往后推；随访间隔越长，推得越多；如果高危组复查更密，这个误差还会与分组相关，变成结构性偏倚。<a href="#source-s58">S58</a></p>
+<p>同一队列换一种 RFS 定义——例如死亡是否计入事件、第二原发肿瘤算事件还是删失——结论可能改变 <a href="#source-s7">S7</a>。本站约定：每个结局必须有 <code>endpoint_id</code> 与 <code>endpoint_version</code>，改定义就升版本。无事件者的删失日取“末次可评估影像”和“末次接触”中较晚者；随访间隔要同时报计划间隔与实际间隔分布。</p>
+<h3 id="topic-4-7">手算：一次“第 180 天发现进展”的三种编码</h3>
+<p>下面是<strong>教学构造数据</strong>，时间单位为天，原点为手术日。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>患者</th>
+<th>评估记录</th>
+<th>事件/删失</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>第 0、90 天无进展；第 180 天首次达到 PD</td>
+<td>进展区间 (90, 180]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>第 0、120、200 天均无进展；末次接触第 260 天</td>
+<td>删失于第 260 天</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 的进展时间不能写成 180。三种常见编码是：取左端 90、取右端 180、取中点 135。<strong>这三种取值都不是“真值”</strong>，而是同一区间在不同假设下的代表值；分析时必须把三种取值下的结果并列，或直接使用区间删失模型。<a href="#source-s58">S58</a></p>
+<p>B 没有事件，删失日不是最后一次影像的第 200 天，而是末次接触的第 260 天。若只拿“最后一次影像日”当删失日，会系统性低估随访时长。</p>
+<h3 id="topic-4-8">能运行的区间删失编码核对代码</h3>
+<pre><code class="language-python">records = {
+    "A": {"assessments": [(0, "non-PD"), (90, "non-PD"), (180, "PD")],
+          "last_contact": 260},
+    "B": {"assessments": [(0, "non-PD"), (120, "non-PD"), (200, "non-PD")],
+          "last_contact": 260},
+}
+
+def progression_interval(rows):
+    ordered = sorted(rows)
+    for index, (day, status) in enumerate(ordered):
+        if status == "PD":
+            if index == 0:
+                raise ValueError("首次评估即 PD：没有可用的左端点，需单独约定")
+            return ordered[index - 1][0], day
+    return None
+
+def encode(record):
+    bounds = progression_interval(record["assessments"])
+    if bounds is None:
+        last_imaging = max(day for day, _ in record["assessments"])
+        return {"type": "censored",
+                "time": max(last_imaging, record["last_contact"])}
+    left, right = bounds
+    return {"type": "interval", "left": left, "right": right,
+            "midpoint": (left + right) / 2}
+
+encoded = {pid: encode(record) for pid, record in records.items()}
+print(encoded)
+assert encoded["A"] == {"type": "interval", "left": 90, "right": 180,
+                        "midpoint": 135.0}
+assert encoded["B"] == {"type": "censored", "time": 260}
+</code></pre>
+<p>运行后 <code>A</code> 得到区间 (90, 180]，<code>B</code> 得到删失时间 260。代码只检查编码规则，不替代区间删失模型；真实分析还要处理同一患者多次进展、死亡作为竞争事件，以及评估间隔与分组相关的问题。<a href="#source-s16">S16</a> <a href="#source-s17">S17</a></p>
+<h3 id="topic-4-9">把 4.2 变成一次可复现练习</h3>
+<p>先写一份结局字典：<code>endpoint_id</code>、<code>endpoint_version</code>、时间原点、事件定义（死亡是否计入）、第二原发肿瘤的处理、删失规则、判定人与裁决流程。用双人独立判定并报告 Kappa；对定义变体做敏感性分析。<a href="#source-s7">S7</a></p>
+<p>再核对随访：给出计划间隔、实际间隔中位数与 IQR，用反向 KM 报中位随访，而不是“平均随访”。复发处于竞争风险场景时用 CIF，不要用 1−KM；若同时分析局部复发、远处转移与死亡，采用多状态模型并写清状态互斥规则。<a href="#source-s16">S16</a> <a href="#source-s17">S17</a></p>
+<p>最后把“发现进展”的病例全部还原成区间，分别按左端、右端、中点重跑主分析，并报告 HR 或 CIF 差的变化范围；有条件时用区间删失回归，并说明评估机制假设。<a href="#source-s58">S58</a> 再按随访间隔分层做敏感性分析，确认高危组复查更密没有单独解释掉结论。<a href="#source-s7">S7</a></p></section>
+<section id="lesson-check" class="deep-lesson lesson-check"><h2>学完后自测</h2><p class="lesson-guide">先独立作答，再展开解析。选择题点击选项会立即判分；简答题的答案默认折叠。每题都给出步骤、常见误解与自查点。</p><article class="lesson-question" id="4.2-q1" data-question-id="4.2-q1"><p class="question-meta">概念 · 选择题</p><h3>教学构造示例：同一患者第 90 天评估无进展、第 180 天评估首次达到 PD。按区间删失理解，进展真正发生的时间应写成什么？</h3><div class="quiz lesson-quiz" data-quiz data-answer="B" data-explain="进展只能定位到“上一次无进展评估”和“第一次发现进展评估”之间，因此是区间 (90, 180]。第 180 天只是发现日，不是真实事件日；取 90 或中点只是敏感性分析的代表值。"><div class="quiz-options"><button type="button" class="quiz-option" data-choice="A">A. 恰好第 180 天</button><button type="button" class="quiz-option" data-choice="B">B. (90, 180] 内的某个时点</button><button type="button" class="quiz-option" data-choice="C">C. 恰好第 90 天</button><button type="button" class="quiz-option" data-choice="D">D. 无法判断，所以把该患者删失</button></div><p class="quiz-feedback" role="status" aria-live="polite"></p></div><details class="question-answer"><summary>查看完整解析与自查点</summary><div class="answer-body"><p><strong>答案</strong>：B. (90, 180] 内的某个时点</p><p><strong>为什么</strong>：进展只能定位到“上一次无进展评估”和“第一次发现进展评估”之间，因此是区间 (90, 180]。第 180 天只是发现日，不是真实事件日；取 90 或中点只是敏感性分析的代表值。</p><p><strong>解题步骤</strong></p><ol><li>找到最后一次无进展的评估日 90</li><li>找到第一次达到 PD 的评估日 180</li><li>把事件写成左开右闭区间 (90, 180]</li><li>需要单一数值时，明确说明取左端、右端还是中点</li></ol><p><strong>常见误解</strong></p><ul><li>发现进展的扫描日就是真实进展日</li><li>区间删失等同于把患者删失</li></ul><p><strong>自查点</strong></p><ul><li>我能写出该患者的进展区间</li><li>我能解释为什么把发现日当事件日会偏乐观</li></ul></div></details></article><article class="lesson-question" id="4.2-q2" data-question-id="4.2-q2"><p class="question-meta">计算 · 简答题</p><h3>教学构造数据（随访记录）：患者 A 在第 0、90 天评估无进展，第 180 天首次 PD；患者 B 在第 0、120、200 天均无进展，末次接触第 260 天。请写出 A 的进展区间、左端、右端、中点，以及 B 的删失时间。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：A：区间 (90, 180]，左端 90 天，右端 180 天，中点 135 天；B：无事件，删失于第 260 天。</p><p><strong>为什么</strong>：A 的进展发生在最后一次无进展评估与首次 PD 之间；左端、右端、中点是对同一区间的三种代表值。B 无事件，删失日取末次可评估影像第 200 天与末次接触第 260 天中较晚者。</p><p><strong>解题步骤</strong></p><ol><li>A：上一次无进展评估为第 90 天，首次 PD 为第 180 天，写区间 (90, 180]</li><li>A：左端 90，右端 180，中点 (90+180)/2=135</li><li>B：无 PD，末次影像 200 天与末次接触 260 天取较晚者</li><li>B：删失时间记为 260 天</li></ol><p><strong>常见误解</strong></p><ul><li>把 A 的进展时间直接写成 180 天</li><li>把 B 的删失时间写成最后一次影像日 200 天</li></ul><p><strong>自查点</strong></p><ul><li>我能不看答案复算三个数值</li><li>我能说明删失日为什么取较晚者</li></ul></div></details></article><article class="lesson-question" id="4.2-q3" data-question-id="4.2-q3"><p class="question-meta">解释 · 简答题</p><h3>为什么把进展日期直接记为“发现进展的那次扫描日”会系统性偏乐观？如果高危组复查更密，偏倚会变成什么？请写出至少两项你会报告的敏感性分析。</h3><details class="question-answer"><summary>查看答案、步骤与自查点</summary><div class="answer-body"><p><strong>答案</strong>：真实进展总在发现日之前或当天，把发现日当事件日会把事件时间后移，从而高估无进展时间；若高危组复查更密，后移幅度与分组相关，成为结构性偏倚，而不只是随机误差。敏感性分析至少包括：按左端/右端/中点三种取值重跑；用区间删失模型；按随访间隔分层；报告实际间隔中位数与 IQR。</p><p><strong>为什么</strong>：事件时间后移的方向是系统性的，间隔越长偏得越多；复查频率与预后相关时，偏倚会混入组间比较。单取一个点值无法量化这个不确定性，必须并列多种取值或直接建模区间。</p><p><strong>解题步骤</strong></p><ol><li>说明发现日不早于真实进展日</li><li>指出后移使无进展时间被高估</li><li>指出高频复查组的事件被发现得更早，偏倚与分组相关</li><li>列出左端/右端/中点、区间删失模型、按间隔分层等敏感性分析</li></ol><p><strong>常见误解</strong></p><ul><li>这只是随机测量误差，不会影响结论方向</li><li>区间删失只影响标准误，不影响点估计</li></ul><p><strong>自查点</strong></p><ul><li>我能说明偏倚的方向</li><li>我能把随访间隔与分组差异联系起来</li><li>我能写出两项以上可执行的敏感性分析</li></ul></div></details></article></section>
+<section id="lesson-claims" class="deep-lesson lesson-claims"><h2>关键论断与证据等级</h2><p class="lesson-guide">这里记录本课最容易被误引的论断，以及每条论断到底核到了哪一步。证据等级不替代原文阅读，也不把教学构造或项目约定抬成文献结论。</p><div class="table-wrap"><table class="claims-table"><thead><tr><th>论断</th><th>证据等级</th><th>来源</th><th>核验位置</th><th>说明</th></tr></thead><tbody><tr><td>RFS 没有统一标准，必须引用具体定义（如 DATECAN 乳腺癌推荐），并报告定义变体下的敏感性分析。</td><td><span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="只确认题录/文献身份，未逐段核对原文；S7 为 DATECAN 乳腺癌 TTE 终点推荐，本页 §4.2.1 转述其“定义不精确、限制跨试验比较”的结论；定义变体敏感性分析是本站 §4.2.1 必报项，具体推荐条目与 Kappa 做法未逐条复核。">题录已核</span></td><td><a href="#source-s7">[S7]</a></td><td>docs/taxonomy/04-longitudinal.md §4.2 · 4.2.1 结局定义规范化（DATECAN 式工作）</td><td>只确认题录/文献身份，未逐段核对原文；S7 为 DATECAN 乳腺癌 TTE 终点推荐，本页 §4.2.1 转述其“定义不精确、限制跨试验比较”的结论；定义变体敏感性分析是本站 §4.2.1 必报项，具体推荐条目与 Kappa 做法未逐条复核。</td></tr><tr><td>RFS/PFS 必须写死时间原点、事件定义、删失规则与第二原发肿瘤处理，报告计划与实际随访间隔，并为每个结局记录 endpoint_id 与 endpoint_version。</td><td><span class="source-status evidence-badge evidence-convention" aria-label="证据等级：项目约定" title="本站评价规则，不冒充文献结论；对应 taxonomy §0.2 与 §4.2.0 的本站写死项，DATECAN 只提供定义规范化的方法学参考，不规定这些具体取值。">项目约定</span></td><td>—</td><td>docs/taxonomy/04-longitudinal.md §4.2 · 4.2.0 写死项</td><td>本站评价规则，不冒充文献结论；对应 taxonomy §0.2 与 §4.2.0 的本站写死项，DATECAN 只提供定义规范化的方法学参考，不规定这些具体取值。</td></tr><tr><td>在构造算例中，第 180 天首次发现 PD 的患者，其进展区间为 (90, 180]，左端/右端/中点三种编码分别为 90、180、135 天。</td><td><span class="source-status evidence-badge evidence-constructed" aria-label="证据等级：教学构造" title="构造算例，不是真实队列结果；A/B 为教学构造的虚构患者，90/180/135 是同一区间的三种代表值，不代表真实进展时间。">教学构造</span></td><td>—</td><td>docs/lesson-extras/4-2.md · 手算：一次“第 180 天发现进展”的三种编码</td><td>构造算例，不是真实队列结果；A/B 为教学构造的虚构患者，90/180/135 是同一区间的三种代表值，不代表真实进展时间。</td></tr><tr><td>进展时间的区间删失处理在影像随访场景缺少指南级共识，现有方法学出处 S58 是待核的专著章节。</td><td><span class="source-status evidence-badge evidence-pending" aria-label="证据等级：待核" title="S58 在来源表中的状态为 ⚠️ 专著章节，Crossref 只核实题名/年份，未读全文，故按待核处理；§9.1 同时登记该场景的指南级共识为未找到。缺的是面向影像随访间隔的操作性指南证据，不能把该章节当临床指南。">待核</span></td><td><a href="#source-s58">[S58]</a></td><td>docs/taxonomy/04-longitudinal.md §4.2 · 4.2.2 进展时间的区间删失处理</td><td>S58 在来源表中的状态为 ⚠️ 专著章节，Crossref 只核实题名/年份，未读全文，故按待核处理；§9.1 同时登记该场景的指南级共识为未找到。缺的是面向影像随访间隔的操作性指南证据，不能把该章节当临床指南。</td></tr></tbody></table></div><details class="evidence-legend"><summary>证据等级怎么读（核验日期 2026-11-15）</summary><ul><li><strong>原文已核</strong>：已对照原文、官方页面或源码并保留定位；仍不等于该来源支持本页的每一条推论。</li><li><strong>题录已核</strong>：只确认了文献身份（题名、作者、期刊、DOI/arXiv）；正文结论尚未逐段核对。</li><li><strong>教学构造</strong>：为讲解而构造的数据、算例或演示，不是真实队列结果。</li><li><strong>项目约定</strong>：本站为了统一评价而写死的规则，不冒充文献结论。</li><li><strong>待核</strong>：已知需要核对，但当前没有足够证据。</li><li><strong>冲突</strong>：来源之间或来源与本页表述之间存在冲突，尚未裁决。</li><li><strong>未找到</strong>：按当前检索未找到可引用的来源。</li></ul></details></section>
+<section id="lesson-sources" class="deep-lesson"><h2>本课来源</h2><ol class="sources"><li id="source-s1">[S1] <a href="https://doi.org/10.1016/j.ejca.2008.10.026" target="_blank" rel="noopener">Eisenhauer 等，New response evaluation criteria in solid tumours: Revised RECIST guideline (v1.1)，Eur J Cancer 2009</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅ 阈值另经 recist.eortc.org 与 RECIST 1.1 fanbook 对照">题录已核</span></li>
+<li id="source-s2">[S2] <a href="https://doi.org/10.1200/JCO.2009.26.3541" target="_blank" rel="noopener">Wen 等，Updated Response Assessment Criteria for High-Grade Gliomas: RANO，J Clin Oncol 2010</a> <span class="source-status evidence-badge evidence-verified-text" aria-label="证据等级：原文已核" title="✅ 表 4 数值经原文 PDF 核对">原文已核</span></li>
+<li id="source-s3">[S3] <a href="https://doi.org/10.1016/S1470-2045%2815%2970057-4" target="_blank" rel="noopener">Lin 等，Response assessment criteria for brain metastases: proposal from the RANO group，Lancet Oncol 2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s7">[S7] <a href="https://doi.org/10.1093/annonc/mdv106" target="_blank" rel="noopener">DATECAN 乳腺癌 TTE 终点定义，Ann Oncol 2015</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s16">[S16] <a href="https://doi.org/10.1002/sim.2712" target="_blank" rel="noopener">Putter 等，Competing risks and multi-state models（tutorial），Stat Med 2007</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s17">[S17] <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719" target="_blank" rel="noopener">Austin 等，Introduction to the Analysis of Survival Data in the Presence of Competing Risks，Circulation 2016</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s20">[S20] <a href="https://doi.org/10.1161/CIRCOUTCOMES.110.957951" target="_blank" rel="noopener">Dafni，Landmark Analysis at the 25-Year Landmark Point，Circ Cardiovasc Qual Outcomes 2011</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅">题录已核</span></li>
+<li id="source-s39">[S39] <a href="https://doi.org/10.1093/eurheartj/ehu207" target="_blank" rel="noopener">Steyerberg &amp; Vergouwe，Towards better clinical prediction models: seven steps，Eur Heart J 2014</a> <span class="source-status evidence-badge evidence-verified-biblio" aria-label="证据等级：题录已核" title="✅（注：eht207 是错的）">题录已核</span></li>
+<li id="source-s58">[S58] <a href="https://doi.org/10.1201/b12290-19" target="_blank" rel="noopener">Bias Assessment in Progression-Free Survival Analysis，in *Interval-Censored Time-to-Event Data*（Chapman &amp; Hall/CRC，2012），章节</a> <span class="source-status evidence-badge evidence-pending" aria-label="证据等级：待核" title="⚠️ 专著章节，Crossref 核实题名/年份；非指南（§4.2.2）">待核</span></li></ol></section>
 <p class="lesson-related">跨方向继续：<a href="direction-radiomics-3-7.html">轨迹建模前的 delta 特征 →</a></p><nav class="lesson-pagination"><a href="direction-prognosis-4-1.html">← 上一课</a><a href="direction-prognosis-topics.html#subdir-details">九课目录</a><a href="direction-prognosis-4-3.html">下一课 →</a></nav>
 </main>
 <footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>

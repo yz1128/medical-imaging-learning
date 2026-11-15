@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "course_id": "5.8",
+  "objectives": [
+    "用 M_int、M_ext0、M_adapt 三个量定义域偏移代价、适配净收益与残余差距",
+    "从一张中心结果表手算三个 Δ，并说明为什么不能只看合并平均",
+    "为每个 Δ 配 95% CI，并把校准漂移与阈值漂移分开报告"
+  ],
+  "prerequisites": [
+    {
+      "label": "第 0 课：域偏移、外部验证与指标口径",
+      "href": "direction-domain-generalization-foundation.html#section-0"
+    },
+    {
+      "label": "5.1 预训练与微调：外部基线怎样建立",
+      "href": "direction-domain-generalization-5-1.html"
+    }
+  ],
+  "layers": [
+    {
+      "label": "理解概念",
+      "description": "先固定三个指标和它们的零点，避免把适配收益算成域偏移。",
+      "headings": [
+        "先分清：三个 Δ 的零点"
+      ]
+    },
+    {
+      "label": "动手核对",
+      "description": "用两个中心的构造结果表分解 Δ，再运行代码核对符号。",
+      "headings": [
+        "手算：一张中心结果表怎样分解",
+        "能运行的最小核对代码"
+      ]
+    },
+    {
+      "label": "研究扩展",
+      "description": "把不微调基线、配对 bootstrap、校准与亚组分析写进统一评价模板。",
+      "headings": [
+        "把 5.8 变成一次可复现练习"
+      ]
+    }
+  ]
+}
