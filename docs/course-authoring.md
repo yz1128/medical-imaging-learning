@@ -96,7 +96,7 @@ cd tests/js && npm test
 
 - 构建输出 `Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。
 - `--check` 输出 `check passed: 69 generated files match`。
-- 全量 Python 测试运行 81 项：80 项通过、1 项跳过（依赖外部数据集的 `VolumeTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
+- 全量 Python 测试运行 87 项：86 项通过、1 项跳过（依赖外部数据集的 `VolumeTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
 - 45/45 课程页都含三层路径、三类题与至少 3 行证据表；每条 claim 的 `location` 都能解析到真实文件与 `###` 标题。
 - 45/45 课程 extra 的 Python 代码块都能在临时目录中独立运行；生成页本地链接与锚点审计为 0 失败。
 - 新增样板课必须同时具备：三层路径、三类题、证据表和可点击来源；缺一项不算完成。证据台账扩表后至少重跑本节全部验收。
