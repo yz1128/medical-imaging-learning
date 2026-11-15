@@ -35,7 +35,7 @@
 
 ## 与页面的一致性
 
-`content/courses.json` 中每门课的 `claims_source` 都指向本文件。构建后每课页面至少渲染 3 行证据表；`build_site.py --check` 应保持 64 个生成文件一致。
+`content/courses.json` 中每门课的 `claims_source` 都指向本文件。构建后每课页面至少渲染 3 行证据表；`build_site.py --check` 应保持 69 个生成文件一致。
 
 ## 复核入口
 

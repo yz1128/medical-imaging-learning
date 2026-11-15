@@ -11,6 +11,7 @@ import markdown
 from bs4 import BeautifulSoup
 
 from course_catalog import courses_for, load_catalog
+from course_cards import load_course_cards, render_course_cards
 from lesson_materials import (
     classify_source_status,
     load_claims,
@@ -336,38 +337,40 @@ def render_claims(course_id: str, claims: list[dict] | None,
     )
 
 
-def validate_topics(catalog: dict, source_root: Path = ROOT) -> None:
-    """Keep the hand-maintained topics cards and the catalog from drifting apart."""
-    for direction in catalog["directions"]:
-        path = source_root / direction["topics_page"]
-        soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
-        cards = soup.select("#subdir-details article.subdir")
-        if len(cards) != 9:
-            raise ValueError(f"{path.name}: expected nine direction cards")
-        for course in courses_for(catalog, direction["number"]):
-            card = cards[course["order"] - 1]
-            expected_id = f'sub-{direction["number"]}-{course["order"]}'
-            if card.get("id") != expected_id:
-                raise ValueError(f"{path.name}: expected {expected_id}")
-            title = card.h3.get_text(" ", strip=True) if card.h3 else ""
-            if title != course["title"]:
-                raise ValueError(f"{path.name}#{expected_id}: title differs from courses.json")
-            scope = card.select_one(".subdir-scope")
-            scope_text = re.sub(r"^范围提示[：:]\s*", "", scope.get_text(" ", strip=True)) if scope else ""
-            if scope_text != course["scope"]:
-                raise ValueError(f"{path.name}#{expected_id}: scope differs from courses.json")
-            summary = {}
-            for paragraph in card.find_all("p", recursive=False):
-                match = re.match(r"^(一句话定位|必报指标|典型实现)\s*[：:]\s*(.*)$",
-                                 paragraph.get_text(" ", strip=True), re.S)
-                if match:
-                    summary[{"一句话定位": "position", "必报指标": "metrics",
-                             "典型实现": "implementation"}[match.group(1)]] = match.group(2).strip()
-            if summary != course["summary"]:
-                raise ValueError(f"{path.name}#{expected_id}: summary differs from courses.json")
-            cta = card.select_one(".lesson-start a")
-            if cta is None or cta.get("href") != course["page"]:
-                raise ValueError(f"{path.name}#{expected_id}: lesson CTA target is wrong")
+def render_topics_sections(catalog: dict, cards: dict[str, dict],
+                           direction_number: int) -> str:
+    courses = courses_for(catalog, direction_number)
+    links = "\n".join(
+        f'<a href="#sub-{course["id"].replace(".", "-")}">'
+        f'{course["id"]} {html.escape(course["title"], quote=False)}</a>'
+        for course in courses
+    )
+    return (
+        f'<nav class="subdir-index" aria-label="细分方向索引">\n{links}\n</nav>\n'
+        f'<div class="subdir-grid">\n{render_course_cards(catalog, cards, direction_number)}\n</div>'
+    )
+
+
+def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
+                      source_root: Path, out_root: Path) -> None:
+    page = direction["topics_page"]
+    source_path = source_root / "content" / "topic-pages" / page
+    try:
+        raw = source_path.read_bytes().decode("utf-8")
+    except OSError as exc:
+        raise ValueError(f"无法读取 topics 维护源 {source_path}: {exc}") from exc
+
+    start = "<!-- course-cards:start -->"
+    end = "<!-- course-cards:end -->"
+    if raw.count(start) != 1 or raw.count(end) != 1 or raw.index(start) >= raw.index(end):
+        raise ValueError(f"{page}: course-cards 标记缺失、重复或顺序错误")
+
+    sections = render_topics_sections(catalog, cards, direction["number"])
+    pattern = re.compile(re.escape(start) + r"[\s\S]*?" + re.escape(end))
+    updated, count = pattern.subn(lambda _: sections, raw, count=1)
+    if count != 1:
+        raise ValueError(f"{page}: course-cards 生成区域无法替换")
+    (Path(out_root) / page).write_bytes(updated.encode("utf-8"))
 
 
 def summary_html(course: dict) -> str:
@@ -595,7 +598,9 @@ def build_all(source_root: Path = ROOT, out_root: Path = ROOT,
     template_root = Path(template_root).resolve() if template_root else source_root / "templates"
     out_root.mkdir(parents=True, exist_ok=True)
     catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
-    validate_topics(catalog, source_root)
+    cards = load_course_cards(source_root)
+    for direction in catalog["directions"]:
+        build_topics_page(direction, catalog, cards, source_root, out_root)
     claims_data = load_claims(source_root, {course["id"] for course in catalog["courses"]})
     targets = section_targets(catalog, source_root)
     built = 0

@@ -67,7 +67,7 @@ def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
 
 - [ ] **Step 1: 在 `test_build_site.py` 增加临时内容副本测试**
 
-在文件顶部加入 `import shutil`，并在 `BuildTests` 中增加以下两个方法。测试复制构建所需的 `content/`、`docs/`、`templates/`、`assets/`、根 HTML/JS/CSS 和 Python 模块到临时目录；修改临时 `courses.json` 中 `1.1` 的标题、范围和摘要，同时把对应 taxonomy 稿中的 `## 1.1` 标题同步修改，使课程目录仍自洽。随后在临时目录构建，并断言标题同时出现在 topics 卡片、课程页、课程地图和搜索索引中；原项目文件哈希保持不变。
+在文件顶部加入 `import shutil`，并在 `BuildTests` 中增加以下三个方法。前两个测试复制构建所需的 `content/`、`docs/`、`templates/`、`assets/`、根 HTML/JS/CSS 和 Python 模块到临时目录；修改临时 `courses.json` 中 `1.1` 的标题、范围和摘要，同时把对应 taxonomy 稿中的 `## 1.1` 标题同步修改，使课程目录仍自洽。随后在临时目录构建，并断言标题同时出现在 topics 卡片、课程页、课程地图和搜索索引中；原项目文件哈希保持不变。第三个测试验证连续两次构建输出逐字节一致且五个 topics 维护源哈希不变。
 
 ```python
     def test_catalog_title_propagates_to_every_course_view(self):
@@ -86,15 +86,6 @@ def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
             course["summary"]["position"] = "测试用一句话定位。"
             catalog_path.write_text(
                 json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
-            manuscript = source / "docs" / "taxonomy" / "01-spatial.md"
-            manuscript.write_text(
-                manuscript.read_text(encoding="utf-8").replace(
-                    "## 1.1 器官与解剖结构分割",
-                    "## 1.1 器官与解剖结构分割（目录测试）",
-                    1,
-                ),
                 encoding="utf-8",
             )
             out = Path(tempfile.mkdtemp(prefix="study-catalog-output-"))
@@ -267,7 +258,7 @@ $env:STUDY_AI_CONFIG = Join-Path $env:TEMP 'study-stage2-ai.json'
 `content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。`content/topic-pages/` 中五个 topics 页的 `course-cards:start` / `course-cards:end` 标记之间是生成区域；标记之外保留各页手工维护的教学说明。构建从维护源生成根目录五个 `direction-*-topics.html`，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
 ```
 
-把 `AGENTS.md` 中「不要手改生成的 64 个页面」改为「不要手改生成的 69 个页面」；把 `AGENTS.md`、`docs/course-authoring.md` 和 `docs/research-evidence/README.md` 中 `64 generated files match` 或「64 个生成文件一致」改为 69；把 `AGENTS.md` 与 `docs/course-authoring.md` 中「11 个手工页面 + 2 个通用生成页面」改为「6 个手工页面 + 7 个通用生成页面」。其余内容保持原样，不改写证据等级、测试计数或历史状态。
+把 `AGENTS.md` 中「不要手改生成的 64 个页面」改为「不要手改生成的 69 个页面」；把 `AGENTS.md` 的「标题对不上正文 h3 时构建直接失败」改为「教学层标题对不上正文 h3 时构建直接失败」，因为课程展示标题已与源稿章节标题解绑。把 `AGENTS.md`、`docs/course-authoring.md` 和 `docs/research-evidence/README.md` 中 `64 generated files match` 或「64 个生成文件一致」改为 69；把 `AGENTS.md` 与 `docs/course-authoring.md` 中「11 个手工页面 + 2 个通用生成页面」改为「6 个手工页面 + 7 个通用生成页面」。其余内容保持原样，不改写证据等级、测试计数或历史状态。
 
 ### Task 4: 重建生成页并完成验收
 

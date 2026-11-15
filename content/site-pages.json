@@ -1,11 +1,6 @@
 {
   "schema_version": 1,
   "static_pages": [
-    "direction-classification-topics.html",
-    "direction-domain-generalization-topics.html",
-    "direction-prognosis-topics.html",
-    "direction-radiomics-topics.html",
-    "direction-segmentation-topics.html",
     "evolution.html",
     "index.html",
     "library.html",
@@ -14,7 +9,12 @@
     "viewer.html"
   ],
   "generated_pages": [
+    "direction-classification-topics.html",
     "direction-courses.html",
+    "direction-domain-generalization-topics.html",
+    "direction-prognosis-topics.html",
+    "direction-radiomics-topics.html",
+    "direction-segmentation-topics.html",
     "glossary.html"
   ]
 }

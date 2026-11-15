@@ -17,22 +17,9 @@ def normalize_title(text: str) -> str:
     return re.sub(r"^子方向[一二三四五六七八九十]+[：:]\s*", "", text).strip()
 
 
-def title_key(text: str) -> str:
-    return re.sub(r"[\s（）()：:**]", "", normalize_title(text))
-
-
 def _require(condition: bool, message: str) -> None:
     if not condition:
         raise ValueError(message)
-
-
-def _manuscript_sections(manuscript: str, direction_number: int) -> dict[str, str]:
-    sections = {}
-    for match in re.finditer(r"(?m)^## (\d+\.\d+) (.+)$", manuscript):
-        code, title = match.groups()
-        if code.startswith(f"{direction_number}."):
-            sections[code] = title
-    return sections
 
 
 def load_catalog(path: Path = CATALOG, root: Path = ROOT) -> dict:
@@ -71,16 +58,19 @@ def validate_catalog(data: dict, root: Path = ROOT) -> dict:
                      f"方向 {number} 缺少 {key}")
         _require((root / direction["source"]).is_file(),
                  f"方向 {number} 的源稿不存在: {direction['source']}")
-        _require((root / direction["topics_page"]).is_file(),
-                 f"方向 {number} 的九课目录不存在: {direction['topics_page']}")
+        topics_source = root / "content" / "topic-pages" / direction["topics_page"]
+        _require(topics_source.is_file(),
+                 f"方向 {number} 的九课目录维护源不存在: {topics_source}")
         direction_by_number[number] = direction
 
     seen_ids = set()
     orders = {number: set() for number in direction_by_number}
     pages = set()
-    manuscripts = {
-        number: _manuscript_sections(
-            (root / direction["source"]).read_text(encoding="utf-8"), number)
+    sections = {
+        number: set(re.findall(
+            rf"(?m)^## ({number}\.[1-9]) ",
+            (root / direction["source"]).read_text(encoding="utf-8"),
+        ))
         for number, direction in direction_by_number.items()
     }
     for course in courses:
@@ -128,9 +118,7 @@ def validate_catalog(data: dict, root: Path = ROOT) -> dict:
                  f"{course_id} 的 body_source 必须与方向源稿一致")
         section = course.get("body_section")
         _require(section == course_id, f"{course_id} 的 body_section 必须等于课程 ID")
-        _require(section in manuscripts[number], f"源稿缺少 {course_id} 章节")
-        _require(title_key(manuscripts[number][section]).startswith(title_key(course["title"])),
-                 f"{course_id} 的标题与源稿章节标题不一致")
+        _require(section in sections[number], f"源稿缺少 {course_id} 章节")
         extra = course.get("extra_source")
         _require(extra is None or (isinstance(extra, str) and (root / extra).is_file()),
                  f"{course_id} 的 extra_source 不存在: {extra!r}")

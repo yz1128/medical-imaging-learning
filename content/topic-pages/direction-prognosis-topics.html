@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>预后预测：从基线信息推断之后会发生什么 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section class="deep-lesson"><p><a href="direction-prognosis.html#subdirections">← 返回预后预测：从基线信息推断之后会发生什么</a></p><h1>预后预测：从基线信息推断之后会发生什么：九个细分方向</h1></section>
+<section id="subdirections" class="deep-lesson">
+<h2>九个细分方向</h2>
+<p>同一个「预后预测」下面其实藏着九个不同的问题：有的问还能活多久，有的问什么时候复发，有的问药有没有效，还有的问模型报出的数字能不能信。它们共用同一块地基——结局定义、时间原点、删失规则；地基换一块，所有指标就不再可比。所以读下面这张表时，先看每行的「指标」，再看「方法」。</p>
+<h3>先记住三件事</h3>
+<ul>
+<li><strong>先写死结局，再谈模型。</strong>OS 的时间原点是随机化日或治疗首日，RFS 是手术日，PFS 是随机化日或治疗首日；「影像学可疑但未达标准」一律不算事件 [S1][S2]。</li>
+<li><strong>删失不是缺失，但死亡在竞争风险里也不是删失。</strong>病人随访到某天还没出事，这段信息照样进模型；可「死于其他原因」会挡住复发被观察到，此时必须按竞争事件处理、报 CIF，而不是 1−KM [S17]。</li>
+<li><strong>性能要拆开看。</strong>C-index 只管排序，校准才管「预测 80% 的那组人是不是真的 80%」；删失多时 Harrell C 与 Uno C 会给出不同答案，两个都要报 [S31][S32]。</li>
+</ul>
+<h3>九个子方向一览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>子方向</th><th>一句话定义</th><th>必报指标</th><th>代表方法</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>生存分析</td><td>用基线信息预测「活多久」，并说明预测有多可信</td><td>C-index（Harrell + Uno）、时间依赖 AUC、校准</td><td>Cox [S9]；DeepSurv [S10]；RSF [S11]</td><td>[S9][S31][S32][S33]</td></tr>
+<tr><td>复发与进展</td><td>治疗或手术后何时复发、进展，模式如何区分</td><td>事件数与删失原因、反向 KM 中位随访、CIF</td><td>RECIST 1.1 [S1]；RANO [S2]；DATECAN 定义字典 [S7]</td><td>[S1][S2][S7][S58]</td></tr>
+<tr><td>治疗反应</td><td>治疗有没有效，以及能否只用治疗前信息预测反应</td><td>反应率 + 95% CI、AUC + 校准、判读一致性</td><td>RECIST 1.1 / iRECIST [S1][S4]；CTNeoBC 的 pCR 口径 [S6]</td><td>[S1][S4][S6]</td></tr>
+<tr><td>纵向轨迹建模</td><td>把多时点测量当过程而非快照，建模「轨迹到结局」</td><td>测量次数与间隔分布、动态预测 AUC/Brier</td><td>joint model [S13][S14]；landmark Cox [S20]</td><td>[S13][S14][S20]</td></tr>
+<tr><td>竞争风险与多状态</td><td>死亡会挡住复发被观察到时，概率怎么算才不算错</td><td>CIF（Aalen–Johansen）、原因别与次分布 HR 并列</td><td>Fine–Gray [S15]；多状态模型 [S16]</td><td>[S15][S16][S17]</td></tr>
+<tr><td>混杂与因果</td><td>分清「预测关联」与「因果效应」，观察数据下尽量靠近因果</td><td>权重分布、SMD balance 表、E-value</td><td>IPTW / 边际结构模型 [S37]；目标试验模拟 [S38]</td><td>[S37][S38][S54]</td></tr>
+<tr><td>验证设计</td><td>判断报出的性能是真性能，还是对自己数据的记忆</td><td>训练/验证事件数、性能差 Δ、校准斜率与截距</td><td>嵌套 CV [S23]；时间外推 [S40]；TRIPOD+AI [S25]</td><td>[S23][S25][S39][S40]</td></tr>
+<tr><td>临床效用</td><td>模型比「全治」或「全不治」多带来多少净收益</td><td>净收益曲线、阈值概率区间、切点稳定性</td><td>DCA [S28]；NRI / IDI [S29][S30]</td><td>[S28][S29][S30]</td></tr>
+<tr><td>试验富集</td><td>用模型挑人入组，让试验更小更快，代价是什么</td><td>标志物阳性率、富集前后 N 与效应量、效能</td><td>marker-based / marker-strategy 设计 [S43][S44]；靶向设计效率 [S45]</td><td>[S6][S43][S44][S45]</td></tr>
+</tbody>
+</table></div>
+<h3>最容易踩的坑</h3>
+<ul>
+<li>只报 Harrell C，或把训练集算出的 C-index 当成验证集性能 [S32]；另外「深度生存模型比 Cox 高不到 0.02 C-index」在文档里只是量级判断，标 <strong>⚠️ 待核</strong>，不能当结论抄 [S10][S11]。</li>
+<li>把同一机构的随机划分写成「外部验证」——那只是内部验证，不检验跨中心或跨时间的泛化能力 [S39][S40]。</li>
+<li>用 1−KM 算复发率：它把「死于其他原因」当删失，隐含这些人以后仍会复发，因此系统性高估累积发生率 [S17][S15]。</li>
+<li>把进展日期直接记成「发现进展的那次扫描日」：事件时间被系统性往后推，复查间隔越长偏得越多 [S58]。</li>
+<li>把 pCR 的个体层面关联当成「药物有效」的证据：CTNeoBC 中试验层面 pCR 提升与 EFS 提升的 R²=0.03（95% CI 0.00–0.25）[S6]。</li>
+</ul>
+<p>本表数值与结论来自项目分类文档 docs/taxonomy/04-longitudinal.md，标 ⚠️ 的为待核项。</p>
+</section>
+<section id="subdir-details" class="deep-lesson">
+<div class="section-head">
+<span class="kicker">SUB-DIRECTIONS</span>
+<h2>细分方向：本方向下的 9 条主线</h2>
+<p>本节把「预后预测」拆成 9 条可独立开题的主线，每条给一句话定位、必报指标与典型实现；文中 <code>[S#]</code> 均可点到本页末尾「参考来源」的对应条目。</p>
+</div>
+<!-- course-cards:start -->
+<!-- course-cards:end -->
+</section>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

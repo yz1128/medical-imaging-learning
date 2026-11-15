@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
+
+import build_site
 
 ROOT = Path(__file__).resolve().parent
 STALE = "Dice 对 3 mm 病灶几乎无感知"
@@ -36,19 +39,22 @@ class DiceConsistencyTests(unittest.TestCase):
         self.assertEqual(course["scope"], SCOPE)
 
     def test_topics_card_and_generated_lesson_share_the_same_scope(self):
-        topics = read("direction-segmentation-topics.html")
-        card = re.search(
-            r'<article class="subdir" id="sub-1-2">[\s\S]*?'
-            r'<p class="subdir-scope">范围提示：([^<]+)</p>',
-            topics,
-        )
-        self.assertIsNotNone(card)
-        self.assertEqual(card.group(1), SCOPE)
+        with tempfile.TemporaryDirectory(prefix="study-scope-build-") as temp:
+            out = Path(temp)
+            build_site.build(ROOT, out)
+            topics = (out / "direction-segmentation-topics.html").read_text(encoding="utf-8")
+            card = re.search(
+                r'<article class="subdir" id="sub-1-2">[\s\S]*?'
+                r'<p class="subdir-scope">范围提示：([^<]+)</p>',
+                topics,
+            )
+            self.assertIsNotNone(card)
+            self.assertEqual(card.group(1), SCOPE)
 
-        lesson = read("direction-segmentation-1-2.html")
-        scope = re.search(r'<p class="lesson-scope">范围提示：([^<]+)</p>', lesson)
-        self.assertIsNotNone(scope)
-        self.assertEqual(scope.group(1), SCOPE)
+            lesson = (out / "direction-segmentation-1-2.html").read_text(encoding="utf-8")
+            scope = re.search(r'<p class="lesson-scope">范围提示：([^<]+)</p>', lesson)
+            self.assertIsNotNone(scope)
+            self.assertEqual(scope.group(1), SCOPE)
 
     def test_reviewed_worked_example_remains_in_the_manuscript(self):
         manuscript = (ROOT / "docs" / "taxonomy" / "01-spatial.md").read_text(encoding="utf-8")

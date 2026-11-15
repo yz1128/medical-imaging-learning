@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图像分割：逐像素标出器官与病灶 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section class="deep-lesson"><p><a href="direction-segmentation.html#subdirections">← 返回图像分割：逐像素标出器官与病灶</a></p><h1>图像分割：逐像素标出器官与病灶：九个细分方向</h1></section>
+<section id="subdirections" class="deep-lesson">
+<h2>九个细分方向</h2>
+<p>分割在科研里不是一个任务，而是一族：标的换（器官、病灶、血管、整个病例）、标注预算换（全监督、涂鸦、点几下）、评价对象换（体素、病灶、病例、中心），任意换一项，指标口径、数据条件和基线就整套换掉。所以本项目把它拆成九个子方向，每个都能直接落成一个可复现的实验。</p>
+<h3>先记住三件事</h3>
+<ul>
+<li>体素级指标必须同时报 per-case 均值 ± 标准差与中位数 / IQR：分割指标的分布右偏，只报均值会掩盖少数崩坏的病例。</li>
+<li>报 Dice 之前先写死聚合口径：pooled foreground Dice 把整例前景体素合并算一个（分母是前景总体素），per-lesion 聚合是逐灶算完再取均值或中位数，还要声明漏掉的灶记 0 还是剔除；两者不可混报 [S6]。</li>
+<li>空 GT 处理、病灶匹配规则、HD95 的百分位与 spacing 必须跟着指标一起写，少写一条数字就不可比 [S6]。</li>
+</ul>
+<h3>九个子方向一览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子方向</th>
+<th>一句话定义</th>
+<th>必报指标</th>
+<th>代表方法</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>器官与解剖结构分割</td>
+<td>逐体素分肝、脾、肾等器官，多类含背景</td>
+<td>per-organ Dice、HD95、NSD、器官检出率</td>
+<td>nnU-Net [S1]、TotalSegmentator [S3]</td>
+<td>[S3][S4]</td>
+</tr>
+<tr>
+<td>病灶 / 肿瘤分割</td>
+<td>只标病灶掩膜，前景极小、可多发、可缺失</td>
+<td>分层 lesion recall、FP/case、Dice 并列</td>
+<td>nnU-Net cascade [S1]、Swin UNETR [S12]</td>
+<td>[S1][S12]</td>
+</tr>
+<tr>
+<td>病例级 3D 分割</td>
+<td>一整例体数据的完整 3D 掩膜，跨切片一致</td>
+<td>全例 Dice/HD95、接缝表面误差、层间抖动</td>
+<td>高斯加权滑窗 [S2]、MONAI 推理器 [S8]</td>
+<td>[S2][S8]</td>
+</tr>
+<tr>
+<td>弱监督与半监督</td>
+<td>少量密集标注加大量无标注或弱标注</td>
+<td>Dice 对标注比例曲线、伪标签 precision</td>
+<td>Mean Teacher [S15]、UA-MT [S16]</td>
+<td>[S15][S16]</td>
+</tr>
+<tr>
+<td>交互式与提示式分割</td>
+<td>给点、框、涂鸦，多轮交互修出掩膜</td>
+<td>IoU–点击数曲线、NoC@85/90、单轮延迟</td>
+<td>RITM [S21]、MedSAM [S24]</td>
+<td>[S21][S24]</td>
+</tr>
+<tr>
+<td>不确定性估计与失败检测</td>
+<td>掩膜之外再输出不确定性或失败概率</td>
+<td>ECE、失败检出 AUROC、风险-覆盖率曲线</td>
+<td>MC dropout [S28]、Deep ensembles [S29]</td>
+<td>[S28][S29]</td>
+</tr>
+<tr>
+<td>管状与拓扑约束结构</td>
+<td>血管、气道、神经，要求连通与分支正确</td>
+<td>clDice、Betti 误差、HD95、分支数误差</td>
+<td>clDice [S34]、Skeleton Recall Loss [S35]</td>
+<td>[S34][S35]</td>
+</tr>
+<tr>
+<td>检测-分割级联</td>
+<td>先出候选框，再在原分辨率 ROI 内分割</td>
+<td>端到端 lesion recall、FP/case、漏检归因</td>
+<td>nnDetection [S39]、Mask R-CNN [S38]</td>
+<td>[S39][S38]</td>
+</tr>
+<tr>
+<td>跨中心稳健分割</td>
+<td>多中心多协议输入，未见中心性能可预期</td>
+<td>逐中心 Dice、最差中心 Dice、ΔDice</td>
+<td>TENT [S42]、FedDG [S41]</td>
+<td>[S41][S42]</td>
+</tr>
+</tbody>
+</table></div>
+<h3>最容易踩的坑</h3>
+<ul>
+<li>pooled Dice 看不见漏灶：一例 5 个肝转移灶、整块漏掉一个 3 mm 小灶，其余完全重合时 pooled Dice 是 0.99942，per-lesion 均值只有 0.80，而该灶自身 Dice 为 0 [S6]。</li>
+<li>跨协议平均 HD95 是没有意义的数字：HD95 在厚层病例上系统性偏大，只能按 ≤1 mm 与 ≥5 mm 分层报 ΔDice 和 through-plane HD95 [S3]。</li>
+<li>级联会被第一阶段锁死：检测 recall 0.8 时，第二阶段分割再准，端到端 recall 也只有 0.8，所以要报两阶段的漏检归因 [S39]。</li>
+<li>跨中心合并成一个平均 Dice 会掩盖最差中心，必须逐中心报，给最差中心和 ΔDice，并带 no-adaptation 基线 [S41]。</li>
+<li>缺口照实写：Betti matching、追踪式方法的原始论文未取得可引用来源（文档标 ❌ / ⚠️待核），风格增广、个性化联邦也是 ⚠️待核，不能当结论写（见文档 §3）。</li>
+</ul>
+<p>本表数值与结论来自项目分类文档 docs/taxonomy/01-spatial.md，标 ⚠️ 的为待核项。</p>
+</section>
+<section id="subdir-details" class="deep-lesson">
+<div class="section-head">
+<span class="kicker">SUB-DIRECTIONS</span>
+<h2>细分方向：本方向下的 9 条主线</h2>
+<p>本节把「图像分割」拆成 9 条可独立开题的主线，每条给一句话定位、必报指标与典型实现；文中 <code>[S#]</code> 均可点到本页末尾「参考来源」的对应条目。</p>
+</div>
+<!-- course-cards:start -->
+<!-- course-cards:end -->
+</section>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

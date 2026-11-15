@@ -19,7 +19,11 @@
 
 ## 1.1 公开页面注册表
 
-手工维护的 11 个页面与 2 个通用生成页面列在 `content/site-pages.json`；课程页、方向概览、章节和目录页面从 `content/courses.json` 派生。`site_catalog.page_names()` 合并两者，笔记、AI 草稿和构建校验使用同一页面集合。新增页面后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
+6 个手工页面与 7 个通用生成页面列在 `content/site-pages.json`；五个 topics 页的手工正文来自 `content/topic-pages/`，课程页、方向概览、章节和目录页面从 `content/courses.json` 派生。`site_catalog.page_names()` 合并页面注册表与课程目录，笔记、AI 草稿和构建校验使用同一页面集合。新增页面后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
+
+## 1.2 课程目录与 topics 页
+
+`content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。五个 `content/topic-pages/direction-*-topics.html` 保存手工维护的导言、对照表和其他教学说明，其中的 `course-cards:start` / `course-cards:end` 标记之间是生成区域。构建会生成根目录五个 topics 页，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
 
 ## 2. 新增一节课的教学层
 
@@ -91,7 +95,7 @@ cd tests/js && npm test
 验收标准：
 
 - 构建输出 `Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。
-- `--check` 输出 `check passed: 64 generated files match`。
+- `--check` 输出 `check passed: 69 generated files match`。
 - 全量 Python 测试运行 81 项：80 项通过、1 项跳过（依赖外部数据集的 `VolumeTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
 - 45/45 课程页都含三层路径、三类题与至少 3 行证据表；每条 claim 的 `location` 都能解析到真实文件与 `###` 标题。
 - 45/45 课程 extra 的 Python 代码块都能在临时目录中独立运行；生成页本地链接与锚点审计为 0 失败。

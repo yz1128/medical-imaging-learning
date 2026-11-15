@@ -1,0 +1,855 @@
+{
+  "schema_version": 1,
+  "cards": {
+    "1.1": {
+      "pitfall": "食管、肾上腺体素占比极小，macro Dice 被肝脾主导，104 结构 0.943 仍掩盖小器官失败 [S3]",
+      "reproduction": "AMOS + nnU-Net 3d_fullres，报 macro Dice、最差 3 器官、器官检出率 [S4]",
+      "sources": [
+        {
+          "label": "[S1]",
+          "href": "direction-segmentation.html#ref-s1"
+        },
+        {
+          "label": "[S3]",
+          "href": "direction-segmentation.html#ref-s3"
+        },
+        {
+          "label": "[S4]",
+          "href": "direction-segmentation.html#ref-s4"
+        }
+      ]
+    },
+    "1.2": {
+      "pitfall": "5 灶病例漏 3mm 灶：pooled Dice 仍 0.99942，per-lesion 均值仅 0.80 [S6]",
+      "reproduction": "LiTS 肝肿瘤 + nnU-Net 3d_fullres，报分层 lesion recall 与 FP/case [S10]",
+      "sources": [
+        {
+          "label": "[S1]",
+          "href": "direction-segmentation.html#ref-s1"
+        },
+        {
+          "label": "[S12]",
+          "href": "direction-segmentation.html#ref-s12"
+        },
+        {
+          "label": "[S6]",
+          "href": "direction-segmentation.html#ref-s6"
+        },
+        {
+          "label": "[S10]",
+          "href": "direction-segmentation.html#ref-s10"
+        }
+      ]
+    },
+    "1.3": {
+      "pitfall": "接缝伪影在整例 Dice 上几乎不可见，却在肠壁处断裂；重叠率 0.25 与 0.75 差异大于换模型 [S2]",
+      "reproduction": "AMOS 子集 + nnU-Net 高斯滑窗，对照 overlap{0.25,0.5,0.75}×{均匀,高斯} [S8]",
+      "sources": [
+        {
+          "label": "[S2]",
+          "href": "direction-segmentation.html#ref-s2"
+        },
+        {
+          "label": "[S8]",
+          "href": "direction-segmentation.html#ref-s8"
+        }
+      ]
+    },
+    "1.4": {
+      "pitfall": "标注极少时一致性约束推动「自信地一致错」，难类先崩；5% 与 20% 标注下方法排序常反转 [S15]",
+      "reproduction": "LA/AMOS 子集取 5%、10% 标注，上界全监督、方法位 MT/UA-MT，报标注比例曲线 [S16]",
+      "sources": [
+        {
+          "label": "[S15]",
+          "href": "direction-segmentation.html#ref-s15"
+        },
+        {
+          "label": "[S16]",
+          "href": "direction-segmentation.html#ref-s16"
+        }
+      ]
+    },
+    "1.5": {
+      "pitfall": "从 GT 生成点击的模拟器直接决定测试分，提升多来自模拟器；首点 IoU 高而 NoC 不降＝不会听提示",
+      "reproduction": "AMOS 切片化为交互任务，跑 RITM/FocalClick 权重，报 NoC@85/90 与首点 IoU [S21]",
+      "sources": [
+        {
+          "label": "[S21]",
+          "href": "direction-segmentation.html#ref-s21"
+        },
+        {
+          "label": "[S24]",
+          "href": "direction-segmentation.html#ref-s24"
+        }
+      ]
+    },
+    "1.6": {
+      "pitfall": "MC dropout 对分布内错误几乎不敏感，只在分布外才拉开；体素级与病例级 ECE 口径差很多 [S28]",
+      "reproduction": "AMOS 子集：单模型 vs 5-model ensemble vs MC dropout，报 ECE 与病例级 AUROC [S29]",
+      "sources": [
+        {
+          "label": "[S28]",
+          "href": "direction-segmentation.html#ref-s28"
+        },
+        {
+          "label": "[S29]",
+          "href": "direction-segmentation.html#ref-s29"
+        }
+      ]
+    },
+    "1.7": {
+      "pitfall": "2 体素粗血管断 5 体素，Dice 几乎不动而 Betti 误差 +1；β1 太贵，多数论文只报 β0 [S36]",
+      "reproduction": "血管/气道 3D 集，nnU-Net 无约束 vs +clDice，报 β0 误差与断裂病例比例 [S34]",
+      "sources": [
+        {
+          "label": "[S34]",
+          "href": "direction-segmentation.html#ref-s34"
+        },
+        {
+          "label": "[S35]",
+          "href": "direction-segmentation.html#ref-s35"
+        },
+        {
+          "label": "[S36]",
+          "href": "direction-segmentation.html#ref-s36"
+        }
+      ]
+    },
+    "1.8": {
+      "pitfall": "端到端被第一阶段锁死：检测 recall 0.8 则上限 0.8，只报分割阶段 Dice 制造错觉 [S39]",
+      "reproduction": "LiTS：nnDetection 出框 + nnU-Net 分 ROI，对照单阶段全图，报 recall 与 FP/case [S39]",
+      "sources": [
+        {
+          "label": "[S39]",
+          "href": "direction-segmentation.html#ref-s39"
+        },
+        {
+          "label": "[S38]",
+          "href": "direction-segmentation.html#ref-s38"
+        }
+      ]
+    },
+    "1.9": {
+      "pitfall": "合并各中心报平均 Dice 掩盖最差中心；缺 no-adaptation 基线的提升可能只是训练配方差异 [S41]",
+      "reproduction": "AMOS 多中心 + 外部中心，基线 no-adaptation nnU-Net，报逐中心 Dice 与最差中心 [S41]",
+      "sources": [
+        {
+          "label": "[S42]",
+          "href": "direction-segmentation.html#ref-s42"
+        },
+        {
+          "label": "[S41]",
+          "href": "direction-segmentation.html#ref-s41"
+        }
+      ]
+    },
+    "2.1": {
+      "pitfall": "患病率0.5%的体检人群里特异度0.98仍等于每千人20个假阳，复核产能直接爆；只报AUC不报R2/R3工作点，上线时无阈值可选 [S21]",
+      "reproduction": "NIH ChestX-ray14 [S3] 单标签（Pneumonia/Effusion），ResNet-50 从头训练对照迁移学习，patient-level 划分，报 Sens@0.90 下的 Spec、AUC、AUPRC [S3]",
+      "sources": [
+        {
+          "label": "[S3]",
+          "href": "direction-classification.html#ref-s3"
+        },
+        {
+          "label": "[S28]",
+          "href": "direction-classification.html#ref-s28"
+        },
+        {
+          "label": "[S21]",
+          "href": "direction-classification.html#ref-s21"
+        }
+      ]
+    },
+    "2.2": {
+      "pitfall": "把“未标注”当负例：缺失率高的标签（如 Fracture）被系统性低估，AUPRC 差是标签问题不是模型问题；每标签共用一个 0.5 则稀有标签召回恒为0 [S1]",
+      "reproduction": "CheXpert [S1] 自带 uncertainty 标签与专家标注测试集，DenseNet-121+BCE，三组对照：丢弃未知 / u-Ones / 掩码损失 [S1][S2]",
+      "sources": [
+        {
+          "label": "[S1]",
+          "href": "direction-classification.html#ref-s1"
+        },
+        {
+          "label": "[S2]",
+          "href": "direction-classification.html#ref-s2"
+        }
+      ]
+    },
+    "2.3": {
+      "pitfall": "名义 softmax 却拿 QWK 当主指标，模型没利用顺序、QWK 显著吃亏，被误读成“不如人”；序数输出是累积概率，当类别概率用会出自相矛盾的 P(≥2)>P(≥1) [S44]",
+      "reproduction": "ISUP 5 级合并成 3 类（GG1 / GG2-3 / GG4-5）控样本量，ResNet-50+名义 CE 对照 CORAL 序数头，主指标 QWK 与“±1 级内”比例 [S44][S45]",
+      "sources": [
+        {
+          "label": "[S44]",
+          "href": "direction-classification.html#ref-s44"
+        },
+        {
+          "label": "[S45]",
+          "href": "direction-classification.html#ref-s45"
+        }
+      ]
+    },
+    "2.4": {
+      "pitfall": "随机采样 k 个 patch，k 一变 AUC 就变，不报 k 不可复现；阳性区域仅占切片 0.1% 时 max 池化只学会“找到那一块”，早期微小病灶泛化即崩 [S8][S11]",
+      "reproduction": "Camelyon16 [S8] slide 级标签，ImageNet 预训练 ResNet-50 提特征 + ABMIL 池化，报 slide 级与患者级 AUC 及病灶级 FROC，对照 max / ABMIL / TransMIL [S8][S11]",
+      "sources": [
+        {
+          "label": "[S11]",
+          "href": "direction-classification.html#ref-s11"
+        },
+        {
+          "label": "[S13]",
+          "href": "direction-classification.html#ref-s13"
+        },
+        {
+          "label": "[S8]",
+          "href": "direction-classification.html#ref-s8"
+        }
+      ]
+    },
+    "2.5": {
+      "pitfall": "max 聚合随实例数 n 系统性抬高（E[max]≈μ+σ√(2ln n)），检查多的人被系统性判阳，且与重症混杂；把切片级阈值直接套到患者级，特异度立刻灾难 [S8]",
+      "reproduction": "Camelyon16 [S8] 冻结 ABMIL 的 patch 概率，离线换 6 种聚合算子复算患者级指标，并同时报 slide AUC / lesion FROC / patient AUC 与 ΔAUC 的 bootstrap CI [S8][S9]",
+      "sources": [
+        {
+          "label": "[S15]",
+          "href": "direction-classification.html#ref-s15"
+        },
+        {
+          "label": "[S8]",
+          "href": "direction-classification.html#ref-s8"
+        },
+        {
+          "label": "[S9]",
+          "href": "direction-classification.html#ref-s9"
+        }
+      ]
+    },
+    "2.6": {
+      "pitfall": "只报 AUC：focal/重加权主要改高分段，AUC 常只动 0.001 而 AUPRC 动 0.05，直接判“没用”；重加权后概率不再校准，再沿用 0.5 阈值即灾难 [S20][S22]",
+      "reproduction": "NIH ChestX-ray14 [S3] 的稀有标签（Hernia），BCE 基线对照 focal(γ=2) / CB / LDAM-DRW / logit adjustment，报 macro-AUPRC + 每类 AP + ECE [S3][S16]",
+      "sources": [
+        {
+          "label": "[S16]",
+          "href": "direction-classification.html#ref-s16"
+        },
+        {
+          "label": "[S19]",
+          "href": "direction-classification.html#ref-s19"
+        },
+        {
+          "label": "[S20]",
+          "href": "direction-classification.html#ref-s20"
+        },
+        {
+          "label": "[S22]",
+          "href": "direction-classification.html#ref-s22"
+        },
+        {
+          "label": "[S3]",
+          "href": "direction-classification.html#ref-s3"
+        }
+      ]
+    },
+    "2.7": {
+      "pitfall": "ECE 对分箱数敏感：同一模型 10 箱与 15 箱能报出 0.02 与 0.09 两个结论相反的值；总 ECE 0.03 但患病率 0.5% 的类可达 0.25，临床后果全在尾部 [S23]",
+      "reproduction": "CheXpert [S1] 或 NIH 单标签任务，切 train/val/calib/test 四段，对照无校准 / 温度缩放 / 等渗回归，报 10 与 15 分箱两个 ECE + Brier + AUC [S1][S23]",
+      "sources": [
+        {
+          "label": "[S22]",
+          "href": "direction-classification.html#ref-s22"
+        },
+        {
+          "label": "[S27]",
+          "href": "direction-classification.html#ref-s27"
+        },
+        {
+          "label": "[S23]",
+          "href": "direction-classification.html#ref-s23"
+        },
+        {
+          "label": "[S1]",
+          "href": "direction-classification.html#ref-s1"
+        }
+      ]
+    },
+    "2.8": {
+      "pitfall": "忠实性≠有效性：完全不忠实的 saliency 也能在 pointing game 拿高分，因为病灶本身显著；224 输入配 7×7 目标层先天不到像素级；读者研究无洗脱期则被记忆效应抬高 [S30][S31]",
+      "reproduction": "CheXpert 无框不可用，改用 NIH [S3] 8 个带框病种子集做 pointing game，对照随机热图 / 中心高斯；读者研究取 3 人 × 100 例两条件交叉、洗脱≥4 周 [S3]",
+      "sources": [
+        {
+          "label": "[S29]",
+          "href": "direction-classification.html#ref-s29"
+        },
+        {
+          "label": "[S30]",
+          "href": "direction-classification.html#ref-s30"
+        },
+        {
+          "label": "[S31]",
+          "href": "direction-classification.html#ref-s31"
+        },
+        {
+          "label": "[S3]",
+          "href": "direction-classification.html#ref-s3"
+        }
+      ]
+    },
+    "2.9": {
+      "pitfall": "探针与微调的学习率/epoch 预算不同就是不公平比较；小数据上全量微调“更好”常是反复调超参过拟合测试集，须嵌套 CV；微调后 AUC 不变而 ECE 从 0.05 涨到 0.20 [S38][S22]",
+      "reproduction": "Camelyon16 [S8] 或 CheXpert [S1]，编码器取 RadImageNet 预训练 ResNet-50 [S38]，探针/全量/LoRA × 标签比例 1%/10%/100%，报 AUC-AUPRC 曲线与 GPU 小时 [S8][S38]",
+      "sources": [
+        {
+          "label": "[S38]",
+          "href": "direction-classification.html#ref-s38"
+        },
+        {
+          "label": "[S39]",
+          "href": "direction-classification.html#ref-s39"
+        },
+        {
+          "label": "[S22]",
+          "href": "direction-classification.html#ref-s22"
+        },
+        {
+          "label": "[S8]",
+          "href": "direction-classification.html#ref-s8"
+        },
+        {
+          "label": "[S1]",
+          "href": "direction-classification.html#ref-s1"
+        }
+      ]
+    },
+    "3.1": {
+      "pitfall": "PyRadiomics FBS 与 IBSI 不同：bin 从 0 起等距、floor 语义，同 binWidth=25 值不同 [S8]",
+      "reproduction": "IBSI 数字体模 + CT 体模跑本机链，PyRadiomics 与 MIRP 互校、逐特征比 value/tol. [S3][S53]",
+      "sources": [
+        {
+          "label": "[S3]",
+          "href": "direction-radiomics.html#ref-s3"
+        },
+        {
+          "label": "[S4]",
+          "href": "direction-radiomics.html#ref-s4"
+        },
+        {
+          "label": "[S6]",
+          "href": "direction-radiomics.html#ref-s6"
+        },
+        {
+          "label": "[S53]",
+          "href": "direction-radiomics.html#ref-s53"
+        },
+        {
+          "label": "[S8]",
+          "href": "direction-radiomics.html#ref-s8"
+        }
+      ]
+    },
+    "3.2": {
+      "pitfall": "只报 Dice 0.9 就说分割够好——纹理特征仍可能漂移 20%+ ⚠️，量级须本队列实测 [S16]",
+      "reproduction": "≥3 名读者 × ≥20 例独立勾画，逐特征算 ICC(2,1)+95%CI，先看失效特征比例与 Dice [S17][S18]",
+      "sources": [
+        {
+          "label": "[S17]",
+          "href": "direction-radiomics.html#ref-s17"
+        },
+        {
+          "label": "[S18]",
+          "href": "direction-radiomics.html#ref-s18"
+        },
+        {
+          "label": "[S16]",
+          "href": "direction-radiomics.html#ref-s16"
+        }
+      ]
+    },
+    "3.3": {
+      "pitfall": "批次与结局混杂时 ComBat 连生物学信号一起删；用全数据集估参数 → 外部验证失效 [S20][S21]",
+      "reproduction": "先做体模多水平实验（管电压/层厚/重建核）量敏感度，并出批次×结局交叉表再决定是否 ComBat [S25][S4]",
+      "sources": [
+        {
+          "label": "[S15]",
+          "href": "direction-radiomics.html#ref-s15"
+        },
+        {
+          "label": "[S20]",
+          "href": "direction-radiomics.html#ref-s20"
+        },
+        {
+          "label": "[S22]",
+          "href": "direction-radiomics.html#ref-s22"
+        },
+        {
+          "label": "[S21]",
+          "href": "direction-radiomics.html#ref-s21"
+        },
+        {
+          "label": "[S25]",
+          "href": "direction-radiomics.html#ref-s25"
+        },
+        {
+          "label": "[S4]",
+          "href": "direction-radiomics.html#ref-s4"
+        }
+      ]
+    },
+    "3.4": {
+      "pitfall": "全集筛特征 + 事后 CV 使误差偏乐观；LASSO 在 n≪p 时选出数受 n 限制，不等于重要特征数 [S30][S28]",
+      "reproduction": "外层 5 折×10 次只评估，内层 CV 内跑方差过滤→|r|>0.9 聚类→mRMR/LASSO，报每折选择频率 [S30][S29]",
+      "sources": [
+        {
+          "label": "[S27]",
+          "href": "direction-radiomics.html#ref-s27"
+        },
+        {
+          "label": "[S28]",
+          "href": "direction-radiomics.html#ref-s28"
+        },
+        {
+          "label": "[S29]",
+          "href": "direction-radiomics.html#ref-s29"
+        },
+        {
+          "label": "[S30]",
+          "href": "direction-radiomics.html#ref-s30"
+        }
+      ]
+    },
+    "3.5": {
+      "pitfall": "在全体素池上拟合聚类：病人互相泄漏、中心被大体素肿瘤主导；k 无共识标准，用结局调 k 即过拟合 [S37]",
+      "reproduction": "先跑全 ROI 基线，再按 §3.2/3.3 稳定性门筛体素特征、固定 k 与种子出掩膜，报 ΔAUC 增量 [S37][S38]",
+      "sources": [
+        {
+          "label": "[S37]",
+          "href": "direction-radiomics.html#ref-s37"
+        },
+        {
+          "label": "[S38]",
+          "href": "direction-radiomics.html#ref-s38"
+        },
+        {
+          "label": "[S39]",
+          "href": "direction-radiomics.html#ref-s39"
+        }
+      ]
+    },
+    "3.6": {
+      "pitfall": "n<300 时端到端 CNN 基本在记数据；输入原始不等间距体素 → 学会层厚差异、把批次当信号 [S40]",
+      "reproduction": "与 §3.12 手工特征基线在同一外层 CV 划分、同指标下对照，先跑基线再上 CNN [S40]",
+      "sources": [
+        {
+          "label": "[S40]",
+          "href": "direction-radiomics.html#ref-s40"
+        },
+        {
+          "label": "[S43]",
+          "href": "direction-radiomics.html#ref-s43"
+        }
+      ]
+    },
+    "3.7": {
+      "pitfall": "两端离散化不同（t0 FBS 25、t1 FBN 32）→ Δ 无意义；比例型 Δ 在 f0≈0 的均匀 ROI 上爆炸 [S44]",
+      "reproduction": "两端同 parameter_hash 才计算 Δ；用重复分割/重扫数据分估 t0、t1 误差再合成 Δ 的 ICC [S44][S16]",
+      "sources": [
+        {
+          "label": "[S44]",
+          "href": "direction-radiomics.html#ref-s44"
+        },
+        {
+          "label": "[S16]",
+          "href": "direction-radiomics.html#ref-s16"
+        }
+      ]
+    },
+    "3.8": {
+      "pitfall": "n<100 加上千特征 × 上万基因，关联必然出现；不报置换检验零分布就是多重比较捞结果 [S41][S43]",
+      "reproduction": "用 TCIA/TCGA 配对公开数据跑关联，先出 FDR + 置换零分布，再在独立队列复现 [S43][S41]",
+      "sources": [
+        {
+          "label": "[S41]",
+          "href": "direction-radiomics.html#ref-s41"
+        },
+        {
+          "label": "[S42]",
+          "href": "direction-radiomics.html#ref-s42"
+        },
+        {
+          "label": "[S35]",
+          "href": "direction-radiomics.html#ref-s35"
+        },
+        {
+          "label": "[S43]",
+          "href": "direction-radiomics.html#ref-s43"
+        }
+      ]
+    },
+    "3.9": {
+      "pitfall": "把「不适用」当豁免、或只写「已勾 CLEAR 58 条」不给落地物；12、22/23、25–27、31、33 必答 [S45]",
+      "reproduction": "6 项交付物逐项跑通：yaml 能被提取器原样加载、fold 划分落盘、按 lock 重建环境 [S4][S45]",
+      "sources": [
+        {
+          "label": "[S45]",
+          "href": "direction-radiomics.html#ref-s45"
+        },
+        {
+          "label": "[S4]",
+          "href": "direction-radiomics.html#ref-s4"
+        },
+        {
+          "label": "[S46]",
+          "href": "direction-radiomics.html#ref-s46"
+        },
+        {
+          "label": "[S47]",
+          "href": "direction-radiomics.html#ref-s47"
+        }
+      ]
+    },
+    "4.1": {
+      "pitfall": "按“是否应答/是否完成疗程”分组却从治疗首日起算＝immortal time bias，须用 landmark 或时依协变量 [S19]",
+      "reproduction": "先建 Cox 基线＋Schoenfeld 检验，再与 DeepSurv/RSF 同划分同指标对照 [S9][S10]",
+      "sources": [
+        {
+          "label": "[S9]",
+          "href": "direction-prognosis.html#ref-s9"
+        },
+        {
+          "label": "[S10]",
+          "href": "direction-prognosis.html#ref-s10"
+        },
+        {
+          "label": "[S11]",
+          "href": "direction-prognosis.html#ref-s11"
+        },
+        {
+          "label": "[S19]",
+          "href": "direction-prognosis.html#ref-s19"
+        }
+      ]
+    },
+    "4.2": {
+      "pitfall": "把进展日记成“发现进展的那次扫描日”→事件时间系统性后推、偏乐观，间隔越长偏得越多 [S58]",
+      "reproduction": "同一队列进展日取左端/中点/右端各跑一遍，报 HR 变化范围 [S58]",
+      "sources": [
+        {
+          "label": "[S1]",
+          "href": "direction-prognosis.html#ref-s1"
+        },
+        {
+          "label": "[S2]",
+          "href": "direction-prognosis.html#ref-s2"
+        },
+        {
+          "label": "[S7]",
+          "href": "direction-prognosis.html#ref-s7"
+        },
+        {
+          "label": "[S58]",
+          "href": "direction-prognosis.html#ref-s58"
+        }
+      ]
+    },
+    "4.3": {
+      "pitfall": "试验层面 ΔpCR 与 ΔEFS 几乎无关（R²=0.03，95%CI 0.00–0.25），个体 HR 0.24 不能当替代 [S6]",
+      "reproduction": "先做基线影像+临床的惩罚 logistic（AUC+校准），Δ 特征先报 ICC 再进模型 [S52]",
+      "sources": [
+        {
+          "label": "[S1]",
+          "href": "direction-prognosis.html#ref-s1"
+        },
+        {
+          "label": "[S4]",
+          "href": "direction-prognosis.html#ref-s4"
+        },
+        {
+          "label": "[S6]",
+          "href": "direction-prognosis.html#ref-s6"
+        },
+        {
+          "label": "[S52]",
+          "href": "direction-prognosis.html#ref-s52"
+        }
+      ]
+    },
+    "4.4": {
+      "pitfall": "测量次数≥3 才谈斜率，2 次只能算差值；用完整随访轨迹算斜率再预测早期事件＝时间泄漏 [S13][S14]",
+      "reproduction": "在 3/6/12 月三个 landmark 各训 Cox，再与 joint model 动态预测对照 [S13][S20]",
+      "sources": [
+        {
+          "label": "[S13]",
+          "href": "direction-prognosis.html#ref-s13"
+        },
+        {
+          "label": "[S14]",
+          "href": "direction-prognosis.html#ref-s14"
+        },
+        {
+          "label": "[S20]",
+          "href": "direction-prognosis.html#ref-s20"
+        }
+      ]
+    },
+    "4.5": {
+      "pitfall": "局部与远处复发各做 1−KM，两者相加可超 100%；竞争事件下须报 CIF（Aalen–Johansen）[S17][S15]",
+      "reproduction": "同一队列先用 Aalen–Johansen 估 CIF，再与 1−KM 并列量化高估幅度 [S15][S17]",
+      "sources": [
+        {
+          "label": "[S15]",
+          "href": "direction-prognosis.html#ref-s15"
+        },
+        {
+          "label": "[S16]",
+          "href": "direction-prognosis.html#ref-s16"
+        },
+        {
+          "label": "[S17]",
+          "href": "direction-prognosis.html#ref-s17"
+        }
+      ]
+    },
+    "4.6": {
+      "pitfall": "HR 与 RR 尺度不同，直接把 HR 当 RR 算 E-value 会低估所需混杂强度 ⚠️待核（换算条件需对原文）[S54]",
+      "reproduction": "先写目标试验六要素表，再 clone-censor-weight，报 SMD<0.1 与 E-value [S38][S54]",
+      "sources": [
+        {
+          "label": "[S37]",
+          "href": "direction-prognosis.html#ref-s37"
+        },
+        {
+          "label": "[S38]",
+          "href": "direction-prognosis.html#ref-s38"
+        },
+        {
+          "label": "[S54]",
+          "href": "direction-prognosis.html#ref-s54"
+        }
+      ]
+    },
+    "4.7": {
+      "pitfall": "把同机构随机划分写成“外部验证”——它不检验任何跨中心/跨时间泛化；EPV=10 也只是下限 [S39][S41]",
+      "reproduction": "按日期切训练/验证（如 ≤2020 / ≥2021），报 ΔC-index 与校准斜率 [S39][S40]",
+      "sources": [
+        {
+          "label": "[S23]",
+          "href": "direction-prognosis.html#ref-s23"
+        },
+        {
+          "label": "[S40]",
+          "href": "direction-prognosis.html#ref-s40"
+        },
+        {
+          "label": "[S25]",
+          "href": "direction-prognosis.html#ref-s25"
+        },
+        {
+          "label": "[S39]",
+          "href": "direction-prognosis.html#ref-s39"
+        },
+        {
+          "label": "[S41]",
+          "href": "direction-prognosis.html#ref-s41"
+        }
+      ]
+    },
+    "4.8": {
+      "pitfall": "pt 从 0 扫到 1、只在某一小段优于 treat-all 就宣称有价值；须报优势区间长度＋该阈值的临床依据 [S28]",
+      "reproduction": "先算净收益曲线并画 treat-all/treat-none 两条参照线，再谈优势区间 [S28]",
+      "sources": [
+        {
+          "label": "[S28]",
+          "href": "direction-prognosis.html#ref-s28"
+        },
+        {
+          "label": "[S29]",
+          "href": "direction-prognosis.html#ref-s29"
+        },
+        {
+          "label": "[S30]",
+          "href": "direction-prognosis.html#ref-s30"
+        }
+      ]
+    },
+    "4.9": {
+      "pitfall": "marker-based 结论不能外推到阴性人群；直接把全人群 HR 套到富集人群会严重低估 N [S43][S45]",
+      "reproduction": "按阳性率 p、HR₁ 与全人群 HR 重算 N，比 N_富集/N_全；先做 marker-based [S45][S46]",
+      "sources": [
+        {
+          "label": "[S43]",
+          "href": "direction-prognosis.html#ref-s43"
+        },
+        {
+          "label": "[S44]",
+          "href": "direction-prognosis.html#ref-s44"
+        },
+        {
+          "label": "[S45]",
+          "href": "direction-prognosis.html#ref-s45"
+        },
+        {
+          "label": "[S46]",
+          "href": "direction-prognosis.html#ref-s46"
+        }
+      ]
+    },
+    "5.1": {
+      "pitfall": "把预训练加更长训练日程算成预训练功劳，须同 epoch 预算对照；SSL 语料若与目标域同中心即为域内适应 [S3][S5]",
+      "reproduction": "同一主干跑 from-scratch/ImageNet/医学 SSL 三条曲线、同预算，目标域先测 P1 基线 [S3][S5]",
+      "sources": [
+        {
+          "label": "[S3]",
+          "href": "direction-domain-generalization.html#ref-s3"
+        },
+        {
+          "label": "[S5]",
+          "href": "direction-domain-generalization.html#ref-s5"
+        }
+      ]
+    },
+    "5.2": {
+      "pitfall": "对齐过度会连类别判别信息一起抹掉，目标域涨源域塌；判别器收敛到 50% 不等于类别边界对齐 [S9][S17]",
+      "reproduction": "三组并列：P1 不微调、仅重估目标域 BN 统计、一个显式对齐法（DANN/MMD）[S9][S10]",
+      "sources": [
+        {
+          "label": "[S9]",
+          "href": "direction-domain-generalization.html#ref-s9"
+        },
+        {
+          "label": "[S10]",
+          "href": "direction-domain-generalization.html#ref-s10"
+        },
+        {
+          "label": "[S17]",
+          "href": "direction-domain-generalization.html#ref-s17"
+        }
+      ]
+    },
+    "5.3": {
+      "pitfall": "用留出域挑 λ 或 epoch 后仍称 DG，是最普遍的选择泄漏；统一协议下多数 DG 方法优势相对 ERM 明显缩水 [S20]",
+      "reproduction": "DomainBed 协议下逐域留出跑 ERM 与一个 DG 法，同预算、只用源域选模型 [S20][S21]",
+      "sources": [
+        {
+          "label": "[S18]",
+          "href": "direction-domain-generalization.html#ref-s18"
+        },
+        {
+          "label": "[S21]",
+          "href": "direction-domain-generalization.html#ref-s21"
+        },
+        {
+          "label": "[S20]",
+          "href": "direction-domain-generalization.html#ref-s20"
+        }
+      ]
+    },
+    "5.4": {
+      "pitfall": "batch=1 时 BN 统计方差噪声极大，重估反而更差，须冻结与重估两组并列；熵最小化在标签偏移下推向单类 [S27][S30]",
+      "reproduction": "batch∈{1,2,8,32} 跑四组：冻结基线、仅重估 BN、Tent、冻结加温度缩放 [S27][S1]",
+      "sources": [
+        {
+          "label": "[S27]",
+          "href": "direction-domain-generalization.html#ref-s27"
+        },
+        {
+          "label": "[S30]",
+          "href": "direction-domain-generalization.html#ref-s30"
+        },
+        {
+          "label": "[S1]",
+          "href": "direction-domain-generalization.html#ref-s1"
+        }
+      ]
+    },
+    "5.5": {
+      "pitfall": "标签异构下只报全局平均会掩盖小中心崩塌；本地 epoch 越多客户端漂移越重，必须报最差中心 [S38]",
+      "reproduction": "四对照：单中心、集中式模拟上界、FedAvg、一个异构法（FedProx/FedBN），逐中心报 [S33][S36]",
+      "sources": [
+        {
+          "label": "[S33]",
+          "href": "direction-domain-generalization.html#ref-s33"
+        },
+        {
+          "label": "[S36]",
+          "href": "direction-domain-generalization.html#ref-s36"
+        },
+        {
+          "label": "[S38]",
+          "href": "direction-domain-generalization.html#ref-s38"
+        }
+      ]
+    },
+    "5.6": {
+      "pitfall": "ComBat 不把疾病状态放进保护协变量，会把真实组间差异当批次效应抹掉；全数据估参即泄漏 [S42][S43]",
+      "reproduction": "四对照：原始影像 P1、仅重采样标准化、ComBat（训练折估参）、两者组合 [S42][S44]",
+      "sources": [
+        {
+          "label": "[S42]",
+          "href": "direction-domain-generalization.html#ref-s42"
+        },
+        {
+          "label": "[S45]",
+          "href": "direction-domain-generalization.html#ref-s45"
+        },
+        {
+          "label": "[S43]",
+          "href": "direction-domain-generalization.html#ref-s43"
+        },
+        {
+          "label": "[S44]",
+          "href": "direction-domain-generalization.html#ref-s44"
+        }
+      ]
+    },
+    "5.7": {
+      "pitfall": "只报总体掩盖亚组下降（总体 AUC 0.90 与某亚组 0.75 可并存）；单工作点差距会反向，三种公平定义不可同满足 [S47][S51]",
+      "reproduction": "不必新数据：用源域 sens/spec 反算四档患病率 PPV/NPV，再按预设亚组逐组报 [S52][S47]",
+      "sources": [
+        {
+          "label": "[S52]",
+          "href": "direction-domain-generalization.html#ref-s52"
+        },
+        {
+          "label": "[S47]",
+          "href": "direction-domain-generalization.html#ref-s47"
+        },
+        {
+          "label": "[S51]",
+          "href": "direction-domain-generalization.html#ref-s51"
+        }
+      ]
+    },
+    "5.8": {
+      "pitfall": "按切片重采样会让 CI 偏窄、两模型各自 bootstrap 会偏宽；只报 Δ 点估计不报 n 与 CI 无法判断最小可检测差异 [S56]",
+      "reproduction": "同一批目标域患者上配对 bootstrap≥1000 次出三个 Δ 的 95% CI，先算 CI 半宽 [S56]",
+      "sources": [
+        {
+          "label": "[S56]",
+          "href": "direction-domain-generalization.html#ref-s56"
+        }
+      ]
+    },
+    "5.9": {
+      "pitfall": "用真值掩膜生成提示（oracle prompt）不算零样本；只报最好一组支持集是选择性报告，5-shot 方差极大 [S61][S65]",
+      "reproduction": "三档并列：零样本（oracle/自动提示分开）、同 k 传统预训练全监督、基础模型轻量适配 [S61][S64]",
+      "sources": [
+        {
+          "label": "[S61]",
+          "href": "direction-domain-generalization.html#ref-s61"
+        },
+        {
+          "label": "[S63]",
+          "href": "direction-domain-generalization.html#ref-s63"
+        },
+        {
+          "label": "[S65]",
+          "href": "direction-domain-generalization.html#ref-s65"
+        },
+        {
+          "label": "[S64]",
+          "href": "direction-domain-generalization.html#ref-s64"
+        }
+      ]
+    }
+  }
+}

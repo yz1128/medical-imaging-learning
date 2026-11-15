@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迁移学习与域泛化：换个医院还准不准 · 医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<header class="topbar"><nav class="nav shell" aria-label="主导航"><a class="brand" href="index.html"><span class="brand-mark">✳</span>医学影像学习地图</a><div class="nav-links"><a href="index.html">总览</a><a href="panorama.html">科研全景</a><a href="direction-courses.html">研究方向</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a><a href="viewer.html">真实影像浏览</a><a href="glossary.html">术语词典</a><a href="library.html">学习库</a></div></nav></header>
+<main class="shell">
+<section class="deep-lesson"><p><a href="direction-domain-generalization.html#subdirections">← 返回迁移学习与域泛化：换个医院还准不准</a></p><h1>迁移学习与域泛化：换个医院还准不准：九个细分方向</h1></section>
+<section id="subdirections" class="deep-lesson">
+<h2>九个细分方向</h2>
+<p>「换个场景还准不准」不是一种方法，是九个能各自动手的子方向。定义与必报指标见下表，动手前先看原文档那一节的「写死项」和「坑」。</p>
+<h3>先记住三件事</h3>
+<ul>
+<li><strong>先建不微调的外部基线（P1）</strong>：源域训好的模型拿到目标域<strong>直接测</strong>，权重、预处理、阈值、后处理全冻结，先出这组数 <code>M_ext0</code>。指南只要求报告外部验证，没写死这条，所以它是项目约定、不是文献结论；缺这个零点，「适配有效」不可判定。</li>
+<li><strong>三个量缺一不可</strong>：Δ_ext 是域偏移的总代价（内部减不微调外部），Δ_adapt 是适配的净收益，残余差距是适配后还差多少。三个都要 95% 置信区间，患者级配对 bootstrap ≥1000 次 [S56]。</li>
+<li><strong>先认数据条件再选方法</strong>：目标域 0 样本 → 域泛化；有图像无标签、可离线看全量 → 无监督域适应；只能逐样本在线 → 测试时适应；有少量标签 → 少样本微调；多中心不能集中 → 联邦。</li>
+</ul>
+<h3>九个子方向一览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr><th>子方向</th><th>一句话定义</th><th>必报指标</th><th>代表方法</th><th>来源</th></tr>
+</thead>
+<tbody>
+<tr><td>预训练与微调</td><td>源域的「底子」怎么来，从底子到任务怎么调</td><td>预训练语料与规模、可训练参数占比、k 值、三个 Δ</td><td>ImageNet 预训练 vs 医学自监督 [S3][S5]</td><td>[S3][S5]</td></tr>
+<tr><td>无监督域适应</td><td>目标域有图像没标签，靠对齐把它搬过去</td><td>无标签数据量、transductive 声明、源域是否回退</td><td>域对抗 [S9]、MMD/CORAL 对齐 [S10]</td><td>[S9][S10]</td></tr>
+<tr><td>域泛化</td><td>目标域一个样本都看不到，靠多源训练让模型天生更稳</td><td>留出域划分方案、模型选择规则、逐域 Δ、训练成本</td><td>IRM [S18]、MixStyle 风格增广 [S21]</td><td>[S18][S21]</td></tr>
+<tr><td>测试时适应</td><td>部署后逐样本推理时顺手改模型，不能回看全量</td><td>batch size、每样本前向次数、步数上限、顺序敏感性</td><td>Tent 熵最小化 [S27]、SAR 稳定化 [S30]</td><td>[S27][S30]</td></tr>
+<tr><td>联邦与分布式</td><td>数据不出院，各中心只交换参数联合训练</td><td>参与方数、类别分布表、通信轮次与 GB、最差中心</td><td>FedAvg [S33]、FedBN 本地 BN [S36]</td><td>[S33][S36]</td></tr>
+<tr><td>跨设备与协议</td><td>换厂商、重建核、扫描协议后让数值与外观可比</td><td>设备协议清单、估参所用数据、Δ_ext 与 Δ_adapt</td><td>ComBat 校正 [S42]、CycleGAN 翻译 [S45]</td><td>[S42][S45]</td></tr>
+<tr><td>跨人群与公平性</td><td>设备协议不变只换人，性能是否系统性偏向某群体</td><td>各亚组 n 与指标 + CI、亚组间差值、患病率</td><td>Bayes 重算 PPV [S52]、分亚组复核 [S47]</td><td>[S47][S52]</td></tr>
+<tr><td>性能衰减量化</td><td>掉点怎么算、算得准不准、掉的是哪一部分</td><td>三个 Δ 及 CI、校准斜率/截距、阈值 sens/spec</td><td>配对 bootstrap / DeLong [S56]</td><td>[S46][S56]</td></tr>
+<tr><td>基础模型少样本</td><td>基础模型零样本或给几个例子就用，比传统迁移强在哪</td><td>权重版本、提示构造规则、k 值、参数占比、推理延迟</td><td>SAM 可提示分割 [S61]、CLIP 零样本 [S63]</td><td>[S61][S63]</td></tr>
+</tbody>
+</table></div>
+<h3>最容易踩的坑</h3>
+<ul>
+<li>用目标域数据（哪怕无标签）挑超参或挑 TTA 步数：无监督变成弱监督，Δ_adapt 被系统性高估。</li>
+<li>只报平均不按域拆开：平均掉几个点，可能是某个中心掉得很狠（P4 的理由，项目约定）。</li>
+<li>把「换更大模型」当解法：同一模型跨院胸片性能显著变化，差异可定位到设备与流程 [S52]（⚠️ 分域数值待核）。</li>
+<li>用留出域挑 λ 或 epoch 后仍称这是域泛化结果：统一协议下多数域泛化方法相对最朴素基线（ERM）的优势明显缩水 [S20]（⚠️ 缩水幅度待核）。</li>
+<li>把阳性预测值下降当判别力退化：sens 0.80、spec 0.90 固定，患病率从 30% 降到 5%，PPV 从 0.774 掉到 0.296，模型没变（§0.2 教学演算，非文献值）。</li>
+</ul>
+<p>本表数值与结论来自项目分类文档 docs/taxonomy/05-generalization.md，标 ⚠️ 的为待核项。</p>
+</section>
+<section id="subdir-details" class="deep-lesson">
+<div class="section-head">
+<span class="kicker">SUB-DIRECTIONS</span>
+<h2>细分方向：本方向下的 9 条主线</h2>
+<p>本节把「迁移学习与域泛化」拆成 9 条可独立开题的主线，每条给一句话定位、必报指标与典型实现；文中 <code>[S#]</code> 均可点到本页末尾「参考来源」的对应条目。</p>
+</div>
+<!-- course-cards:start -->
+<!-- course-cards:end -->
+</section>
+</main>
+<footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html#directions">科研全景</a></span></div></footer>
+<script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>

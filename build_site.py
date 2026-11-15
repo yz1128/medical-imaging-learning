@@ -41,7 +41,7 @@ def generated_manifest(catalog: dict) -> list[str]:
     names = [course["page"] for course in catalog["courses"]]
     for direction in catalog["directions"]:
         names.extend((direction["foundation_page"], direction["appendix_page"]))
-        names.append(direction["overview_page"])
+        names.extend((direction["overview_page"], direction["topics_page"]))
     names.extend(("direction-courses.html", "search-index.js", "glossary-data.js", "glossary.html"))
     return names
 

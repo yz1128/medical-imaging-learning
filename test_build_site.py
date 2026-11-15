@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,14 @@ def tree_hashes() -> dict[str, str]:
         path.name: hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(ROOT.iterdir())
         if path.is_file() and path.suffix in (".html", ".js", ".css")
+    }
+
+
+def topic_source_hashes() -> dict[str, str]:
+    source_root = ROOT / "content" / "topic-pages"
+    return {
+        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(source_root.glob("*.html"))
     }
 
 
@@ -124,12 +133,67 @@ class BuildTests(unittest.TestCase):
 
     def test_topic_cards_still_link_every_lesson(self):
         for direction in self.catalog["directions"]:
-            soup = BeautifulSoup((ROOT / direction["topics_page"]).read_text(encoding="utf-8"),
+            soup = BeautifulSoup((self.out / direction["topics_page"]).read_text(encoding="utf-8"),
                                  "html.parser")
             links = {a["href"] for a in soup.select("#subdir-details .lesson-start a")}
             expected = {course["page"] for course in self.catalog["courses"]
                         if course["direction_number"] == direction["number"]}
             self.assertEqual(links, expected, direction["topics_page"])
+
+    def test_catalog_title_propagates_to_every_course_view(self):
+        with tempfile.TemporaryDirectory(prefix="study-catalog-change-") as temp:
+            source = Path(temp)
+            for name in ("content", "docs", "templates", "assets"):
+                shutil.copytree(ROOT / name, source / name)
+            for path in ROOT.iterdir():
+                if path.is_file() and path.suffix in (".py", ".html", ".js", ".css"):
+                    shutil.copy2(path, source / path.name)
+            catalog_path = source / "content" / "courses.json"
+            data = json.loads(catalog_path.read_text(encoding="utf-8"))
+            course = next(item for item in data["courses"] if item["id"] == "1.1")
+            course["title"] = "器官与解剖结构分割（目录测试）"
+            course["scope"] = "测试用范围提示"
+            course["summary"]["position"] = "测试用一句话定位。"
+            catalog_path.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            manuscript = source / "docs" / "taxonomy" / "01-spatial.md"
+            manuscript.write_text(
+                manuscript.read_text(encoding="utf-8").replace(
+                    "## 1.1 器官与解剖结构分割",
+                    "## 1.1 器官与解剖结构分割（目录测试）",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            out = Path(tempfile.mkdtemp(prefix="study-catalog-output-"))
+            try:
+                build_site.build(source, out)
+                topics = (out / "direction-segmentation-topics.html").read_text(
+                    encoding="utf-8"
+                )
+                self.assertIn("器官与解剖结构分割（目录测试）", topics)
+                self.assertIn("范围提示：测试用范围提示", topics)
+                self.assertIn("测试用一句话定位。", topics)
+                lesson = (out / course["page"]).read_text(encoding="utf-8")
+                self.assertIn("器官与解剖结构分割（目录测试）", lesson)
+                course_map = (out / "direction-courses.html").read_text(
+                    encoding="utf-8"
+                )
+                self.assertIn("器官与解剖结构分割（目录测试）", course_map)
+                search = (out / "search-index.js").read_text(encoding="utf-8")
+                self.assertIn("器官与解剖结构分割（目录测试）", search)
+            finally:
+                shutil.rmtree(out)
+        original = (ROOT / "content" / "courses.json").read_text(encoding="utf-8")
+        self.assertNotIn("目录测试", original)
+
+    def test_topics_pages_are_in_generated_manifest(self):
+        topics = {
+            direction["topics_page"] for direction in self.catalog["directions"]
+        }
+        self.assertTrue(topics <= set(build_site.generated_manifest(self.catalog)))
 
     def test_search_index_contains_courses_and_chapters(self):
         text = (self.out / "search-index.js").read_text(encoding="utf-8")
@@ -143,11 +207,18 @@ class BuildTests(unittest.TestCase):
         self.assertIn("direction-courses.html#direction-segmentation", urls)
 
     def test_two_builds_are_byte_identical(self):
-        with tempfile.TemporaryDirectory(prefix="study-build-repeat-") as temp:
-            other = Path(temp)
-            build_site.build(ROOT, other)
+        before = topic_source_hashes()
+        self.assertEqual(len(before), 5)
+        with (
+            tempfile.TemporaryDirectory(prefix="study-build-repeat-a-") as first_temp,
+            tempfile.TemporaryDirectory(prefix="study-build-repeat-b-") as second_temp,
+        ):
+            first, second = Path(first_temp), Path(second_temp)
+            build_site.build(ROOT, first)
+            build_site.build(ROOT, second)
             for name in build_site.generated_manifest(self.catalog):
-                self.assertEqual((self.out / name).read_bytes(), (other / name).read_bytes(), name)
+                self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
+        self.assertEqual(before, topic_source_hashes())
 
     def test_check_passes_after_root_build(self):
         self.assertEqual(build_site.check(ROOT), 0)
