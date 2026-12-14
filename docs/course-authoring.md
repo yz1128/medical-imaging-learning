@@ -97,8 +97,14 @@ cd tests/js && npm test
 验收标准：
 
 - 构建输出 `Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。
-- `--check` 输出 `check passed: 69 generated files match`。
+- `--check` 输出 `check passed: 70 generated files match`。
 - 全量 Python 测试运行 90 项：89 项通过、1 项跳过（依赖外部数据集的 `RealVolumeIntegrationTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
 - 45/45 课程页都含三层路径、三类题与至少 3 行证据表；每条 claim 的 `location` 都能解析到真实文件与 `###` 标题。
 - 45/45 课程 extra 的 Python 代码块都能在临时目录中独立运行；生成页本地链接与锚点审计为 0 失败。
 - 新增样板课必须同时具备：三层路径、三类题、证据表和可点击来源；缺一项不算完成。证据台账扩表后至少重跑本节全部验收。
+
+## 词典与导航
+
+在 content/glossary.json 的 terms 中修改名称、定义和来源。保留既有 id，页面锚点、术语提示、搜索和图谱共用它。别名写入 aliases，值为目标 id。新增词条时，在 content/glossary-graph.json 添加同 id 的节点和相应关系。新增分区时，在 templates/glossary.html 放入对应的词条占位符。
+
+主导航项目由 site_shell.py 的 NAV_ITEMS 定义。手工页和方向主题页各保留一个 {{nav}} 占位符。运行 build_site.py 后，在 dist 中检查词典、搜索和目标页。自定义 --out 仅接受新目录或空目录，默认 dist 可重复生成。

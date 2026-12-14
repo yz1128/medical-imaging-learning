@@ -20,7 +20,7 @@
       "core_isolated": 0,
       "supplement_isolated": 0
     },
-    "source_of_truth": "glossary.html（定义与标签均取自已发布词条，不新增数值）"
+    "source_of_truth": "content/glossary.json"
   },
   "types": {
     "depends": "A 需要 B 才能成立",
@@ -43,514 +43,368 @@
   "nodes": [
     {
       "id": "xray",
-      "label": "X 射线",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#xray"
+      "layer": "core"
     },
     {
       "id": "ct",
-      "label": "CT",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#ct"
+      "layer": "core"
     },
     {
       "id": "mri",
-      "label": "MRI",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#mri"
+      "layer": "core"
     },
     {
       "id": "ultrasound",
-      "label": "超声",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#ultrasound"
+      "layer": "core"
     },
     {
       "id": "nuclear",
-      "label": "核医学 / PET",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#nuclear"
+      "layer": "core"
     },
     {
       "id": "sequence",
-      "label": "MRI 序列",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#sequence"
+      "layer": "core"
     },
     {
       "id": "attenuation",
-      "label": "衰减值 / CT 值",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#attenuation"
+      "layer": "core"
     },
     {
       "id": "pixel",
-      "label": "像素",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#pixel"
+      "layer": "core"
     },
     {
       "id": "voxel",
-      "label": "体素",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#voxel"
+      "layer": "core"
     },
     {
       "id": "spacing",
-      "label": "体素间距",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#spacing"
+      "layer": "core"
     },
     {
       "id": "window",
-      "label": "窗宽 / 窗位",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#window"
+      "layer": "core"
     },
     {
       "id": "multimodal",
-      "label": "多模态",
       "group": "A 成像与空间",
-      "layer": "core",
-      "anchor": "glossary.html#multimodal"
+      "layer": "core"
     },
     {
       "id": "dicom",
-      "label": "DICOM",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#dicom"
+      "layer": "core"
     },
     {
       "id": "nifti",
-      "label": "NIfTI",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#nifti"
+      "layer": "core"
     },
     {
       "id": "pacs",
-      "label": "PACS",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#pacs"
+      "layer": "core"
     },
     {
       "id": "annotation",
-      "label": "标注 / 标签",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#annotation"
+      "layer": "core"
     },
     {
       "id": "mask",
-      "label": "掩膜",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#mask"
+      "layer": "core"
     },
     {
       "id": "roi",
-      "label": "ROI",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#roi"
+      "layer": "core"
     },
     {
       "id": "registration",
-      "label": "配准",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#registration"
+      "layer": "core"
     },
     {
       "id": "resampling",
-      "label": "重采样",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#resampling"
+      "layer": "core"
     },
     {
       "id": "normalization",
-      "label": "归一化",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#normalization"
+      "layer": "core"
     },
     {
       "id": "augmentation",
-      "label": "数据增强",
       "group": "B 文件、标签与处理",
-      "layer": "core",
-      "anchor": "glossary.html#augmentation"
+      "layer": "core"
     },
     {
       "id": "segmentation",
-      "label": "分割",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#segmentation"
+      "layer": "core"
     },
     {
       "id": "classification",
-      "label": "分类",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#classification"
+      "layer": "core"
     },
     {
       "id": "radiomics",
-      "label": "影像组学",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#radiomics"
+      "layer": "core"
     },
     {
       "id": "prognosis",
-      "label": "预后预测",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#prognosis"
+      "layer": "core"
     },
     {
       "id": "survival",
-      "label": "生存分析",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#survival"
+      "layer": "core"
     },
     {
       "id": "censoring",
-      "label": "删失",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#censoring"
+      "layer": "core"
     },
     {
       "id": "confounding",
-      "label": "混杂",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#confounding"
+      "layer": "core"
     },
     {
       "id": "transfer",
-      "label": "迁移学习",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#transfer"
+      "layer": "core"
     },
     {
       "id": "domain",
-      "label": "域泛化",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#domain"
+      "layer": "core"
     },
     {
       "id": "cnn",
-      "label": "CNN / 卷积神经网络",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#cnn"
+      "layer": "core"
     },
     {
       "id": "unet",
-      "label": "U-Net",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#unet"
+      "layer": "core"
     },
     {
       "id": "nnunet",
-      "label": "nnU-Net",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#nnunet"
+      "layer": "core"
     },
     {
       "id": "downsampling",
-      "label": "下采样",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#downsampling"
+      "layer": "core"
     },
     {
       "id": "skip",
-      "label": "跳跃连接",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#skip"
+      "layer": "core"
     },
     {
       "id": "transformer",
-      "label": "Transformer",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#transformer"
+      "layer": "core"
     },
     {
       "id": "attention",
-      "label": "注意力机制",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#attention"
+      "layer": "core"
     },
     {
       "id": "patch",
-      "label": "Patch",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#patch"
+      "layer": "core"
     },
     {
       "id": "foundation",
-      "label": "基础模型",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#foundation"
+      "layer": "core"
     },
     {
       "id": "pretraining",
-      "label": "预训练",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#pretraining"
+      "layer": "core"
     },
     {
       "id": "finetuning",
-      "label": "微调",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#finetuning"
+      "layer": "core"
     },
     {
       "id": "loss",
-      "label": "损失函数",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#loss"
+      "layer": "core"
     },
     {
       "id": "overfit",
-      "label": "过拟合",
       "group": "D 模型结构与训练",
-      "layer": "core",
-      "anchor": "glossary.html#overfit"
+      "layer": "core"
     },
     {
       "id": "dice",
-      "label": "Dice",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#dice"
+      "layer": "core"
     },
     {
       "id": "iou",
-      "label": "IoU",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#iou"
+      "layer": "core"
     },
     {
       "id": "auc",
-      "label": "AUC",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#auc"
+      "layer": "core"
     },
     {
       "id": "sensitivity",
-      "label": "灵敏度",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#sensitivity"
+      "layer": "core"
     },
     {
       "id": "specificity",
-      "label": "特异度",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#specificity"
+      "layer": "core"
     },
     {
       "id": "calibration",
-      "label": "校准",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#calibration"
+      "layer": "core"
     },
     {
       "id": "patient-split",
-      "label": "患者级划分",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#patient-split"
+      "layer": "core"
     },
     {
       "id": "leakage",
-      "label": "数据泄漏",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#leakage"
+      "layer": "core"
     },
     {
       "id": "external",
-      "label": "外部验证",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#external"
+      "layer": "core"
     },
     {
       "id": "crossval",
-      "label": "交叉验证",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#crossval"
+      "layer": "core"
     },
     {
       "id": "confidence",
-      "label": "置信区间",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#confidence"
+      "layer": "core"
     },
     {
       "id": "ablation",
-      "label": "消融实验",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#ablation"
+      "layer": "core"
     },
     {
       "id": "ibsi",
-      "label": "IBSI",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#ibsi"
+      "layer": "core"
     },
     {
       "id": "svm",
-      "label": "SVM",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#svm"
+      "layer": "supplement"
     },
     {
       "id": "feature-map",
-      "label": "特征图",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#feature-map"
+      "layer": "supplement"
     },
     {
       "id": "token",
-      "label": "Token",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#token"
+      "layer": "supplement"
     },
     {
       "id": "early-stop",
-      "label": "早停",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#early-stop"
+      "layer": "supplement"
     },
     {
       "id": "regularization",
-      "label": "正则化",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#regularization"
+      "layer": "supplement"
     },
     {
       "id": "learning-rate",
-      "label": "学习率",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#learning-rate"
+      "layer": "supplement"
     },
     {
       "id": "epoch",
-      "label": "训练轮数",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#epoch"
+      "layer": "supplement"
     },
     {
       "id": "reconstruction-kernel",
-      "label": "重建核",
       "group": "F 案例补充",
-      "layer": "supplement",
-      "anchor": "glossary.html#reconstruction-kernel"
+      "layer": "supplement"
     },
     {
       "id": "hd95",
-      "label": "HD95",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#hd95"
+      "layer": "core"
     },
     {
       "id": "assd",
-      "label": "ASSD",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#assd"
+      "layer": "core"
     },
     {
       "id": "icc",
-      "label": "ICC / 组内相关系数",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#icc"
+      "layer": "core"
     },
     {
       "id": "brier",
-      "label": "Brier 分数",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#brier"
+      "layer": "core"
     },
     {
       "id": "ece",
-      "label": "ECE / 期望校准误差",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#ece"
+      "layer": "core"
     },
     {
       "id": "competing-risk",
-      "label": "竞争风险",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#competing-risk"
+      "layer": "core"
     },
     {
       "id": "time-auc",
-      "label": "时间依赖 AUC",
       "group": "E 指标与研究可信度",
-      "layer": "core",
-      "anchor": "glossary.html#time-auc"
+      "layer": "core"
     },
     {
       "id": "uda",
-      "label": "域适应 / UDA",
       "group": "C 科研任务与问题",
-      "layer": "core",
-      "anchor": "glossary.html#uda"
+      "layer": "core"
     }
   ],
   "edges": [

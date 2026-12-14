@@ -183,8 +183,9 @@ if(window.SEARCH_INDEX){
     if(!q){const hint=document.createElement('p');hint.className='search-hint';hint.textContent='试试：Dice、数据泄漏、MRI、U-Net、外部验证。搜索会覆盖所有页面的章节正文和术语条目。';results.append(hint);return}
     const matches=window.SEARCH_INDEX.map(item=>{
       const title=item.title.toLocaleLowerCase(),body=item.text.toLocaleLowerCase();
-      const pos=body.indexOf(q);if(!title.includes(q)&&pos<0)return null;
-      return {item,pos,score:(title===q?100:0)+(title.includes(q)?20:0)+(item.page==='术语词典'?8:0)+(item.level==='subsection'?12:0)};
+      const alias=item.aliases?.some(name=>name.toLocaleLowerCase()===q);
+      const pos=body.indexOf(q);if(!alias&&!title.includes(q)&&pos<0)return null;
+      return {item,pos,score:(title===q||alias?100:0)+(title.includes(q)?20:0)+(item.page==='术语词典'?8:0)+(item.level==='subsection'?12:0)};
     }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,30);
     const count=document.createElement('p');count.className='search-count';count.textContent=`找到 ${matches.length} 个相关入口${matches.length===30?'（仅显示前 30 个）':''}`;results.append(count);
     if(!matches.length){const p=document.createElement('p');p.className='search-hint';p.textContent='没有找到。可换一个词，或到术语词典按类别浏览。';results.append(p)}

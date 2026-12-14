@@ -24,6 +24,12 @@ def build_nav(page: str) -> str:
             f'<div class="nav-links">{links}</div></nav>')
 
 
+def render_nav(text: str, page: str) -> str:
+    if text.count("{{nav}}") != 1:
+        raise ValueError(f"{page}: expected one navigation slot")
+    return text.replace("{{nav}}", build_nav(page))
+
+
 def build_header(page: str) -> str:
     return f'<header class="topbar">{build_nav(page)}</header>'
 

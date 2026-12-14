@@ -10,6 +10,7 @@ from pathlib import Path
 
 import build_navigation
 import lesson_render
+from site_shell import render_nav
 from course_catalog import load_catalog
 from site_catalog import validate_page_registry
 
@@ -35,11 +36,9 @@ def _copy_site_sources(source_root: Path, out_root: Path) -> None:
         if not path.is_file():
             continue
         relative = path.relative_to(pages_root)
-        if relative == Path("glossary-source.html"):
-            relative = Path("glossary.html")
         destination = out_root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, destination)
+        destination.write_text(render_nav(path.read_text("utf-8"), path.name), encoding="utf-8")
     shutil.copytree(static_root, out_root, dirs_exist_ok=True)
 
 
@@ -48,7 +47,7 @@ def generated_manifest(catalog: dict) -> list[str]:
     for direction in catalog["directions"]:
         names.extend((direction["foundation_page"], direction["appendix_page"]))
         names.extend((direction["overview_page"], direction["topics_page"]))
-    names.extend(("direction-courses.html", "search-index.js", "glossary-data.js", "glossary.html"))
+    names.extend(("direction-courses.html", "search-index.js", "glossary-data.js", "glossary.html", "glossary-graph.json"))
     return names
 
 
@@ -68,8 +67,9 @@ def _render_site(source_root: Path, out_root: Path) -> dict[str, int]:
         out_root=out_root,
         template_root=source_root / "templates",
     )
-    navigation = build_navigation.build_all(out_root)
-    result.update(navigation)
+    terms, aliases = build_navigation.build_glossary(source_root, out_root)
+    result["glossary_terms"] = len(terms)
+    result["indexed"] = build_navigation.build_search_index(out_root, terms, aliases)
     return result
 
 

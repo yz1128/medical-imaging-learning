@@ -17,7 +17,7 @@ from lesson_materials import (
     load_claims,
     load_course_materials,
 )
-from site_shell import FOOTER, SCRIPTS, build_header
+from site_shell import FOOTER, SCRIPTS, build_header, render_nav
 from site_templates import render
 
 ROOT = Path(__file__).resolve().parent
@@ -370,7 +370,7 @@ def build_topics_page(direction: dict, catalog: dict, cards: dict[str, dict],
     updated, count = pattern.subn(lambda _: sections, raw, count=1)
     if count != 1:
         raise ValueError(f"{page}: course-cards 生成区域无法替换")
-    (Path(out_root) / page).write_bytes(updated.encode("utf-8"))
+    (Path(out_root) / page).write_bytes(render_nav(updated, page).encode("utf-8"))
 
 
 def summary_html(course: dict) -> str:
@@ -485,7 +485,7 @@ def build_course_map(catalog: dict, out_root: Path, template_root: Path) -> None
 def update_overview(direction: dict, source_root: Path, out_root: Path) -> None:
     slug, number = direction["slug"], direction["number"]
     overview_path = source_root / "pages" / direction["overview_page"]
-    overview_html = overview_path.read_text(encoding="utf-8")
+    overview_html = render_nav(overview_path.read_text(encoding="utf-8"), direction["overview_page"])
     for item in range(1, 10):
         anchor = f"sub-{number}-{item}"
         old = f'href="direction-{slug}-topics.html#{anchor}"'

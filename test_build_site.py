@@ -266,6 +266,62 @@ class BuildTests(unittest.TestCase):
                     build_site.build(source, out)
             self.assertEqual(note.read_text(encoding="utf-8"), "keep")
 
+    def test_page_shell_is_complete(self):
+        from site_shell import build_nav
+        for page in self.out.glob("*.html"):
+            text = page.read_text("utf-8")
+            self.assertEqual(text.count(build_nav(page.name)), 1, page.name)
+            for asset in ("learning.js", "learning.css"):
+                self.assertEqual(text.count(asset), 1, page.name)
+            self.assertNotIn("{{nav}}", text)
+
+    def test_glossary_changes_reach_all_views(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            for folder in ("content", "templates", "docs", "pages", "static"):
+                shutil.copytree(ROOT / folder, source / folder)
+            path = source / "content/glossary.json"
+            data = json.loads(path.read_text("utf-8"))
+            item = data["terms"][0]
+            key = item["id"]
+            item.update(name="A & B", definition="3 < 5")
+            data["aliases"]["测试缩写"] = key
+            path.write_text(json.dumps(data), encoding="utf-8")
+            out = source / "dist"
+            build_site.build(source, out)
+            soup = BeautifulSoup((out / "glossary.html").read_text("utf-8"), "html.parser")
+            self.assertEqual(soup.find(id=key).h3.text, item["name"])
+            self.assertEqual(soup.find(id=key).p.contents[0].strip(), item["definition"])
+            lines = (out / "glossary-data.js").read_text("utf-8").splitlines()
+            terms, aliases = [json.loads(line.split(" = ", 1)[1][:-1]) for line in lines]
+            self.assertEqual(terms[key]["definition"], item["definition"])
+            self.assertEqual(aliases["测试缩写"], key)
+            graph = json.loads((out / "glossary-graph.json").read_text("utf-8"))
+            node = next(node for node in graph["nodes"] if node["id"] == key)
+            self.assertEqual(node["label"], item["name"])
+            index = json.loads((out / "search-index.js").read_text("utf-8").split(" = ", 1)[1].strip()[:-1])
+            entry = next(e for e in index if e["url"] == node["anchor"])
+            self.assertEqual(entry["text"], item["definition"])
+            self.assertIn("测试缩写", entry["aliases"])
+
+    def test_invalid_glossary_fails_before_publication(self):
+        from build_navigation import build_glossary
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            (source / "content").mkdir()
+            path = source / "content/glossary.json"
+            original = json.loads((ROOT / "content/glossary.json").read_text("utf-8"))
+            for case in ("duplicate", "alias"):
+                data = copy.deepcopy(original)
+                if case == "duplicate":
+                    data["terms"].append(data["terms"][0])
+                else:
+                    data["aliases"]["无目标"] = "missing"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "glossary"):
+                    build_glossary(source, source)
+                self.assertFalse((source / "glossary.html").exists())
+
     def test_check_passes_after_dist_build(self):
         self.assertEqual(build_site.check(ROOT), 0)
 
