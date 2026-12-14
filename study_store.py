@@ -1,12 +1,11 @@
 """Persistent learning notes and reviewed articles; no third-party dependencies."""
 import sqlite3
 import json
-import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from site_catalog import is_page
+from site_catalog import course_ids, is_page
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -167,7 +166,7 @@ class Store:
                 'SELECT course_id,status,updated_at FROM progress ORDER BY course_id')]
 
     def set_progress(self, course_id, status):
-        if not isinstance(course_id, str) or not re.fullmatch(r'[1-5]\.[1-9]', course_id):
+        if not isinstance(course_id, str) or course_id not in course_ids():
             raise ValueError('课程编号无效')
         if status == 'not_started':
             with self.connect() as db:
@@ -247,10 +246,11 @@ class Store:
             for key in ('action', 'created_at'):
                 if not isinstance(row.get(key), str):
                     raise ValueError(f'备份事件 {row["id"]} 缺少 {key}')
+        valid_ids = course_ids() if progress else set()
         for row in progress:
             if not isinstance(row, dict) or not isinstance(row.get('course_id'), str):
                 raise ValueError('备份进度缺少课程编号')
-            if not re.fullmatch(r'[1-5]\.[1-9]', row['course_id']):
+            if row['course_id'] not in valid_ids:
                 raise ValueError('备份进度含非法课程编号')
             if row.get('status') not in ('in_progress', 'completed'):
                 raise ValueError('备份进度状态非法')

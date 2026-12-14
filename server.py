@@ -4,14 +4,10 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
 import json
-import re
 import os
-import sys
 from study_store import Store
-from ai_draft import read_config, save_config, config_view, generate
-from volume import (PhantomMissing, VolumeMissing, sources as volume_sources,
-                    select as select_volume, load as load_volume,
-                    meta as volume_meta, parse_slice, render, voxel_spacing)
+import study_api
+from volume import PhantomMissing, VolumeMissing
 
 ROOT = Path(__file__).resolve().parent
 SITE_ROOT = ROOT / 'dist'
@@ -79,56 +75,18 @@ class Handler(SimpleHTTPRequestHandler):
     def dispatch(self,write=False):
         try:
             self.local(write)
-            url=urlsplit(self.path);path=url.path;params=parse_qs(url.query)
-            def value(name): return params.get(name,[''])[0][:1000]
-            store=self.state.store
-            if not write:
-                if path=='/api/health':
-                    ok=store.health()
-                    return self.json(200 if ok else 503,{'ok':ok,'storage':'SQLite','version':1})
-                if path=='/api/volume/cases':
-                    return self.json(200,{'cases':[source.listing() for source in volume_sources(self.state.data_dir,self.state.volume_dir)]})
-                if path=='/api/volume/meta':
-                    source=select_volume(value('case') or 'phantom',self.state.data_dir,self.state.volume_dir)
-                    images,arrays,names=load_volume(source)
-                    return self.json(200,volume_meta(source,images,arrays,names))
-                if path=='/api/volume/slice':
-                    source=select_volume(value('case') or 'phantom',self.state.data_dir,self.state.volume_dir)
-                    images,arrays,names=load_volume(source)
-                    return self.png(render(arrays,names,*parse_slice(params,arrays[0].shape,source,names),voxel_spacing(images[0])))
-                if path=='/api/notes': return self.json(200,{'notes':store.list(value('q'),value('kind'),value('status'))})
-                if re.fullmatch('/api/notes/[0-9]+',path): return self.json(200,store.get(int(path.rsplit('/',1)[1])))
-                if path=='/api/published': return self.json(200,{'articles':store.articles()})
-                if path=='/api/export': return self.json(200,store.snapshot())
-                if path=='/api/progress': return self.json(200,{'progress':store.progress()})
-                if path=='/api/ai-config': return self.json(200,config_view(read_config(self.state.ai_config)))
-            else:
-                if self.command=='DELETE':
-                    match=re.fullmatch('/api/notes/([0-9]+)',path)
-                    if not match: return self.json(404,{'error':'接口不存在'})
-                    note_id=int(match[1]);store.delete(note_id);return self.json(200,{'deleted':note_id})
-                data=self.body()
-                if path=='/api/notes' and self.command=='POST':
-                    note,duplicate=store.create(data);return self.json(200 if duplicate else 201,{'note':note,'duplicate':duplicate})
-                progress_match=re.fullmatch(r'/api/progress/([1-5]\.[1-9])',path)
-                if progress_match and self.command=='POST':
-                    return self.json(200,store.set_progress(progress_match[1],data.get('status')))
-                if path=='/api/ai-config' and self.command=='POST':
-                    return self.json(200,save_config(self.state.ai_config,data))
-                if path=='/api/ai-draft' and self.command=='POST':
-                    note_id=data.get('note_id')
-                    if not isinstance(note_id,int) or isinstance(note_id,bool): raise ValueError('记录编号无效')
-                    note=store.get(note_id)
-                    if note['kind']!='confused': raise ValueError('仅支持不懂记录起草词条')
-                    return self.json(200,generate(read_config(self.state.ai_config),note))
-                match=re.fullmatch('/api/notes/([0-9]+)(/publish)?',path)
-                if match and ((match[2] and self.command=='POST') or (not match[2] and self.command=='PATCH')):
-                    return self.json(200,store.update(int(match[1]),data,bool(match[2])))
-            return self.json(404,{'error':'接口不存在'})
+            url = urlsplit(self.path)
+            data = self.body() if self.command in ("POST", "PATCH") else None
+            status, result = study_api.dispatch(
+                self.state, self.command, url.path, parse_qs(url.query), data
+            )
+            if isinstance(result, bytes):
+                return self.png(result)
+            return self.json(status, result)
         except PermissionError as error: return self.json(403,{'error':str(error)})
         except (PhantomMissing,VolumeMissing) as error: return self.json(503,{'error':str(error)})
         except KeyError: return self.json(404,{'error':'记录不存在'})
-        except (ValueError,TypeError,json.JSONDecodeError): return self.json(400,{'error':str(sys.exc_info()[1])})
+        except (ValueError, TypeError) as error: return self.json(400, {'error': str(error)})
         except Exception:
             import traceback;traceback.print_exc()
             return self.json(500,{'error':'保存失败，请重试；数据未确认写入'})

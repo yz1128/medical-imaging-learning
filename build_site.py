@@ -42,12 +42,19 @@ def _copy_site_sources(source_root: Path, out_root: Path) -> None:
     shutil.copytree(static_root, out_root, dirs_exist_ok=True)
 
 
+def build_learning_script(source_root: Path, out_root: Path) -> None:
+    modules = ("client", "progress", "selection", "articles", "main")
+    folder = source_root / "templates" / "learning"
+    code = "\n".join((folder / f"{name}.js").read_text("utf-8") for name in modules)
+    (out_root / "learning.js").write_text("(() => {\n" + code + "})();\n", encoding="utf-8")
+
+
 def generated_manifest(catalog: dict) -> list[str]:
     names = [course["page"] for course in catalog["courses"]]
     for direction in catalog["directions"]:
         names.extend((direction["foundation_page"], direction["appendix_page"]))
         names.extend((direction["overview_page"], direction["topics_page"]))
-    names.extend(("direction-courses.html", "search-index.js", "glossary-data.js", "glossary.html", "glossary-graph.json"))
+    names.extend(("direction-courses.html", "search-index.js", "glossary-data.js", "glossary.html", "glossary-graph.json", "learning.js"))
     return names
 
 
@@ -62,6 +69,7 @@ def _render_site(source_root: Path, out_root: Path) -> dict[str, int]:
     catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
     validate_page_registry(catalog, generated_manifest(catalog), source_root)
     _copy_site_sources(source_root, out_root)
+    build_learning_script(source_root, out_root)
     result = lesson_render.build_all(
         source_root=source_root,
         out_root=out_root,

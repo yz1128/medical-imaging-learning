@@ -51,6 +51,16 @@ def declared_pages(root: Path = ROOT) -> tuple[frozenset[str], frozenset[str]]:
     )
 
 
+def course_ids(root: Path = ROOT) -> frozenset[str]:
+    catalog = _load_json(Path(root), COURSES_PATH)
+    if catalog.get("schema_version") != 1 or not isinstance(catalog.get("courses"), list):
+        raise ValueError("课程目录格式无效")
+    ids = [record.get("id") if isinstance(record, dict) else None for record in catalog["courses"]]
+    if not all(isinstance(key, str) and key for key in ids) or len(set(ids)) != len(ids):
+        raise ValueError("课程编号缺失或重复")
+    return frozenset(ids)
+
+
 def page_names(root: Path = ROOT) -> frozenset[str]:
     """Return public pages declared by the registry and course catalog."""
     root = Path(root)

@@ -15,12 +15,12 @@
 
 ## 课程构建与内容源（2026-11-15 起）
 
-- 45 门课的唯一元数据在 `content/courses.json`；正文来自 `docs/taxonomy/01-spatial.md` … `05-generalization.md`，补充教学来自 `docs/lesson-extras/`。不要手改生成的 70 个文件，改源稿后重建。
+- 45 门课的唯一元数据在 `content/courses.json`；正文来自 `docs/taxonomy/01-spatial.md` … `05-generalization.md`，补充教学来自 `docs/lesson-extras/`。不要手改生成的 71 个文件，改源稿后重建。
 - 词条名称、定义、来源与别名在 content/glossary.json，节点分组和关系在 content/glossary-graph.json。导航由 site_shell.py 统一生成。构建时生成 glossary-graph.json。
 - 五个 topics 页的课程索引和九张课程卡片由 `content/courses.json` 与 `content/course-cards.json` 生成。手工维护的导言、对照表和其他教学说明在 `content/topic-pages/`；改课程标题、范围或摘要后重建即可。
 - 手工页面在 `pages/`，浏览器资源在 `static/`，`content/` 与 `docs/` 是结构化内容源，`templates/` 是页面模板。`build_site.py` 默认生成完整站点到 `dist/`；`dist/` 已忽略，根目录不再保存公开网站文件。`server.py` 只从 `dist/` 提供静态页面，`启动学习站.cmd` 在产物缺失时自动构建。修改手工页面或静态资源后运行 `.venv/Scripts/python.exe -B build_site.py`。
 - 单一构建入口：`.venv/Scripts/python.exe build_site.py`。它生成 45 课、10 个章节页、方向概览、五个 topics 页、课程地图、`search-index.js`、`glossary-data.js` 与 `glossary.html`。
-- 构建一致性检查：`.venv/Scripts/python.exe build_site.py --check`，应输出 `check passed: 70 generated files match`。
+- 构建一致性检查：`.venv/Scripts/python.exe build_site.py --check`，应输出 `check passed: 71 generated files match`。
 - 45 门课均已有 `content/teaching/<id>.json`（三层学习路径）、`content/questions/<id>.json`（概念/计算/解释题）与 `docs/research-evidence/claims.json` 中的证据台账（每课 3–5 条，共 193 条）。证据等级只表示该条论断的核验深度：截至 2026-11-15，仅 7 条达到「原文已核」，其余为题录已核/教学构造/项目约定/待核/冲突/未找到；不能把尚无原文级核验的课程当成医学事实已逐条核准。`lesson_materials.py` 会校验教学层标题、题目字段、证据等级、来源编号与引用位置；教学层标题对不上正文 h3 时构建直接失败。
 - 证据等级只能由来源表原始状态推导：`✅` 默认是「题录已核」；只有出现原文/页面/源码等定位且明确完成核验时才可标「原文已核」。该解析只做来源层的必要检查，claim 是否被完整支持仍需人工判定，既有 claims 不自动升级。教学构造与项目约定不得挂靠论文抬高等级。
 - 没有教学稿或题稿的课程会显示「尚未配置」，不得临时编造通用三题。JS 编辑器测试：`cd tests/js && npm test`。

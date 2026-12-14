@@ -138,6 +138,58 @@ class StudyTests(unittest.TestCase):
         finally:
             stop_test_server(httpd,thread)
 
+    def request_local(self, httpd, method, path, data=None):
+        conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port)
+        try:
+            conn.request(method, "/api/" + path, json.dumps(data) if data is not None else None,
+                         {"Content-Type": "application/json", "X-Study-Client": "study-notes-v1"})
+            response = conn.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            conn.close()
+
+    def test_note_lifecycle_and_ai_routes(self):
+        httpd, thread = start_test_server(self.path, Path(self.temp.name))
+        self.addCleanup(stop_test_server, httpd, thread)
+        def request(*args):
+            return self.request_local(httpd, *args)
+        self.assertEqual(request("GET", "health")[1]["storage"], "SQLite")
+        data = {"text": "样本", "kind": "confused", "page": "index.html", "context": "例子"}
+        status, payload = request("POST", "notes", data)
+        self.assertEqual(status, 201)
+        note = payload["note"]
+        url = "notes/" + str(note["id"])
+        self.assertTrue(request("POST", "notes", data)[1]["duplicate"])
+        self.assertEqual(request("GET", url)[1]["id"], note["id"])
+        self.assertEqual(len(request("GET", "notes?kind=confused")[1]["notes"]), 1)
+        self.assertEqual(request("PATCH", url, {"remark": "复习"})[0], 200)
+        self.assertEqual(request("POST", "ai-draft", {"note_id": True})[0], 400)
+        config = dict(name="test", model="m", base_url="https://example.org/v1", key="test-only")
+        self.assertEqual(request("POST", "ai-config", config)[0], 200)
+        public = request("GET", "ai-config")[1]
+        self.assertTrue(public["has_key"])
+        self.assertNotIn("key", public)
+        self.assertEqual(request("POST", url + "/publish", self.publication())[0], 200)
+        self.assertEqual(len(request("GET", "published")[1]["articles"]), 1)
+        self.assertEqual(len(request("GET", "export")[1]["notes"]), 1)
+        self.assertEqual(request("GET", "unknown")[0], 404)
+
+    def test_progress_http_and_restore_use_the_same_catalog(self):
+        import site_catalog
+        httpd, thread = start_test_server(self.path, Path(self.temp.name))
+        self.addCleanup(stop_test_server, httpd, thread)
+        def post(key):
+            return self.request_local(httpd, "POST", "progress/" + key, {"status": "completed"})
+        with patch.object(site_catalog, "_load_json", return_value={
+                "schema_version": 1, "courses": [{"id": "1.10"}]}):
+            self.assertEqual(post("1.10")[0], 200)
+            self.assertEqual(post("1.1")[0], 404)
+            snapshot = self.request_local(httpd, "GET", "export")[1]
+            self.assertEqual(snapshot["progress"][0]["course_id"], "1.10")
+            Store.validate_snapshot(snapshot)
+        with self.assertRaises(ValueError):
+            Store.validate_snapshot(snapshot)
+
     def test_static_server_only_exposes_dist(self):
         httpd, thread = start_test_server(self.path, Path(self.temp.name))
         try:
