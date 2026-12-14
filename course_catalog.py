@@ -58,6 +58,9 @@ def validate_catalog(data: dict, root: Path = ROOT) -> dict:
                      f"方向 {number} 缺少 {key}")
         _require((root / direction["source"]).is_file(),
                  f"方向 {number} 的源稿不存在: {direction['source']}")
+        overview_source = root / "pages" / direction["overview_page"]
+        _require(overview_source.is_file(),
+                 f"方向 {number} 的概览维护源不存在: {overview_source}")
         topics_source = root / "content" / "topic-pages" / direction["topics_page"]
         _require(topics_source.is_file(),
                  f"方向 {number} 的九课目录维护源不存在: {topics_source}")

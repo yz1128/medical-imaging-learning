@@ -51,14 +51,14 @@ class DirectionLessonTests(unittest.TestCase):
             "direction-prognosis-4-9.html": ("62422-8",),
         }
         for page, suffixes in affected_pages.items():
-            soup = BeautifulSoup((ROOT / page).read_text(encoding="utf-8"), "html.parser")
+            soup = BeautifulSoup((ROOT / "dist" / page).read_text(encoding="utf-8"), "html.parser")
             links = [unquote(a["href"]) for a in soup.select('section#lesson-sources a[href^="https://doi.org/"]')]
             for suffix in suffixes:
                 with self.subTest(page=page, doi_suffix=suffix):
                     self.assertTrue(any(suffix in link for link in links))
 
     def test_generated_pages_have_chapters_working_anchors_and_save_section(self):
-        pages = list(ROOT.glob("direction-*.html"))
+        pages = list((ROOT / "dist").glob("direction-*.html"))
         soups = {page.name: BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
                  for page in pages}
         self.assertEqual(len([name for name in soups if re.search(r"-\d-\d\.html$", name)]), 45)

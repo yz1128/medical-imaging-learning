@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 
-const source = readFileSync(new URL('../../learning.js', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../../static/learning.js', import.meta.url), 'utf8')
 const key = 'medical-imaging-course-progress'
 
 function makeDom(url = 'http://example.com/', beforeEval = () => {}, body = `

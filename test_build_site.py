@@ -23,9 +23,10 @@ ROOT = Path(__file__).resolve().parent
 
 def tree_hashes() -> dict[str, str]:
     return {
-        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in sorted(ROOT.iterdir())
-        if path.is_file() and path.suffix in (".html", ".js", ".css")
+        str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for folder in ("pages", "static")
+        for path in sorted((ROOT / folder).rglob("*"))
+        if path.is_file()
     }
 
 
@@ -143,11 +144,8 @@ class BuildTests(unittest.TestCase):
     def test_catalog_title_propagates_to_every_course_view(self):
         with tempfile.TemporaryDirectory(prefix="study-catalog-change-") as temp:
             source = Path(temp)
-            for name in ("content", "docs", "templates", "assets"):
+            for name in ("content", "docs", "templates", "pages", "static"):
                 shutil.copytree(ROOT / name, source / name)
-            for path in ROOT.iterdir():
-                if path.is_file() and path.suffix in (".py", ".html", ".js", ".css"):
-                    shutil.copy2(path, source / path.name)
             catalog_path = source / "content" / "courses.json"
             data = json.loads(catalog_path.read_text(encoding="utf-8"))
             course = next(item for item in data["courses"] if item["id"] == "1.1")
@@ -218,9 +216,57 @@ class BuildTests(unittest.TestCase):
             build_site.build(ROOT, second)
             for name in build_site.generated_manifest(self.catalog):
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
+            for name in ("style.css", "app.js", "assets/dice.png"):
+                self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
         self.assertEqual(before, topic_source_hashes())
 
-    def test_check_passes_after_root_build(self):
+    def test_build_from_empty_output_creates_the_whole_site(self):
+        self.assertTrue((ROOT / "pages").is_dir())
+        self.assertTrue((ROOT / "static").is_dir())
+        with tempfile.TemporaryDirectory(prefix="study-dist-empty-") as temp:
+            out = Path(temp) / "dist"
+            build_site.build(ROOT, out)
+            self.assertTrue((out / "index.html").is_file())
+            self.assertTrue((out / "style.css").is_file())
+            self.assertTrue((out / "app.js").is_file())
+            self.assertTrue((out / "assets" / "dice.png").is_file())
+            self.assertEqual(len(list(out.glob("*.html"))), 73)
+            for name in build_site.generated_manifest(self.catalog):
+                self.assertTrue((out / name).is_file(), name)
+
+    def test_build_does_not_modify_maintained_sources(self):
+        source_files = [
+            path
+            for directory in ("pages", "static", "content", "docs", "templates")
+            for path in (ROOT / directory).rglob("*")
+            if path.is_file()
+        ]
+        before = {
+            path.relative_to(ROOT): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in source_files
+        }
+        with tempfile.TemporaryDirectory(prefix="study-dist-sources-") as temp:
+            build_site.build(ROOT, Path(temp))
+        after = {
+            path.relative_to(ROOT): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in source_files
+        }
+        self.assertEqual(before, after)
+
+    def test_build_protects_existing_files_and_project_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "project"
+            source.mkdir()
+            custom = Path(temp) / "custom"
+            custom.mkdir()
+            note = custom / "notes.txt"
+            note.write_text("keep", encoding="utf-8")
+            for out in (custom, source, source.parent, source / "data", source / "static" / "out"):
+                with self.subTest(out=out), self.assertRaisesRegex(ValueError, "output must"):
+                    build_site.build(source, out)
+            self.assertEqual(note.read_text(encoding="utf-8"), "keep")
+
+    def test_check_passes_after_dist_build(self):
         self.assertEqual(build_site.check(ROOT), 0)
 
 

@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
-const html = fs.readFileSync(path.join(root, 'library.html'), 'utf8')
+const html = fs.readFileSync(path.join(root, 'pages', 'library.html'), 'utf8')
   .replace(/<script[\s\S]*?<\/script>/gi, '');
-const libraryJs = fs.readFileSync(path.join(root, 'library.js'), 'utf8');
+const libraryJs = fs.readFileSync(path.join(root, 'static', 'library.js'), 'utf8');
 
 export function makeNote(id, overrides = {}) {
   return {

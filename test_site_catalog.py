@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parent
 
 class SiteCatalogTests(unittest.TestCase):
     def test_catalog_covers_all_root_html(self):
-        expected = {path.name for path in ROOT.glob('*.html') if path.is_file()}
+        expected = {
+            path.name for path in (ROOT / "dist").glob("*.html") if path.is_file()
+        }
         self.assertEqual(page_names(), expected)
         self.assertIn('viewer.html', page_names())
         self.assertIn('direction-courses.html', page_names())
@@ -42,7 +44,10 @@ class SiteCatalogTests(unittest.TestCase):
         catalog = load_catalog()
         declared = validate_page_registry(catalog, generated_manifest(catalog), ROOT)
         self.assertEqual(declared, page_names())
-        self.assertEqual(declared, {path.name for path in ROOT.glob("*.html")})
+        self.assertEqual(
+            declared,
+            {path.name for path in (ROOT / "dist").glob("*.html")},
+        )
 
     def test_invalid_registry_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:

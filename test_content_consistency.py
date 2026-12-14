@@ -19,7 +19,12 @@ SCOPE = (
 
 
 def read(name: str) -> str:
-    return (ROOT / name).read_text(encoding="utf-8")
+    path = ROOT / name
+    if path.suffix in {".html", ".js"} and name.startswith(
+        ("direction-", "search-index.js")
+    ):
+        path = ROOT / "dist" / name
+    return path.read_text(encoding="utf-8")
 
 
 class DiceConsistencyTests(unittest.TestCase):

@@ -138,6 +138,31 @@ class StudyTests(unittest.TestCase):
         finally:
             stop_test_server(httpd,thread)
 
+    def test_static_server_only_exposes_dist(self):
+        httpd, thread = start_test_server(self.path, Path(self.temp.name))
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port)
+            conn.request("GET", "/index.html")
+            response = conn.getresponse()
+            body = response.read()
+            conn.close()
+            self.assertEqual(response.status, 200)
+            self.assertIn("医学影像学习地图".encode(), body)
+            for path in (
+                "/server.py",
+                "/content/courses.json",
+                "/docs/taxonomy/01-spatial.md",
+                "/data/learning.sqlite3",
+            ):
+                conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port)
+                conn.request("GET", path)
+                response = conn.getresponse()
+                response.read()
+                conn.close()
+                self.assertEqual(response.status, 404, path)
+        finally:
+            stop_test_server(httpd, thread)
+
     def test_ai_config_is_local_and_public_view_hides_key(self):
         path=Path(self.temp.name)/'ai-config.local.json'
         view=save_config(path,{'name':'测试供应商','base_url':'https://example.com/v1','model':'test-model','key':'private-test-key'})

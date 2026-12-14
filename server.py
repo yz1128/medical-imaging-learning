@@ -14,6 +14,7 @@ from volume import (PhantomMissing, VolumeMissing, sources as volume_sources,
                     meta as volume_meta, parse_slice, render, voxel_spacing)
 
 ROOT = Path(__file__).resolve().parent
+SITE_ROOT = ROOT / 'dist'
 DEFAULT_PORT = int(os.environ.get('STUDY_PORT','8766'))
 DEFAULT_VOLUME_DIR = Path(os.environ.get('STUDY_VOLUME_DIR', 'E:/datasets/NSCLC-Radiomics/LUNG1-001/'))
 
@@ -43,7 +44,7 @@ def create_state(*, data_dir=None, db_path=None, ai_config=None, volume_dir=None
 
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
+    def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(SITE_ROOT),**kwargs)
     @property
     def state(self):
         return self.server.state
@@ -135,9 +136,9 @@ class Handler(SimpleHTTPRequestHandler):
         if urlsplit(self.path).path.startswith('/api/'): return self.dispatch()
         try: self.local()
         except PermissionError: return self.json(403,{'error':'仅接受本机访问'})
-        target=(ROOT/unquote(urlsplit(self.path).path).lstrip('/')).resolve()
-        if target==ROOT: self.path='/index.html';target=ROOT/'index.html'
-        if not target.is_relative_to(ROOT) or target.is_relative_to(self.state.data_dir) or any(part.startswith('.') for part in target.relative_to(ROOT).parts) or target.suffix.lower() not in ('.html','.css','.js','.json','.png','.jpg','.jpeg','.svg','.txt') or not target.is_file():
+        target=(SITE_ROOT/unquote(urlsplit(self.path).path).lstrip('/')).resolve()
+        if target==SITE_ROOT: self.path='/index.html';target=SITE_ROOT/'index.html'
+        if not target.is_relative_to(SITE_ROOT) or any(part.startswith('.') for part in target.relative_to(SITE_ROOT).parts) or target.suffix.lower() not in ('.html','.css','.js','.json','.png','.jpg','.jpeg','.svg','.txt') or not target.is_file():
             return self.json(404,{'error':'文件不存在'})
         return super().do_GET()
     def do_HEAD(self): return self.json(405,{'error':'请使用 GET'})

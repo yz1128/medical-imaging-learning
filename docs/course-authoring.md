@@ -15,7 +15,7 @@
 5. `content/questions/<n>-<m>.json`：概念、计算、解释三类题；每题必须有答案、解释、步骤、常见误解和自查点。
 6. `docs/research-evidence/claims.json`：按课程记录关键论断、证据等级、来源编号、核验位置与说明。
 
-`templates/` 与 `style.css` 控制页面结构；`site_shell.py` 控制导航；`lesson_materials.py` 校验教学、题库和证据字段。
+`templates/` 与 `static/style.css` 控制页面结构；`site_shell.py` 控制导航；`lesson_materials.py` 校验教学、题库和证据字段。
 
 ## 1.1 公开页面注册表
 
@@ -23,7 +23,7 @@
 
 ## 1.2 课程目录与 topics 页
 
-`content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。五个 `content/topic-pages/direction-*-topics.html` 保存手工维护的导言、对照表和其他教学说明，其中的 `course-cards:start` / `course-cards:end` 标记之间是生成区域。构建会生成根目录五个 topics 页，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
+`content/courses.json` 决定课程标题、范围、摘要、页面、顺序及课程页、课程地图、搜索索引中的课程名。`content/course-cards.json` 保存每门课卡片独有的「特有坑 / 最小复现 / 参考来源」。五个 `content/topic-pages/direction-*-topics.html` 保存手工维护的导言、对照表和其他教学说明，其中的 `course-cards:start` / `course-cards:end` 标记之间是生成区域。构建会生成 `dist/` 中的五个 topics 页，因此修改课程元数据后运行 `.venv/Scripts/python.exe -B build_site.py --check`。
 
 ## 2. 新增一节课的教学层
 
@@ -85,18 +85,20 @@ docs/research-evidence/claims.json → courses["2.1"]
 
 ## 5. 构建与验收
 
-```bash
+```powershell
 .venv/Scripts/python.exe build_site.py
 .venv/Scripts/python.exe build_site.py --check
 .venv/Scripts/python.exe -m unittest discover -p "test_*.py"
 cd tests/js && npm test
 ```
 
+`build_site.py` 默认把完整公开网站生成到 `dist/`。`--check` 先在临时目录完整构建，再与当前 `dist/` 比较；`dist/` 缺失或内容有差异时返回失败。
+
 验收标准：
 
 - 构建输出 `Built 45 lessons, 10 chapter pages, 1 course map, 865 search destinations`。
 - `--check` 输出 `check passed: 69 generated files match`。
-- 全量 Python 测试运行 87 项：86 项通过、1 项跳过（依赖外部数据集的 `VolumeTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
+- 全量 Python 测试运行 90 项：89 项通过、1 项跳过（依赖外部数据集的 `RealVolumeIntegrationTests`，本机无该数据）；JS 测试 10 项通过（6 项编辑器竞态 + 4 项进度与继续学习）。
 - 45/45 课程页都含三层路径、三类题与至少 3 行证据表；每条 claim 的 `location` 都能解析到真实文件与 `###` 标题。
 - 45/45 课程 extra 的 Python 代码块都能在临时目录中独立运行；生成页本地链接与锚点审计为 0 失败。
 - 新增样板课必须同时具备：三层路径、三类题、证据表和可点击来源；缺一项不算完成。证据台账扩表后至少重跑本节全部验收。

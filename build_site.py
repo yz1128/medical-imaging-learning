@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import filecmp
 import shutil
 import sys
 import tempfile
@@ -15,26 +14,33 @@ from course_catalog import load_catalog
 from site_catalog import validate_page_registry
 
 ROOT = Path(__file__).resolve().parent
-COPY_SUFFIXES = (".html", ".js", ".css")
-COPY_FILES = ("glossary-graph.json",)
+SOURCE_DIRS = ("content", "docs", "templates")
+PAGES_DIR = Path("pages")
+STATIC_DIR = Path("static")
+DIST_DIR = Path("dist")
 
 
-def _copy_hand_site(source_root: Path, out_root: Path) -> None:
-    """Copy hand-maintained assets so the generated site can be rendered into a temp tree."""
+def _copy_site_sources(source_root: Path, out_root: Path) -> None:
+    """Copy maintained pages and browser assets into an isolated build tree."""
     if source_root == out_root:
-        return
+        raise ValueError("source_root and out_root must be different directories")
+    pages_root = source_root / PAGES_DIR
+    static_root = source_root / STATIC_DIR
+    if not pages_root.is_dir():
+        raise ValueError(f"manual page source directory is missing: {pages_root}")
+    if not static_root.is_dir():
+        raise ValueError(f"static source directory is missing: {static_root}")
     out_root.mkdir(parents=True, exist_ok=True)
-    for path in sorted(source_root.iterdir()):
-        if path.is_file() and path.suffix in COPY_SUFFIXES:
-            shutil.copy2(path, out_root / path.name)
-        elif path.is_file() and path.name in COPY_FILES:
-            shutil.copy2(path, out_root / path.name)
-    assets = source_root / "assets"
-    if assets.is_dir():
-        destination = out_root / "assets"
-        if destination.exists():
-            shutil.rmtree(destination)
-        shutil.copytree(assets, destination)
+    for path in sorted(pages_root.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(pages_root)
+        if relative == Path("glossary-source.html"):
+            relative = Path("glossary.html")
+        destination = out_root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+    shutil.copytree(static_root, out_root, dirs_exist_ok=True)
 
 
 def generated_manifest(catalog: dict) -> list[str]:
@@ -46,51 +52,109 @@ def generated_manifest(catalog: dict) -> list[str]:
     return names
 
 
-def build(source_root: Path = ROOT, out_root: Path = ROOT) -> dict[str, int]:
-    source_root = Path(source_root).resolve()
-    out_root = Path(out_root).resolve()
+def _render_site(source_root: Path, out_root: Path) -> dict[str, int]:
+    missing_sources = [
+        name for name in SOURCE_DIRS if not (source_root / name).is_dir()
+    ]
+    if missing_sources:
+        raise ValueError(
+            "maintained source directories are missing: " + ", ".join(missing_sources)
+        )
     catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
     validate_page_registry(catalog, generated_manifest(catalog), source_root)
-    _copy_hand_site(source_root, out_root)
-    result = lesson_render.build_all(source_root=source_root, out_root=out_root,
-                                     template_root=source_root / "templates")
+    _copy_site_sources(source_root, out_root)
+    result = lesson_render.build_all(
+        source_root=source_root,
+        out_root=out_root,
+        template_root=source_root / "templates",
+    )
     navigation = build_navigation.build_all(out_root)
     result.update(navigation)
     return result
 
 
+def _replace_output(staged: Path, out_root: Path) -> None:
+    """Replace a completed build while restoring the old tree if the swap fails."""
+    out_root.parent.mkdir(parents=True, exist_ok=True)
+    backup: Path | None = None
+    if out_root.exists():
+        backup = Path(tempfile.mkdtemp(prefix=f".{out_root.name}-previous-", dir=out_root.parent))
+        backup.rmdir()
+        out_root.replace(backup)
+    try:
+        staged.replace(out_root)
+    except Exception:
+        if backup is not None and backup.exists() and not out_root.exists():
+            backup.replace(out_root)
+        raise
+    if backup is not None and backup.exists():
+        shutil.rmtree(backup, ignore_errors=True)
+
+
+def build(source_root: Path = ROOT, out_root: Path = ROOT / DIST_DIR) -> dict[str, int]:
+    source_root = Path(source_root).resolve()
+    out_root = Path(out_root).resolve()
+    if source_root.is_relative_to(out_root):
+        raise ValueError("output must not contain the project")
+    if out_root != source_root / DIST_DIR:
+        for name in (*SOURCE_DIRS, PAGES_DIR, STATIC_DIR, "data", ".git", ".venv"):
+            if out_root.is_relative_to(source_root / name):
+                raise ValueError("output must be outside maintained directories")
+        if out_root.exists() and (not out_root.is_dir() or any(out_root.iterdir())):
+            raise ValueError("custom output must be a new or empty directory")
+    out_root.parent.mkdir(parents=True, exist_ok=True)
+    staged = Path(tempfile.mkdtemp(prefix=f".{out_root.name}-build-", dir=out_root.parent))
+    try:
+        result = _render_site(source_root, staged)
+        _replace_output(staged, out_root)
+        return result
+    finally:
+        if staged.exists():
+            shutil.rmtree(staged)
+
+
+def _relative_files(root: Path) -> set[Path]:
+    if not root.is_dir():
+        return set()
+    return {path.relative_to(root) for path in root.rglob("*") if path.is_file()}
+
+
 def check(source_root: Path = ROOT) -> int:
+    source_root = Path(source_root).resolve()
     catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
-    with tempfile.TemporaryDirectory(prefix="study-build-") as temp:
-        out_root = Path(temp)
-        build(source_root, out_root)
-        missing, changed = [], []
-        for name in generated_manifest(catalog):
-            expected = source_root / name
-            actual = out_root / name
-            if not actual.is_file():
-                missing.append(name)
-            elif not expected.is_file():
-                changed.append(name)
-            elif not filecmp.cmp(expected, actual, shallow=False):
-                changed.append(name)
-        if missing or changed:
-            for name in missing:
-                print(f"missing: {name}")
-            for name in changed:
-                print(f"differs: {name}")
-            print(f"check failed: {len(missing) + len(changed)} generated file(s)")
-            return 1
-        print(f"check passed: {len(generated_manifest(catalog))} generated files match")
-        return 0
+    dist_root = source_root / DIST_DIR
+    with tempfile.TemporaryDirectory(prefix="study-check-parent-") as temp:
+        rebuilt = Path(temp) / "dist"
+        build(source_root, rebuilt)
+        expected = _relative_files(rebuilt)
+        actual = _relative_files(dist_root)
+        missing = sorted(expected - actual)
+        changed = sorted(
+            path
+            for path in expected & actual
+            if (rebuilt / path).read_bytes() != (dist_root / path).read_bytes()
+        )
+        stale = sorted(actual - expected)
+    problems = (
+        [("missing", path) for path in missing]
+        + [("differs", path) for path in changed]
+        + [("stale", path) for path in stale]
+    )
+    if problems:
+        for kind, path in problems:
+            print(f"{kind}: {path.as_posix()}")
+        print(f"check failed: {len(problems)} file(s)")
+        return 1
+    print(f"check passed: {len(generated_manifest(catalog))} generated files match")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT,
-                        help="write the generated site to this directory (default: repository root)")
+    parser.add_argument("--out", type=Path, default=ROOT / DIST_DIR,
+                        help="write to a new or empty directory (default: replace dist)")
     parser.add_argument("--check", action="store_true",
-                        help="build in a temporary directory and compare with the repository")
+                        help="build in a temporary directory and compare with dist")
     args = parser.parse_args(argv)
     if args.check:
         return check(ROOT)

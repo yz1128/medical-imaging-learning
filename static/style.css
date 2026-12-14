@@ -155,7 +155,8 @@ main section{padding:52px 0}.section-head{margin-bottom:24px}.section-head h2{fo
 .lesson-progress button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#092235;font-weight:800}
 .lesson-progress button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.lesson-progress{align-items:flex-start}.lesson-progress-status{width:100%;margin:0}}
-.course-prereq{color:var(--muted);font-size:12px;margin-left:8px}
+.course-list{list-style:none;margin:0;padding:0}
+.course-list>li{margin:6px 0}
 .course-progress-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:11px;white-space:nowrap}
 .course-progress-badge[data-status=in_progress]{border-color:var(--gold);color:var(--gold)}
 .course-progress-badge[data-status=completed]{border-color:var(--mint);color:var(--mint)}

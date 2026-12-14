@@ -484,7 +484,7 @@ def build_course_map(catalog: dict, out_root: Path, template_root: Path) -> None
 
 def update_overview(direction: dict, source_root: Path, out_root: Path) -> None:
     slug, number = direction["slug"], direction["number"]
-    overview_path = source_root / direction["overview_page"]
+    overview_path = source_root / "pages" / direction["overview_page"]
     overview_html = overview_path.read_text(encoding="utf-8")
     for item in range(1, 10):
         anchor = f"sub-{number}-{item}"
