@@ -65,14 +65,17 @@ def page_names(root: Path = ROOT) -> frozenset[str]:
     """Return public pages declared by the registry and course catalog."""
     root = Path(root)
     static, generated = declared_pages(root)
-    catalog = _load_json(root, COURSES_PATH)
+    return static | generated | _catalog_pages(_load_json(root, COURSES_PATH))
+
+
+def _catalog_pages(catalog: dict) -> set[str]:
     if catalog.get("schema_version") != 1:
         raise ValueError("课程目录 schema_version 必须为 1")
     directions = catalog.get("directions")
     courses = catalog.get("courses")
     if not isinstance(directions, list) or not isinstance(courses, list):
         raise ValueError("课程目录必须包含 directions 与 courses 列表")
-    pages = set(static) | set(generated)
+    pages = set()
     for direction in directions:
         if not isinstance(direction, dict):
             raise ValueError("课程目录方向记录必须是对象")
@@ -88,7 +91,7 @@ def page_names(root: Path = ROOT) -> frozenset[str]:
         if not isinstance(name, str) or not PAGE_NAME_PATTERN.fullmatch(name):
             raise ValueError(f"课程页面名无效: {name!r}")
         pages.add(name)
-    return frozenset(pages)
+    return pages
 
 
 def validate_page_registry(
@@ -97,19 +100,28 @@ def validate_page_registry(
     root: Path = ROOT,
 ) -> frozenset[str]:
     """Require catalog, build manifest, and declared pages to agree."""
-    pages = page_names(root)
-    static, _ = declared_pages(root)
+    registered_pages = _catalog_pages(_load_json(Path(root), COURSES_PATH))
+    supplied_pages = _catalog_pages(catalog)
+    if supplied_pages != registered_pages:
+        raise ValueError(
+            f"页面注册表与构建清单不一致: missing={sorted(supplied_pages - registered_pages)}, "
+            f"unexpected={sorted(registered_pages - supplied_pages)}"
+        )
+    return validate_generated_pages(catalog, generated_files, declared_pages(root))
+
+
+def validate_generated_pages(
+    catalog: dict,
+    generated_files: list[str],
+    registry: tuple[frozenset[str], frozenset[str]],
+) -> frozenset[str]:
+    """Check a manifest against the catalog and page lists from the same build."""
+    static, generated = registry
+    pages = static | generated | _catalog_pages(catalog)
     generated_html = {
         name for name in generated_files if name.endswith(".html")
     }
-    expected_catalog_pages = {
-        course["page"] for course in catalog["courses"]
-    } | {
-        direction[key]
-        for direction in catalog["directions"]
-        for key in DIRECTION_PAGE_KEYS
-    }
-    missing = sorted((generated_html | expected_catalog_pages) - pages)
+    missing = sorted(generated_html - pages)
     unexpected = sorted(pages - generated_html - static)
     if missing or unexpected:
         raise ValueError(

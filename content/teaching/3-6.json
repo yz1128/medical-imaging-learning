@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "3.6",
+  "starter": {
+    "title": "手工特征与网络特征",
+    "example": "一种做法是人先规定计算平均亮度、大小等特征。另一种做法是让神经网络从例子中学会把图变成一串数字。两种描述都可以交给分类器判断类别。",
+    "terms": [
+      "feature-map",
+      "cnn",
+      "radiomics"
+    ],
+    "related": "2.9",
+    "connection": "怎样检验网络学到的特征"
+  },
   "objectives": [
     "分清端到端 CNN、冻结主干线性探针与手工特征基线的可比条件",
     "计算参数量与 n/参数比，并用逐折均值±SD 描述 DLR 对照",

@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "1.8",
+  "starter": {
+    "title": "先定位，再画轮廓",
+    "example": "第一步用框标出可疑位置，第二步只在框里画轮廓。第一步完全错过的目标，第二步就没有机会看到。",
+    "terms": [
+      "roi",
+      "segmentation",
+      "sensitivity"
+    ],
+    "related": "2.1",
+    "connection": "漏检和误报分别怎样计算"
+  },
   "objectives": [
     "说清检测阶段、条件分割指标与端到端指标的区别，理解检测 recall 的上限作用",
     "复算检测 recall、条件召回、端到端 recall 与 FP/例，并完成漏检归因",

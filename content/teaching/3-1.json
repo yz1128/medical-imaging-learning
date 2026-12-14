@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "3.1",
+  "starter": {
+    "title": "把一块影像变成几个数",
+    "example": "在影像上圈出想研究的范围，叫感兴趣区，简写 ROI。把圈内每格的明暗值抄下来，算出的平均值、极差等数字就是特征。",
+    "terms": [
+      "roi",
+      "radiomics",
+      "ibsi"
+    ],
+    "related": "1.1",
+    "connection": "这些数字是从哪块区域算出来的"
+  },
   "objectives": [
     "为每个影像组学特征记录 IBSI 名、参数、软件版本与 parameter_hash",
     "解释灰度离散化为什么会让同名特征产生不同数值",

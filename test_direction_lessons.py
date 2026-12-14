@@ -70,7 +70,8 @@ class DirectionLessonTests(unittest.TestCase):
             for item in range(1, 10):
                 lesson = soups[f"direction-{slug}-{number}-{item}.html"]
                 self.assertIsNotNone(lesson.select_one("section#lesson-content"))
-                self.assertIn(slug, lesson.select_one(".lesson-breadcrumb a")["href"])
+                crumbs = [a["href"] for a in lesson.select(".lesson-breadcrumb a")]
+                self.assertTrue(any(slug in href for href in crumbs), (slug, crumbs))
         self.assertEqual(outside, 86)
         for name, soup in soups.items():
             for a in soup.select('a[href*=".html#"]'):

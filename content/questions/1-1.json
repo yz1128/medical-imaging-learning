@@ -6,12 +6,12 @@
       "id": "1.1-q1",
       "kind": "概念",
       "format": "choice",
-      "prompt": "同一例中，大器官 Dice=0.90、小器官 Dice=0，pooled foreground Dice≈0.857，macro Dice=0.45。哪个数字最能直接暴露“小器官被完全漏检”？",
+      "prompt": "同一例中，大器官的 Dice 为 0.90，小器官的 Dice 为 0。要让两个器官各占一半权重，应选哪个结果？",
       "options": [
         "大器官 Dice=0.90",
         "pooled foreground Dice≈0.857",
         "macro Dice=0.45",
-        "四个数字都不能暴露"
+        "小器官 Dice＝0"
       ],
       "answer": 2,
       "explanation": "macro 对每个器官等权，小器官的 0 会直接拉低平均值；pooled 按前景体素合并，体积大的器官会主导结果。",

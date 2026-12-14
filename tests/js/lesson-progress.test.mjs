@@ -87,6 +87,9 @@ test('progress reads and writes the server API when running locally', async () =
   const dom = makeDom('http://127.0.0.1:8766/direction-segmentation-1-1.html', window => {
     window.fetch = async (url, options = {}) => {
       calls.push({ url, options })
+      if (url === '/api/published') return {
+        ok: true, headers: { get: () => 'application/json' }, json: async () => ({ articles: [] }),
+      }
       if (String(url).endsWith('/api/progress') && (!options.method || options.method === 'GET')) {
         return {
           ok: true,
@@ -110,4 +113,56 @@ test('progress reads and writes the server API when running locally', async () =
   assert.equal(post.url, '/api/progress/1.1')
   assert.equal(JSON.parse(post.options.body).status, 'completed')
   assert.equal(dom.window.document.querySelector('.lesson-progress-status').textContent, '学习进度：已完成')
+  assert.equal(calls.filter(call => call.url === '/api/progress').length, 1)
+  dom.window.close()
+})
+
+test('an older progress snapshot keeps other courses without undoing a save or clear', async t => {
+  for (const status of ['completed', 'not_started']) {
+    let resolveSnapshot
+    const snapshot = new Promise(resolve => { resolveSnapshot = resolve })
+    const dom = makeDom('http://localhost:8766/', window => {
+      window.fetch = async (url, options = {}) => ({
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => {
+          if (url === '/api/published') return { articles: [] }
+          if (options.method === 'POST') return { course_id: '1.1', status: JSON.parse(options.body).status }
+          return snapshot
+        },
+      })
+    })
+    t.after(() => dom.window.close())
+    const { document, localStorage } = dom.window
+    const button = document.querySelector(`[data-progress-status="${status}"]`)
+    button.click()
+    await tick()
+    assert.equal(button.disabled, false)
+    resolveSnapshot({ progress: [
+      { course_id: '1.1', status: 'in_progress' },
+      { course_id: '1.2', status: 'completed' },
+    ] })
+    await tick()
+    assert.equal(button.getAttribute('aria-pressed'), 'true')
+    const cache = JSON.parse(localStorage.getItem(key))
+    assert.equal(cache['1.1'], status === 'not_started' ? undefined : status)
+    assert.equal(cache['1.2'], 'completed')
+  }
+})
+
+test('the completed map uses the actual course count and links to the project', async t => {
+  const body = readFileSync(new URL('../../dist/direction-courses.html', import.meta.url), 'utf8')
+  const dom = makeDom('https://example.org/', window => {
+    const links = [...window.document.querySelectorAll('[data-course-link]')]
+    window.localStorage.setItem(key, JSON.stringify(Object.fromEntries(
+      links.map(link => [link.dataset.courseId, 'completed'])
+    )))
+  }, body)
+  t.after(() => dom.window.close())
+  await tick()
+  const { document } = dom.window
+  const count = document.querySelectorAll('[data-course-link]').length
+  assert.ok(count > 0)
+  assert.ok(document.querySelector('[data-continue-copy]').textContent.includes(String(count)))
+  assert.equal(document.querySelector('[data-continue-link]').getAttribute('href'), 'roadmap.html#first-project')
 })

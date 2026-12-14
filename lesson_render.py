@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 from urllib.parse import quote
@@ -10,14 +11,15 @@ from urllib.parse import quote
 import markdown
 from bs4 import BeautifulSoup
 
-from course_catalog import courses_for, load_catalog
+from course_catalog import courses_for, load_catalog_with_sources
 from course_cards import load_course_cards, render_course_cards
+from knowledge_map import map_anchor, render_map, term_links
 from lesson_materials import (
     classify_source_status,
     load_claims,
     load_course_materials,
 )
-from site_shell import FOOTER, SCRIPTS, build_header, render_nav
+from site_shell import FOOTER, SCRIPTS, build_header, build_nav, render_nav
 from site_templates import render
 
 ROOT = Path(__file__).resolve().parent
@@ -64,11 +66,11 @@ def section_id(title: str) -> str | None:
     return "section-" + match.group(1).replace(".", "-") if match else None
 
 
-def section_targets(catalog: dict, source_root: Path = ROOT) -> dict[tuple[int, str], str]:
+def section_targets(catalog: dict, manuscripts: dict[int, str]) -> dict[tuple[int, str], str]:
     targets = {}
     for direction in catalog["directions"]:
         number, slug = direction["number"], direction["slug"]
-        manuscript = (source_root / direction["source"]).read_text(encoding="utf-8")
+        manuscript = manuscripts[number]
         for title, body in section_blocks(manuscript):
             code = re.match(r"(\d+(?:\.\d+){0,2})(?=[.\s])", title)
             if not code:
@@ -113,14 +115,15 @@ def link_sections(body: str, owner: int, targets: dict[tuple[int, str], str]) ->
                    for i, chunk in enumerate(chunks))
 
 
-def render_body(body: str, owner: int, targets: dict[tuple[int, str], str]) -> tuple[str, list]:
+def render_body(body: str, owner: int, targets: dict[tuple[int, str], str],
+                heading_offset: int = 0) -> tuple[str, list]:
     body = link_sections(body, owner, targets)
     body = re.sub(r"\[S(\d+)\]", lambda match: f"[S{match.group(1)}](#source-s{match.group(1)})", body)
     rendered = markdown.markdown(body, extensions=["tables", "fenced_code", "sane_lists"])
     rendered = re.sub(r"(<table>[\s\S]*?</table>)", r'<div class="table-wrap">\1</div>', rendered)
     fragment = BeautifulSoup(rendered, "html.parser")
     headings = fragment.find_all(["h2", "h3"])
-    for index, heading in enumerate(headings, 1):
+    for index, heading in enumerate(headings, heading_offset + 1):
         heading["id"] = section_id(heading.get_text(" ", strip=True)) or f"topic-{owner}-{index}"
     return str(fragment), headings
 
@@ -187,6 +190,36 @@ def _normal_heading(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def render_starter(teaching: dict | None, theme_ids: dict[str, str],
+                   course: dict, by_id: dict, terms: dict) -> str:
+    if not teaching:
+        return ""
+    intro = teaching["starter"]
+    concept, practice = [layer["headings"][0] for layer in teaching["layers"][:2]]
+    related = by_id[intro["related"]]
+    before = "".join(
+        f'<a href="{by_id[key]["page"]}">{key} {html.escape(by_id[key]["title"])}</a>'
+        for key in course["prerequisites"]
+    ) or '<a href="index.html#map-image">影像基础</a>'
+    after = by_id.get(f'{course["direction_number"]}.{course["order"] + 1}')
+    next_link = (f'<a href="{after["page"]}">{after["id"]} {html.escape(after["title"])}</a>'
+                 if after else '<a href="direction-courses.html">其他方向</a>')
+    return (
+        '<div class="lesson-starter">'
+        f'<h2>{html.escape(intro["title"])}</h2>'
+        f'<p>{html.escape(intro["example"])}</p>{term_links(intro, terms)}'
+        '<nav class="topic-neighbors" aria-label="知识关联">'
+        f'<div><small>先了解</small>{before}</div>'
+        f'<div><small>接着看</small>{next_link}</div>'
+        f'<div><small>跨方向 · {html.escape(related["direction_name"])}</small>'
+        f'<a href="{related["page"]}">{html.escape(intro["connection"])}</a></div></nav>'
+        '<nav class="topic-jumps" aria-label="本篇内容">'
+        f'<a href="#{theme_ids[concept]}">概念讲解</a>'
+        f'<a href="#{theme_ids[practice]}">具体示例</a>'
+        '<a href="#lesson-research">研究方法</a><a href="#lesson-sources">资料来源</a></nav></div>'
+    )
+
+
 def render_teaching_path(course: dict, teaching: dict | None,
                          theme_ids: dict[str, str],
                          next_course: dict | None = None) -> str:
@@ -200,7 +233,6 @@ def render_teaching_path(course: dict, teaching: dict | None,
     )
     layers = []
     for layer in teaching["layers"]:
-        first = layer["headings"][0]
         links = []
         for heading in layer["headings"]:
             anchor = theme_ids[heading]
@@ -216,7 +248,7 @@ def render_teaching_path(course: dict, teaching: dict | None,
             f'<p class="lesson-next"><strong>下一步</strong>：'
             f'<a href="{html.escape(next_course["page"], quote=True)}">'
             f'{next_course["id"]} {html.escape(next_course["title"])} →</a>。'
-            '理由：方向内课程按任务依赖顺序排列；先完成本课自测，再进入下一课。'
+            '先试着不看答案讲一遍本课例子，再做自测。'
         )
     else:
         next_html = (
@@ -229,9 +261,9 @@ def render_teaching_path(course: dict, teaching: dict | None,
         '<h2>本课怎么学</h2>'
         '<div class="lesson-objectives"><h3>学完能做什么</h3>'
         f'<ul>{"".join(objectives)}</ul></div>'
-        f'<p class="lesson-prereq"><strong>先会什么</strong>：{prerequisites}</p>'
+        f'<p class="lesson-prereq"><strong>需要时查阅</strong>　{prerequisites}</p>'
         f'<div class="lesson-layer-grid">{"".join(layers)}</div>'
-        f'{next_html}</p>'
+        f'{next_html}'
         '</section>'
     )
 
@@ -427,7 +459,10 @@ def build_chapters(direction: dict, manuscript: str, catalog: dict,
             breadcrumb=breadcrumb,
             kicker=name,
             title=label,
-            intro="按章节阅读；课内引用可跳转到对应的课程或附录。",
+            intro=(f'初次阅读可以先看<a href="index.html#map-image">基础概念</a>，'
+                   f'再读<a href="{lesson_name(slug, number, 1)}">本方向第一个专题</a>。'
+                   '做研究时，回到这里核对数据划分、评分规则和来源标记。'
+                   if kind == "foundation" else "按章节查找实验清单和参考来源。"),
             toc=toc,
             content=content,
             source_block=source_block,
@@ -437,7 +472,7 @@ def build_chapters(direction: dict, manuscript: str, catalog: dict,
                     f"{label} · {name} · 医学影像学习地图", "shell lesson-page", page_content)
 
 
-def build_course_map(catalog: dict, out_root: Path, template_root: Path) -> None:
+def build_course_map(catalog: dict, out_root: Path, template_root: Path, starters: dict) -> None:
     groups = []
     by_id = {course["id"]: course for course in catalog["courses"]}
     for direction in catalog["directions"]:
@@ -453,12 +488,14 @@ def build_course_map(catalog: dict, out_root: Path, template_root: Path) -> None
                 prereq_html = f' <span class="course-prereq">先修 {labels}</span>'
             badge = (f'<span class="course-progress-badge" '
                      f'data-course-progress-badge="{course["id"]}">未标记</span>')
+            prompt = starters.get(course["id"])
+            hint = f'<span class="course-prompt">{html.escape(prompt["title"])}</span>' if prompt else ""
             links.append(
                 f'<li><a href="{course["page"]}" data-course-link '
                 f'data-course-id="{course["id"]}" '
                 f'data-course-title="{html.escape(course["title"], quote=True)}">'
                 f'{course["id"]} {html.escape(course["title"])}</a>'
-                f'{prereq_html}{badge}</li>'
+                f'{prereq_html}{badge}{hint}</li>'
             )
         groups.append(
             f'<section id="direction-{slug}" class="deep-lesson"><h2>{html.escape(name)}</h2>'
@@ -518,19 +555,25 @@ def update_overview(direction: dict, source_root: Path, out_root: Path) -> None:
 
 def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[int, str], str],
                     source_root: Path, out_root: Path, template_root: Path,
-                    claims_data: dict) -> int:
+                    claims_data: dict, manuscript: str, by_id: dict, terms: dict) -> dict:
     number, slug = direction["number"], direction["slug"]
-    manuscript = (source_root / direction["source"]).read_text(encoding="utf-8")
+    starters = {}
     catalog = source_catalog(manuscript)
     build_chapters(direction, manuscript, catalog, targets, out_root, template_root)
     for course in courses:
         body = subsection(manuscript, course["body_section"])
-        if course["extra_source"]:
-            body += "\n\n" + (source_root / course["extra_source"]).read_text(encoding="utf-8")
-        cited = {int(x) for x in re.findall(r"\[S(\d+)\]", body)}
         rendered, headings = render_body(body, number, targets)
-        fragment = BeautifulSoup(rendered, "html.parser")
-        themes = fragment.find_all("h3")
+        extra = ""
+        walkthrough = ""
+        if course["extra_source"]:
+            extra = (source_root / course["extra_source"]).read_text(encoding="utf-8")
+            examples, example_headings = render_body(extra, number, targets, heading_offset=len(headings))
+            headings = example_headings + headings
+            walkthrough = (f'<div class="lesson-examples">{examples}</div>'
+                           f'<a href="index.html#{map_anchor(course["id"])}">返回知识导航 ↑</a>'
+                           '<h2 id="lesson-research">进阶阅读 · 研究问题与方法</h2>')
+        cited = {int(x) for x in re.findall(r"\[S(\d+)\]", body + "\n" + extra)}
+        themes = [heading for heading in headings if heading.name == "h3"]
         if not themes:
             raise ValueError(f"{course['id']} has no h3 teaching themes")
         theme_ids = {}
@@ -540,6 +583,8 @@ def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[in
                 raise ValueError(f"{course['id']} 有重复 h3: {text}")
             theme_ids[text] = heading["id"]
         materials = load_course_materials(course, source_root, set(theme_ids), claims_data)
+        if materials["teaching"]:
+            starters[course["id"]] = materials["teaching"]["starter"]
         next_course = next((item for item in courses if item["order"] == course["order"] + 1), None)
         path_html = render_teaching_path(course, materials["teaching"], theme_ids, next_course)
         questions_html = render_questions(course, materials["questions"])
@@ -555,7 +600,6 @@ def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[in
             toc_links += '<a href="#lesson-claims">证据等级</a>'
         toc = ('<nav class="lesson-toc" aria-label="本课目录"><strong>本课目录</strong>'
                f'{toc_links}<a href="#lesson-sources">本课来源</a></nav>')
-        rendered = str(fragment)
         item = course["order"]
         prev_link = (f'<a href="{lesson_name(slug, number, item - 1)}">← 上一课</a>'
                      if item > 1 else '<span></span>')
@@ -564,12 +608,14 @@ def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[in
         related_no, related_slug, related_item, related_label = RELATED_LESSONS[number]
         related = (f'<p class="lesson-related">跨方向继续：<a href="{lesson_name(related_slug, related_no, related_item)}">'
                    f'{html.escape(related_label)} →</a></p>')
-        breadcrumb = (f'<a href="direction-{slug}.html#subdirections">{direction["name"]}概览</a> / '
-                      f'<a href="direction-{slug}-topics.html#subdir-details">九课目录</a> / {course["id"]}')
+        breadcrumb = (f'<a href="index.html#{map_anchor(course["id"])}">知识导航</a> / '
+                      f'<a href="direction-{slug}.html#subdirections">{direction["name"]}</a> / '
+                      f'<a href="direction-{slug}-topics.html#subdir-details">方向目录</a> / {course["id"]}')
         page_content = render(
             template_root, "lesson.html",
             breadcrumb=breadcrumb,
-            kicker=f'第 {course["id"]} 课 / 9',
+            kicker=f'{direction["name"]} · 第 {item} 课，共 9 课',
+            starter=render_starter(materials["teaching"], theme_ids, course, by_id, terms),
             course_id=course["id"],
             title=html.escape(course["title"]),
             scope=html.escape(course["scope"]),
@@ -577,6 +623,7 @@ def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[in
             path=path_html,
             toc=toc,
             content_anchor=f'section-{number}-{item}',
+            walkthrough=walkthrough,
             body=rendered,
             questions=questions_html,
             claims_section=claims_html,
@@ -588,25 +635,44 @@ def build_direction(direction: dict, courses: list[dict], targets: dict[tuple[in
                     f'{course["id"]} {course["title"]} · 医学影像学习地图',
                     "shell lesson-page", page_content)
     update_overview(direction, source_root, out_root)
-    return len(courses)
+    return starters
 
 
 def build_all(source_root: Path = ROOT, out_root: Path = ROOT,
-              template_root: Path | None = None) -> dict[str, int]:
+              template_root: Path | None = None, *, catalog: dict | None = None,
+              manuscripts: dict[int, str] | None = None) -> dict:
     source_root = Path(source_root).resolve()
     out_root = Path(out_root).resolve()
     template_root = Path(template_root).resolve() if template_root else source_root / "templates"
     out_root.mkdir(parents=True, exist_ok=True)
-    catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
+    if catalog is None:
+        catalog, manuscripts = load_catalog_with_sources(source_root / "content" / "courses.json", source_root)
+    elif manuscripts is None:
+        manuscripts = {
+            d["number"]: (source_root / d["source"]).read_text(encoding="utf-8")
+            for d in catalog["directions"]
+        }
     cards = load_course_cards(source_root)
     for direction in catalog["directions"]:
         build_topics_page(direction, catalog, cards, source_root, out_root)
     claims_data = load_claims(source_root, {course["id"] for course in catalog["courses"]})
-    targets = section_targets(catalog, source_root)
-    built = 0
+    targets = section_targets(catalog, manuscripts)
+    by_id = {course["id"]: course for course in catalog["courses"]}
+    glossary = json.loads((source_root / "content" / "glossary.json").read_text("utf-8"))
+    terms = {term["id"]: term for term in glossary["terms"]}
+    starters = {}
     for direction in catalog["directions"]:
-        built += build_direction(direction, courses_for(catalog, direction["number"]),
-                                 targets, source_root, out_root, template_root, claims_data)
-    build_course_map(catalog, out_root, template_root)
-    return {"lessons": built, "chapters": len(catalog["directions"]) * 2,
-            "course_map": 1, "courses": len(catalog["courses"])}
+        starters.update(build_direction(direction, courses_for(catalog, direction["number"]),
+                                        targets, source_root, out_root, template_root, claims_data,
+                                        manuscripts[direction["number"]], by_id, terms))
+    build_course_map(catalog, out_root, template_root, starters)
+    basics = json.loads((source_root / "content" / "map-basics.json").read_text("utf-8"))
+    home = render(source_root / "pages", "index.html", nav=build_nav("index.html"),
+                  knowledge_map=render_map(catalog, starters, terms, basics))
+    (out_root / "index.html").write_text(home, encoding="utf-8")
+    term_topics = {}
+    for entry in basics + [dict(info, id=key) for key, info in starters.items()]:
+        for term in entry["terms"]:
+            term_topics.setdefault(term, []).append((map_anchor(entry["id"]), entry["title"]))
+    return {"lessons": len(catalog["courses"]), "chapters": len(catalog["directions"]) * 2,
+            "course_map": 1, "courses": len(catalog["courses"]), "term_topics": term_topics}

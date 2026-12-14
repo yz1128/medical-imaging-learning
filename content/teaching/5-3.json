@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.3",
+  "starter": {
+    "title": "留出一家从未见过的医院",
+    "example": "准备几家医院的数据，每次完整留出一家，其他医院用于学习。训练和挑模型时都不看留出医院的图，最后再去那里考试。这是在检查域泛化。",
+    "terms": [
+      "domain",
+      "external",
+      "patient-split"
+    ],
+    "related": "4.7",
+    "connection": "按时间和地点设计验证"
+  },
   "objectives": [
     "解释 D0/D3 与 leave-one-domain-out 为什么是 DG 实验的基本结构",
     "从逐域结果手算平均 Δ 与最差域，识别被平均掩盖的负迁移",

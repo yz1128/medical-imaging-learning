@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "2.1",
+  "starter": {
+    "title": "筛查、漏检与误报",
+    "example": "先看参考答案，有目标的记为阳性，没有目标的记为阴性。筛查模型给每个人一个分数，达到约定的分界线就提醒复核。给阳性者发出提醒，算提醒正确。给阴性者发出提醒，就算误报。",
+    "terms": [
+      "classification",
+      "sensitivity",
+      "specificity"
+    ],
+    "related": "5.7",
+    "connection": "人群变化怎样影响提醒的可信度"
+  },
   "objectives": [
     "把异常筛查写成可评价的二分类任务，并固定检查级或患者级统计单位",
     "用固定敏感度或每千例假阳数描述工作点，而不是只报 AUC",

@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "3.8",
+  "starter": {
+    "title": "影像特征与基因的关联",
+    "example": "把同一个人的影像特征和基因数据放在同一行。可以找哪些数字一起变化，也可以把两类数字合起来预测一个结果。这是两种不同的研究问题。",
+    "terms": [
+      "radiomics",
+      "multimodal",
+      "confounding"
+    ],
+    "related": "4.6",
+    "connection": "一起变化和因果关系的区别"
+  },
   "objectives": [
     "说清 radiogenomics 关联图谱与融合建模的区别，以及 FDR 和独立验证的角色",
     "用构造数据计算多重检验期望假阳性与 BH 拒绝集",

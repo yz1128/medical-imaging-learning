@@ -241,6 +241,14 @@ class MaterialValidationTests(unittest.TestCase):
         for node in graph:
             visit(node)
 
+    def test_incomplete_starter_is_rejected(self):
+        teaching = self.material("1.1")["teaching"]
+        for field in ("title", "example", "terms", "related", "connection"):
+            broken = copy.deepcopy(teaching)
+            broken["starter"][field] = " "
+            with self.assertRaisesRegex(ValueError, "starter." + field):
+                validate_teaching(broken, "1.1")
+
     def test_teaching_heading_mismatch_is_rejected(self):
         course = self.courses["1.1"]
         headings = headings_in(ROOT / course["extra_source"])
@@ -272,8 +280,56 @@ class RenderedMaterialTests(unittest.TestCase):
         return BeautifulSoup((self.out / page).read_text(encoding="utf-8"), "html.parser")
 
     def test_all_lesson_pages_have_layers_questions_and_claims(self):
+        course_map = self.soup("direction-courses.html")
+        home = self.soup("index.html")
+        by_id = {course["id"]: course for course in self.catalog["courses"]}
+        self.assertEqual(len(home.select("[data-branch]")), 6)
+        self.assertEqual(len(home.select("[data-preview]")), 54)
+        self.assertEqual({a["href"][1:] for a in home.select("[data-topic]")},
+                         {node["id"] for node in home.select("[data-preview]")})
+        glossary = self.soup("glossary.html")
+        for term in glossary.select(".term-card"):
+            links = term.select(".term-topics a")
+            self.assertTrue(links, term["id"])
+            for link in links:
+                preview = home.find(id=link["href"].split("#")[1])
+                self.assertIsNotNone(preview.find("a", href="glossary.html#" + term["id"]))
+        index = (self.out / "search-index.js").read_text(encoding="utf-8")
         for course in self.catalog["courses"]:
             soup = self.soup(course["page"])
+            teaching = json.loads((ROOT / course["teaching_source"]).read_text(encoding="utf-8"))
+            intro = teaching["starter"]
+            starter = soup.select_one(".lesson-starter")
+            self.assertIsNotNone(starter, course["id"])
+            self.assertEqual(starter.h2.get_text(strip=True), intro["title"])
+            self.assertIn(intro["example"], starter.p.get_text())
+            backlink = soup.select_one(".lesson-breadcrumb a")["href"]
+            preview = home.find(id=backlink.split("#")[1])
+            self.assertEqual(preview.select_one(".map-read")["href"], course["page"])
+            self.assertEqual(preview.p.get_text(), intro["example"])
+            for panel in (starter, preview):
+                self.assertEqual([a["href"] for a in panel.select(".map-terms a")],
+                                 ["glossary.html#" + key for key in intro["terms"]])
+            related = by_id[intro["related"]]
+            self.assertNotEqual(related["direction"], course["direction"])
+            self.assertEqual(starter.select_one(".topic-neighbors div:last-child a")["href"],
+                             related["page"])
+            other = preview.select_one("[data-map-related]")["href"][1:]
+            self.assertEqual(home.find(id=other).select_one(".map-read")["href"], related["page"])
+            self.assertIsNotNone(soup.select_one("details:not([open]) #lesson-check"))
+            for answer in soup.select(".question-answer .answer-body, [data-self-check] p"):
+                self.assertNotIn(answer.get_text(" ", strip=True), index, course["id"])
+            prompt = course_map.select_one(f'[data-course-link][href="{course["page"]}"] ~ .course-prompt')
+            self.assertEqual(prompt.get_text(strip=True), intro["title"])
+            links = starter.select(".topic-jumps a")[:2]
+            self.assertEqual(len(links), 2)
+            first_headings = soup.select("#lesson-content h3")[:2]
+            self.assertEqual([heading["id"] for heading in first_headings],
+                             [link["href"][1:] for link in links], course["id"])
+            for link, layer in zip(links, teaching["layers"]):
+                target = soup.find("h3", id=link["href"][1:])
+                self.assertIsNotNone(target, (course["id"], link["href"]))
+                self.assertEqual(target.get_text(strip=True), layer["headings"][0])
             self.assertEqual(len(soup.select(".lesson-layer")), 3, course["id"])
             self.assertEqual(len(soup.select(".lesson-question")), 3, course["id"])
             self.assertGreaterEqual(len(soup.select(".claims-table tbody tr")), 3, course["id"])

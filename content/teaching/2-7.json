@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "2.7",
+  "starter": {
+    "title": "模型说的概率有多准",
+    "example": "把模型把握相近的判断放在同一组，比较它给出的把握与实际正确的比例。这项检查叫校准。",
+    "terms": [
+      "calibration",
+      "ece",
+      "brier"
+    ],
+    "related": "1.6",
+    "connection": "分割中的不确定性"
+  },
   "objectives": [
     "把判别力、校准与覆盖率拆成三个可分别报告的问题",
     "手算两个分箱的 ECE，并说明分箱数为什么必须写进报告",

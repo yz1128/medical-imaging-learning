@@ -1,5 +1,97 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="医学影像发展史与医学影像 AI 学习地图：科研方向、算法演进、零基础路线。"><title>医学影像学习地图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css"></head><body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="从像素和体素开始，沿五个医学影像 AI 方向浏览概念、图解、研究方法和相关术语。">
+<title>医学影像 AI 知识导航</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learning.css">
+<link rel="stylesheet" href="knowledge-map.css">
+</head>
+<body>
 <header class="topbar">{{nav}}</header>
-<main class="shell"><section class="hero" id="section-1"><div><span class="eyebrow">Medical imaging atlas</span><h1>从一张影像<br>走进一门学科</h1><p>三条学习路径，对应你提出的三个问题：医学影像从何而来、AI 方法怎样演进，以及如何沿五个研究方向系统学习。影像专业大二可从概念和任务进入，计算机研一可从实践路线进入。</p><div class="actions"><a class="button primary" href="direction-courses.html">影像专业：从方向课程开始 ↗</a><a class="button" href="roadmap.html">计算机专业：从实践路线开始</a></div><div class="stats"><span><b>45</b>方向课程</span><span><b>05</b>主要科研方向</span><span><b>16 周</b>实践路线示例</span></div></div><div class="hero-art"><svg viewBox="0 0 600 390" role="img" aria-label="医学影像从采集、分析到科研学习的示意图"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#83e4c7"/><stop offset="1" stop-color="#7bc8f7"/></linearGradient><radialGradient id="scan"><stop stop-color="#8fe7d0" stop-opacity=".4"/><stop offset="1" stop-color="#82d9f3" stop-opacity=".02"/></radialGradient></defs><circle cx="295" cy="195" r="145" fill="url(#scan)" stroke="#7bc8f7" stroke-opacity=".3"/><circle cx="295" cy="195" r="105" fill="none" stroke="#83e4c7" stroke-opacity=".5" stroke-dasharray="4 8"/><path d="M235 120c-35 15-47 60-34 97 7 20 6 43 28 53 16 8 31 4 41 21h46c10-17 28-14 44-29 17-16 11-33 24-58 17-35 2-73-29-87-22-10-43-2-60-2-20 0-37-5-60 5Z" fill="#244e64" stroke="url(#g)" stroke-width="3"/><path d="M293 126v145M236 178c24-8 38 2 57 21m67-24c-22-5-45 2-67 24m-61 37c19-8 37-1 60 12m66-14c-23-7-42 4-66 14" fill="none" stroke="#9ddbd3" stroke-width="2" opacity=".75"/><circle cx="323" cy="191" r="22" fill="#ff9eaa" opacity=".65"/><circle cx="323" cy="191" r="35" fill="none" stroke="#ff9eaa" stroke-dasharray="4 5"/><path d="M80 91h100m-50 0v36m285 188h100m-50-36v36" stroke="#83e4c7" stroke-width="2"/><rect x="52" y="54" width="136" height="38" rx="10" fill="#24485c" stroke="#83e4c7"/><text x="120" y="79" text-anchor="middle" fill="#e8f7f5" font-size="15">影像采集</text><rect x="412" y="314" width="142" height="38" rx="10" fill="#24485c" stroke="#7bc8f7"/><text x="483" y="339" text-anchor="middle" fill="#e8f7f5" font-size="15">AI 与研究</text></svg></div></section><section id="picture-guide" class="deep-lesson"><div class="section-head"><span class="kicker">ILLUSTRATED LESSON</span><h2>从图与案例进入学习</h2><p>每张图都有对应解释和案例。点击下面的入口，直接进入详细讲解。</p></div><div class="grid three"><a class="card card-link" href="panorama.html#case-segmentation"><img class="preview-image" src="assets/segmentation.png" alt="分割前后对照"><h3>分割前后对照</h3><p>从灰度影像到掩膜，再到病灶体积。</p></a><a class="card card-link" href="evolution.html#case-convolution"><img class="preview-image" src="assets/convolution.png" alt="卷积怎样工作"><h3>卷积怎样工作</h3><p>用局部运算解释 CNN 为何能学习特征。</p></a><a class="card card-link" href="roadmap.html#case-training"><img class="preview-image" src="assets/learning-curves.png" alt="看懂训练曲线"><h3>看懂训练曲线</h3><p>结合曲线与案例定位过拟合和数据问题。</p></a></div></section>
-<section id="section-2"><div class="section-head"><span class="kicker">CHOOSE A PATH</span><h2>按问题进入，而不是按术语迷路</h2><p>三页可单独阅读，也能顺着“历史与方向 → 技术演进 → 实践路线”连读。</p></div><div class="grid three"><a class="card card-link" href="panorama.html"><div class="icon">◉</div><span class="number">01 · 全景</span><h3>医学影像科研方向</h3><p>从 X 线、CT、MRI 到数字化与 AI；比较分割、分类、影像组学、预后预测和迁移学习。</p><p style="margin-top:16px;color:var(--mint)">查看时间线与方向矩阵 →</p></a><a class="card card-link" href="evolution.html"><div class="icon">⬡</div><span class="number">02 · 详细</span><h3>医学影像 AI 演进</h3><p>用“上一代方法遇到什么问题”串起传统图像处理、CNN、U-Net、Transformer 与基础模型。</p><p style="margin-top:16px;color:var(--mint)">查看架构图与自测 →</p></a><a class="card card-link" href="roadmap.html"><div class="icon">↗</div><span class="number">03 · 学习</span><h3>从零开始的实践路线</h3><p>面向有编程基础的学习者：数据处理、训练评估、论文复现；影像专业读者可先读研究方向课程。</p><p style="margin-top:16px;color:var(--mint)">查看 16 周计划 →</p></a></div></section>
-<section id="section-3"><div class="callout"><strong>阅读提醒：</strong>页面里的示意图用于理解概念，不是真实患者影像，也不用于临床判断。研究难度和时间安排是学习规划建议，会随任务、数据和资源变化。</div></section><section class="glossary-intro" id="section-4"><div class="callout"><strong>随读随查：</strong>全文里的关键术语会链接到<a href="glossary.html">术语词典</a>。也可使用顶部搜索，输入术语、方法或问题，跳到相关段落。</div></section></main><footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a></span></div></footer><script src="search-index.js"></script><script src="glossary-data.js"></script><script src="app.js"></script><script src="learning.js"></script></body></html>
+<main class="shell knowledge-home">
+<svg class="map-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+  <defs>
+    <g id="icon-basics"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></g>
+    <g id="icon-segmentation"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path d="M6 13c0-3 3-6 6-6s4 2 5 5c1 3-2 6-5 6s-6-2-6-5Z"/></g>
+    <g id="icon-classification"><rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="2"/></g>
+    <g id="icon-radiomics"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></g>
+    <g id="icon-prognosis"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></g>
+    <g id="icon-domain-generalization"><path d="M3 7h17l-4-4M21 17H4l4 4"/><circle cx="4" cy="7" r="1.4"/><circle cx="20" cy="17" r="1.4"/></g>
+  </defs>
+</svg>
+<section id="section-1" class="atlas">
+  <div class="atlas-head">
+    <div>
+      <span class="eyebrow">医学影像 AI</span>
+      <h1>知识导航</h1>
+      <p>从一张影像开始，沿着感兴趣的方向往下读。</p>
+    </div>
+    <div class="atlas-tools">
+      <button type="button" data-search-open class="map-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜索概念、方法或研究问题<kbd>/</kbd></button>
+      <div><a href="glossary.html">术语词典</a><a href="direction-courses.html">全部专题 ↗</a></div>
+    </div>
+  </div>
+  {{knowledge_map}}
+</section>
+<section id="reading-routes" class="reading-routes">
+  <div class="section-head"><span class="kicker">关联阅读</span><h2>把知识点串起来</h2></div>
+  <div class="route-line"><b>读懂一张 CT</b><a href="panorama.html#real-ct">认识切片</a><a href="glossary.html#window">窗宽与窗位</a><a href="roadmap.html#no-code">切换观察方向</a><a href="glossary.html#spacing">体素间距</a></div>
+  <div class="route-line"><b>从轮廓到预测</b><a href="#map-1-2">圈出病灶</a><a href="#map-3-1">计算影像特征</a><a href="#map-3-7">比较两次复查</a><a href="#map-4-4">观察变化趋势</a></div>
+  <div class="route-line"><b>判断模型靠不靠谱</b><a href="#map-validation">划分数据</a><a href="#map-2-7">检查概率</a><a href="#map-4-7">独立验证</a><a href="#map-5-8">比较跨院表现</a></div>
+  <div class="route-line"><b>理解模型结构</b><a href="evolution.html#case-convolution">卷积</a><a href="evolution.html#architecture">U-Net</a><a href="evolution.html#case-attention">注意力机制</a><a href="#map-5-1">预训练与微调</a></div>
+</section>
+<section id="first-lesson" class="first-lesson">
+  <div class="section-head"><span class="kicker">基础图解 · 影像</span>
+    <h2>一张图，能问两个不同的问题</h2>
+    <p>看下面这张模拟切片。切片就像把一摞纸抽出一张。放大后，你会看到深浅不同的小方格，每格叫一个<strong>像素</strong>。中间最亮的四格就是下面例子中的目标。</p>
+  </div>
+  <div class="first-pair">
+    <figure class="pixel-example">
+      <svg viewBox="0 0 240 180" role="img" aria-label="六列四行的灰度图，第二行和第三行的中间两格最亮">
+        <defs><pattern id="pixel-grid" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="none" stroke="#09111f" stroke-width="3"/></pattern></defs>
+        <g transform="translate(12 18)"><rect width="216" height="144" fill="#304458"/><path fill="#63778a" d="M36 0h144v36h36v72h-36v36H36v-36H0V36h36z"/><rect x="36" y="36" width="144" height="72" fill="#94a8ba"/><rect x="72" y="36" width="72" height="72" fill="#f8fafb"/><rect width="216" height="144" fill="url(#pixel-grid)"/></g>
+      </svg>
+      <figcaption>教学模拟图 · 约定最亮的四格是目标。真实影像需要专业标注。</figcaption>
+    </figure>
+    <div>
+      <h3>问“有没有？”</h3><p>答“有”。给整张图一个类别，叫<strong>分类</strong>。</p>
+      <h3>问“在哪里？”</h3><p>答“第 2、3 行的第 3、4 列”。把属于目标的格子逐一标出来，叫<strong>分割</strong>。在透明纸上涂出这四格，就得到一张<strong>掩膜</strong>。</p>
+      <p>把多张切片按位置叠回去，每个小格就有了厚度，像一块小积木，叫<strong>体素</strong>。<a href="panorama.html#real-ct">看一张真实的 CT 切片 →</a></p>
+    </div>
+  </div>
+  <a class="button primary" href="#try-dice">重叠分数 Dice →</a>
+</section>
+<section id="try-dice" class="first-lesson">
+  <div class="section-head"><span class="kicker">基础图解 · 重合程度</span><h2>同样圈了四格，为什么只得 0.75 分？</h2>
+    <p>上图的四格是参考答案。模型是从例子里学习规律的程序，它也圈了四格，却漏了一格、多圈了一格。点方格替它改答案。勾表示圈对，空心圆表示漏圈，加号表示多圈。每次点选，算式都会跟着变化。</p>
+  </div>
+  <div class="first-pair dice-lab">
+    <div>
+      <div class="dice-board" role="group" aria-label="模拟切片，点击方格切换预测"></div>
+      <div class="dice-key"><span>✓ 圈对</span><span>＋ 多圈</span><span>○ 漏圈</span><span>· 背景</span></div>
+      <button type="button" class="button" data-dice-reset>恢复示例</button>
+    </div>
+    <div>
+      <div role="status" aria-live="polite" aria-atomic="true"><strong class="dice-score">Dice = 0.75</strong>
+        <p class="dice-counts">参考 4 格，预测 4 格，重合 3 格。</p><p class="dice-math">2 × 3 ÷ (4 ＋ 4) = 0.75</p>
+      </div>
+      <p><strong>Dice</strong> 衡量两个区域重合得有多好。先数两边共同圈到的格子，再乘 2，因为分母把参考和预测各数了一次。最后除以两边格数之和。<strong>1 分表示完全重合，0 分表示完全没重合。</strong></p>
+      <details data-self-check><summary>完全重合与完全分离</summary><p>点掉“＋”，再补上“○”。两边都圈了 4 格，4 格全部重合，2 × 4 ÷ 8 ＝ 1。再试着把勾全部取消，观察重合数变成 0 时的得分。</p></details>
+    </div>
+  </div>
+  <a class="button primary" href="#first-test">模型的训练与验证 →</a>
+</section>
+<section id="first-test" class="first-lesson">
+  <div class="section-head"><span class="kicker">基础图解 · 训练与验证</span><h2>怎样知道模型真的学会了？</h2>
+    <p>给模型看许多图和参考答案，让它根据错误反复调整，叫<strong>训练</strong>。留出一组例子帮助挑选模型，叫<strong>验证</strong>。最后拿一直没看过的新题评分，叫<strong>测试</strong>。</p></div>
+  <div class="first-pair">
+    <div><h3>同一个人的相邻切片很像</h3><p>假设甲、乙、丙各有一叠切片。把甲的奇数层用来练习，偶数层用来考试，模型可能凭熟悉的样子拿高分。我们想考的是它能否处理新患者。</p>
+    <p>这种提前接触考试线索的情况叫<strong>数据泄漏</strong>。先按人分组，再取切片，就能避免同一个人出现在两组。<a href="roadmap.html#case-leakage">看分组示意图 →</a></p></div>
+    <div class="split-diagram"><a href="roadmap.html#case-leakage"><img src="assets/patient-split.png" alt="同一位患者的相邻切片应留在同一组，点击查看患者级分组图解" loading="lazy"></a></div>
+  </div>
+  <div class="actions"><a class="button primary" href="#map-validation">回到知识导航 ↑</a><a class="button" href="roadmap.html#case-training">训练曲线怎么看</a><a class="button" href="roadmap.html#no-code">立体影像浏览</a></div>
+</section>
+<section id="picture-guide" class="deep-lesson"><div class="section-head"><span class="kicker">ILLUSTRATED LESSON</span><h2>更多图解</h2><p>想知道怎样画轮廓，先看分割图。对模型如何学习感兴趣，再看卷积和训练曲线。</p></div><div class="grid three"><a class="card card-link" href="panorama.html#case-segmentation"><img class="preview-image" src="assets/segmentation.png" alt="分割前后对照"><h3>分割前后对照</h3><p>从灰度影像到掩膜，再到病灶体积。</p></a><a class="card card-link" href="evolution.html#case-convolution"><img class="preview-image" src="assets/convolution.png" alt="卷积怎样工作"><h3>卷积怎样工作</h3><p>用局部运算解释 CNN 为何能学习特征。</p></a><a class="card card-link" href="roadmap.html#case-training"><img class="preview-image" src="assets/learning-curves.png" alt="看懂训练曲线"><h3>看懂训练曲线</h3><p>结合曲线与案例定位过拟合和数据问题。</p></a></div></section>
+<section id="section-2"><div class="section-head"><span class="kicker">CHOOSE A PATH</span><h2>专题长文与实践路线</h2><p>三页可单独阅读，也能顺着“历史与方向 → 技术演进 → 实践路线”连读。</p></div><div class="grid three"><a class="card card-link" href="panorama.html"><div class="icon">◉</div><span class="number">01 · 全景</span><h3>医学影像科研方向</h3><p>从 X 线、CT、MRI 到数字化与 AI；比较分割、分类、影像组学、预后预测和迁移学习。</p><p style="margin-top:16px;color:var(--mint)">查看时间线与方向矩阵 →</p></a><a class="card card-link" href="evolution.html"><div class="icon">⬡</div><span class="number">02 · 详细</span><h3>医学影像 AI 演进</h3><p>用“上一代方法遇到什么问题”串起传统图像处理、CNN、U-Net、Transformer 与基础模型。</p><p style="margin-top:16px;color:var(--mint)">查看架构图与自测 →</p></a><a class="card card-link" href="roadmap.html"><div class="icon">↗</div><span class="number">03 · 学习</span><h3>从看图到代码实践</h3><p>先用滑块翻看切片，再读第一行代码。有编程基础可以直接进入 16 周实践计划。</p><p style="margin-top:16px;color:var(--mint)">查看 16 周计划 →</p></a></div></section>
+<section id="section-3"><div class="callout"><strong>阅读提醒：</strong>页面里的示意图用于理解概念，不是真实患者影像，也不用于临床判断。研究难度和时间安排是学习规划建议，会随任务、数据和资源变化。</div></section><section class="glossary-intro" id="section-4"><div class="callout"><strong>随读随查：</strong>全文里的关键术语会链接到<a href="glossary.html">术语词典</a>。也可使用顶部搜索，输入术语、方法或问题，跳到相关段落。</div></section></main><footer class="footer"><div class="footer-inner shell"><span>医学影像学习地图 · 本地静态网页</span><span><a href="panorama.html">科研全景</a><a href="evolution.html">算法演进</a><a href="roadmap.html">学习路线</a></span></div></footer><script src="glossary-data.js"></script><script src="app.js"></script><script src="knowledge-map.js"></script><script src="first-lesson.js"></script><script src="learning.js"></script></body></html>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 import tempfile
@@ -11,8 +12,8 @@ from pathlib import Path
 import build_navigation
 import lesson_render
 from site_shell import render_nav
-from course_catalog import load_catalog
-from site_catalog import validate_page_registry
+from course_catalog import load_catalog_with_sources
+from site_catalog import declared_pages, validate_generated_pages
 
 ROOT = Path(__file__).resolve().parent
 SOURCE_DIRS = ("content", "docs", "templates")
@@ -21,7 +22,7 @@ STATIC_DIR = Path("static")
 DIST_DIR = Path("dist")
 
 
-def _copy_site_sources(source_root: Path, out_root: Path) -> None:
+def _copy_site_sources(source_root: Path, out_root: Path, overviews: set[Path]) -> None:
     """Copy maintained pages and browser assets into an isolated build tree."""
     if source_root == out_root:
         raise ValueError("source_root and out_root must be different directories")
@@ -31,13 +32,13 @@ def _copy_site_sources(source_root: Path, out_root: Path) -> None:
         raise ValueError(f"manual page source directory is missing: {pages_root}")
     if not static_root.is_dir():
         raise ValueError(f"static source directory is missing: {static_root}")
-    out_root.mkdir(parents=True, exist_ok=True)
     for path in sorted(pages_root.rglob("*")):
-        if not path.is_file():
+        if path in overviews or not path.is_file():
             continue
         relative = path.relative_to(pages_root)
         destination = out_root / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.parent != out_root:
+            destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(render_nav(path.read_text("utf-8"), path.name), encoding="utf-8")
     shutil.copytree(static_root, out_root, dirs_exist_ok=True)
 
@@ -58,7 +59,7 @@ def generated_manifest(catalog: dict) -> list[str]:
     return names
 
 
-def _render_site(source_root: Path, out_root: Path) -> dict[str, int]:
+def _render_site(source_root: Path, out_root: Path) -> tuple[dict[str, int], int]:
     missing_sources = [
         name for name in SOURCE_DIRS if not (source_root / name).is_dir()
     ]
@@ -66,24 +67,26 @@ def _render_site(source_root: Path, out_root: Path) -> dict[str, int]:
         raise ValueError(
             "maintained source directories are missing: " + ", ".join(missing_sources)
         )
-    catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
-    validate_page_registry(catalog, generated_manifest(catalog), source_root)
-    _copy_site_sources(source_root, out_root)
+    catalog, manuscripts = load_catalog_with_sources(source_root / "content" / "courses.json", source_root)
+    manifest = generated_manifest(catalog)
+    validate_generated_pages(catalog, manifest, declared_pages(source_root))
+    overviews = {source_root / PAGES_DIR / d["overview_page"] for d in catalog["directions"]}
+    _copy_site_sources(source_root, out_root, overviews | {source_root / PAGES_DIR / "index.html"})
     build_learning_script(source_root, out_root)
     result = lesson_render.build_all(
         source_root=source_root,
         out_root=out_root,
-        template_root=source_root / "templates",
+        catalog=catalog,
+        manuscripts=manuscripts,
     )
-    terms, aliases = build_navigation.build_glossary(source_root, out_root)
+    terms, aliases = build_navigation.build_glossary(source_root, out_root, result.pop("term_topics"))
     result["glossary_terms"] = len(terms)
     result["indexed"] = build_navigation.build_search_index(out_root, terms, aliases)
-    return result
+    return result, len(manifest)
 
 
 def _replace_output(staged: Path, out_root: Path) -> None:
     """Replace a completed build while restoring the old tree if the swap fails."""
-    out_root.parent.mkdir(parents=True, exist_ok=True)
     backup: Path | None = None
     if out_root.exists():
         backup = Path(tempfile.mkdtemp(prefix=f".{out_root.name}-previous-", dir=out_root.parent))
@@ -113,7 +116,7 @@ def build(source_root: Path = ROOT, out_root: Path = ROOT / DIST_DIR) -> dict[st
     out_root.parent.mkdir(parents=True, exist_ok=True)
     staged = Path(tempfile.mkdtemp(prefix=f".{out_root.name}-build-", dir=out_root.parent))
     try:
-        result = _render_site(source_root, staged)
+        result, _ = _render_site(source_root, staged)
         _replace_output(staged, out_root)
         return result
     finally:
@@ -122,18 +125,19 @@ def build(source_root: Path = ROOT, out_root: Path = ROOT / DIST_DIR) -> dict[st
 
 
 def _relative_files(root: Path) -> set[Path]:
-    if not root.is_dir():
-        return set()
-    return {path.relative_to(root) for path in root.rglob("*") if path.is_file()}
+    files = set()
+    for directory, _, names in os.walk(root):
+        relative = Path(directory).relative_to(root)
+        files.update(relative / name for name in names)
+    return files
 
 
 def check(source_root: Path = ROOT) -> int:
     source_root = Path(source_root).resolve()
-    catalog = load_catalog(source_root / "content" / "courses.json", root=source_root)
     dist_root = source_root / DIST_DIR
-    with tempfile.TemporaryDirectory(prefix="study-check-parent-") as temp:
-        rebuilt = Path(temp) / "dist"
-        build(source_root, rebuilt)
+    with tempfile.TemporaryDirectory(prefix="study-check-") as temp:
+        rebuilt = Path(temp)
+        _, generated_count = _render_site(source_root, rebuilt)
         expected = _relative_files(rebuilt)
         actual = _relative_files(dist_root)
         missing = sorted(expected - actual)
@@ -153,7 +157,7 @@ def check(source_root: Path = ROOT) -> int:
             print(f"{kind}: {path.as_posix()}")
         print(f"check failed: {len(problems)} file(s)")
         return 1
-    print(f"check passed: {len(generated_manifest(catalog))} generated files match")
+    print(f"check passed: {generated_count} generated files match")
     return 0
 
 

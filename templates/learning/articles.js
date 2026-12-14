@@ -23,13 +23,8 @@
       card.append(tag,heading,content,sources,back);return card;
     };
     /* 已收录词条：在正文原位置画虚线标注，悬停显示完整解释与术语图谱。 */
-    let graphPromise=null;
-    function graphData(){
-      if(!graphPromise)graphPromise=fetch('glossary-graph.json').then(response=>response.ok?response.json():null).catch(()=>null);
-      return graphPromise;
-    }
     function fillGraph(container,article){
-      graphData().then(graph=>{
+      window.glossaryGraph().then(graph=>{
         const nodes=graph?.nodes||[],edges=graph?.edges||[];
         const clean=value=>String(value||'').replace(/[（(][^）)]*[）)]/g,'').trim().toLowerCase();
         const names=[clean(article.term),clean(article.title)].filter(Boolean);
@@ -68,7 +63,7 @@
       document.body.append(box);fillGraph(graph,article);
       return box;
     }
-    function annotateArticle(article,url){
+    function annotationRule(article,url){
       const candidates=[article.term,article.title,String(article.title||'').replace(/[（(][^）)]*[）)]/g,'').trim()]
         .filter(Boolean).sort((a,b)=>b.length-a.length);
       if(!candidates.length)return;
@@ -80,43 +75,66 @@
         return button;
       };
       const pattern=new RegExp(candidates.map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
-      const targets=document.querySelectorAll('main p,main li,main td');
-      targets.forEach(target=>{
-        if(target.closest('.saved-content,.sources,.page-toc,.term-tip'))return;
-        const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
-        const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-        nodes.forEach(node=>{
-          const parent=node.parentElement;
-          if(!parent||parent.closest('button,code,pre,.saved-content,.sources,.page-toc,.term-tip'))return;
-          const link=parent.closest('a');
-          if(link&&(!link.classList.contains('term-link')||link.textContent!==node.nodeValue))return;
-          const input=node.nodeValue||'';pattern.lastIndex=0;
-          const matches=[...input.matchAll(pattern)].filter(match=>{
-            const start=match.index,end=start+match[0].length;
-            return !/^[A-Za-z]/.test(match[0])||(!/[A-Za-z]/.test(input[start-1]||'')&&!/[A-Za-z]/.test(input[end]||''));
-          });
-          if(!matches.length)return;
-          const fragment=document.createDocumentFragment();let cursor=0;
-          matches.forEach(match=>{fragment.append(input.slice(cursor,match.index),makeButton(match[0]));cursor=match.index+match[0].length});
-          fragment.append(input.slice(cursor));
-          if(link)link.replaceWith(fragment);else node.replaceWith(fragment);
-        });
-      });
+      return {pattern,makeButton};
+    }
+    function annotateArticles(rules){
+      const main=document.querySelector('main');
+      if(!main||!rules.length||!window.studyTermHints)return;
+      const text=main.textContent;
+      const active=rules.filter(({pattern})=>pattern.test(text));
+      if(!active.length)return;
+      const walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);
+      const nodes=[];
+      while(walker.nextNode()){
+        const node=walker.currentNode;
+        const parent=node.parentElement;
+        if(!parent.closest('p,li,td')||parent.closest('button,code,pre,.saved-content,.sources,.page-toc,.term-tip'))continue;
+        const link=parent.closest('a');
+        if(link&&(!link.classList.contains('term-link')||link.textContent!==node.nodeValue))continue;
+        if(node.nodeValue.trim())nodes.push(node);
+      }
+      for(const node of nodes){
+        let parts=[node.nodeValue];
+        for(const {pattern,makeButton} of active){
+          pattern.lastIndex=0;
+          if(!pattern.test(node.nodeValue))continue;
+          const next=[];
+          for(const input of parts){
+            if(typeof input!=='string'){next.push(input);continue}
+            pattern.lastIndex=0;
+            let cursor=0;
+            for(let match; (match=pattern.exec(input)); ){
+              const start=match.index,end=start+match[0].length;
+              if(/^[A-Za-z]/.test(match[0])&&(/[A-Za-z]/.test(input[start-1]||'')||/[A-Za-z]/.test(input[end]||'')))continue;
+              if(start>cursor)next.push(input.slice(cursor,start));
+              next.push(makeButton(match[0]));
+              cursor=end;
+            }
+            if(cursor<input.length)next.push(input.slice(cursor));
+          }
+          parts=next;
+        }
+        if(parts.some(part=>typeof part!=='string')){
+          const target=node.parentElement.closest('a.term-link')||node;
+          target.replaceWith(...parts);
+        }
+      }
     }
     api('published').then(({articles})=>{
-      window.SEARCH_INDEX=window.SEARCH_INDEX||[];
+      window.studySearchEntries=[];
       const file=location.pathname.split('/').pop()||'index.html';
+      const rules=[];
       articles.forEach(article=>{
         if(article.kind!=='glossary')return;
         const url='glossary.html#saved-'+article.id;
-        window.SEARCH_INDEX.push({title:article.title,page:'词典 · 学习库',url,text:article.content});
-        annotateArticle(article,url);
-        window.GLOSSARY_ALIASES=window.GLOSSARY_ALIASES||{};window.GLOSSARY_TERMS=window.GLOSSARY_TERMS||{};
-        const id='saved-'+article.id;window.GLOSSARY_ALIASES[article.term]=id;window.GLOSSARY_TERMS[id]={name:article.title,definition:article.content};
+        window.studySearchEntries.push({title:article.title,page:'词典 · 学习库',url,text:article.content});
+        const rule=annotationRule(article,url);
+        if(rule)rules.push(rule);
       });
+      annotateArticles(rules);
       const relevant=articles.filter(a=>file==='glossary.html'&&a.kind==='glossary');
       if(relevant.length){let zone=document.getElementById('saved-articles');if(!zone){zone=document.createElement('section');zone.id='saved-articles';const h=document.createElement('h2');h.textContent='从学习库收录的解释';zone.append(h);document.querySelector('main')?.append(zone)}zone.querySelector('.empty-state')?.remove();relevant.forEach(a=>zone.append(window.renderStudyArticle(a)))}
-      window.linkStudyTerms?.();
+
       if(location.hash.startsWith('#saved-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();
       window.dispatchEvent(new CustomEvent('study-ready'));
     }).catch(e=>{toast(e.message);const zone=document.getElementById('saved-articles');if(zone){const p=document.createElement('p');p.textContent='数据库内容未能加载，请重试或重新启动服务。';zone.append(p)}});

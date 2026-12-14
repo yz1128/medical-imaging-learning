@@ -1,6 +1,16 @@
 {
   "schema_version": 1,
   "course_id": "2.3",
+  "starter": {
+    "title": "类别和等级的区别",
+    "example": "分型像把书放进文学、历史等不同书架，类别之间没有高低。分级像楼层，有先后顺序，还能数出相隔几级。",
+    "terms": [
+      "classification",
+      "annotation"
+    ],
+    "related": "4.3",
+    "connection": "治疗反应怎样分类"
+  },
   "objectives": [
     "区分名义分型与有序分级，并说明为什么分级不能只看准确率",
     "手算二次加权 kappa，解释“错一级”和“错两级”的惩罚差异",

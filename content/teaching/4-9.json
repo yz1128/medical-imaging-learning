@@ -1,6 +1,16 @@
 {
   "schema_version": 1,
   "course_id": "4.9",
+  "starter": {
+    "title": "入组人数与筛查人数",
+    "example": "有些试验会有目的地多招某类人，这叫富集。想让研究期间更容易观察到复发，可以多招复发风险高的人。想找到治疗可能帮到的人，则要有证据表明这类人更可能从治疗中获益。",
+    "terms": [
+      "prognosis",
+      "survival"
+    ],
+    "related": "5.7",
+    "connection": "换一群人，阳性比例如何变化"
+  },
   "objectives": [
     "分清预后富集与预测富集，并为 marker-based 与 marker-strategy 设计写出可回答的问题",
     "用构造的阳性率、事件率与所需事件数手算富集前后 N、筛查量与 NNS",

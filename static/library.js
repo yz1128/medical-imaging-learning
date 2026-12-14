@@ -66,7 +66,40 @@
       if(ai){if(aiReady)await draftActive();else $('ai-settings').open=true}
     }catch(e){if(request===openRequest)showError(e)}
   }
-  async function load(){const token=++requestId;try{const params=new URLSearchParams({q:$('note-query').value,kind:$('note-kind').value,status:$('note-status').value});const {notes}=await studyAPI('notes?'+params);if(token!==requestId)return;$('note-count').textContent=`${notes.length} 条记录`;$('note-list').replaceChildren();if(!notes.length){const p=document.createElement('p');p.className='empty-state';p.textContent='没有匹配记录。在正文选中文字后选择「不懂」，也可在下方手动添加。';$('note-list').append(p)}notes.forEach(note=>{const row=document.createElement('article');row.className='note-row';const title=document.createElement('b');title.textContent=note.text;const detail=document.createElement('span');detail.textContent=`#${note.id} · ${kindName[note.kind]||note.kind} · ${statusName[note.status]} · ${note.page}`;const actions=document.createElement('div');actions.className='note-actions';const ai=document.createElement('button');ai.className='button';ai.type='button';ai.textContent='AI 编写';const progress=document.createElement('span');progress.setAttribute('role','status');ai.onclick=()=>draftNote(note.id,ai,progress);const edit=document.createElement('button');edit.className='button';edit.type='button';edit.textContent='编辑';edit.onclick=()=>openNote(note.id,false,edit);actions.append(ai,edit);if(note.status==='researching'&&note.kind==='confused'){const publish=document.createElement('button');publish.className='button primary';publish.type='button';publish.textContent='收录';publish.onclick=async()=>{await openNote(note.id,false,publish);if($('editor-dialog').open&&active?.id===note.id)$('publish-note').focus()};actions.append(publish)}const remove=document.createElement('button');remove.className='button danger';remove.type='button';remove.textContent='删除';remove.onclick=async()=>{if(!confirm(`删除 #${note.id} · ${statusName[note.status]||note.status}？${note.article_id?'对应词典词条会一起删除。':''}删除后不可恢复。`))return;remove.disabled=true;try{await studyAPI('notes/'+note.id,{method:'DELETE'});if(active?.id===note.id){active=null;$('editor-dialog').close()}$('library-message').textContent=`已删除记录 #${note.id}。`;await load()}catch(e){showError(e);remove.disabled=false}};actions.append(remove);const blocker=blockerName[note.blocker];if(blocker){const badge=document.createElement('span');badge.className='note-blocker';badge.textContent=blocker;row.append(title,detail,badge,actions,progress)}else row.append(title,detail,actions,progress);$('note-list').append(row)})}catch(e){showError(e)}}
+  async function load(){
+    const token=++requestId;
+    try{
+      const params=new URLSearchParams({q:$('note-query').value,kind:$('note-kind').value,status:$('note-status').value});
+      const {notes}=await studyAPI('notes?'+params);
+      if(token!==requestId)return;
+      $('note-count').textContent=`${notes.length} 条记录`;
+      const rows=document.createDocumentFragment();
+      if(!notes.length){
+        const p=document.createElement('p');p.className='empty-state';p.textContent='没有匹配记录。在正文选中文字后选择「不懂」，也可在下方手动添加。';rows.append(p);
+      }
+      notes.forEach(note=>{
+        const row=document.createElement('article');row.className='note-row';
+        const title=document.createElement('b');title.textContent=note.text;
+        const detail=document.createElement('span');detail.textContent=`#${note.id} · ${kindName[note.kind]||note.kind} · ${statusName[note.status]} · ${note.page}`;
+        const actions=document.createElement('div');actions.className='note-actions';
+        const ai=document.createElement('button');ai.className='button';ai.type='button';ai.textContent='AI 编写';
+        const progress=document.createElement('span');progress.setAttribute('role','status');ai.onclick=()=>draftNote(note.id,ai,progress);
+        const edit=document.createElement('button');edit.className='button';edit.type='button';edit.textContent='编辑';edit.onclick=()=>openNote(note.id,false,edit);actions.append(ai,edit);
+        if(note.status==='researching'&&note.kind==='confused'){const publish=document.createElement('button');publish.className='button primary';publish.type='button';publish.textContent='收录';publish.onclick=async()=>{await openNote(note.id,false,publish);if($('editor-dialog').open&&active?.id===note.id)$('publish-note').focus()};actions.append(publish)}
+        const remove=document.createElement('button');remove.className='button danger';remove.type='button';remove.textContent='删除';
+        remove.onclick=async()=>{
+          if(!confirm(`删除 #${note.id} · ${statusName[note.status]||note.status}？${note.article_id?'对应词典词条会一起删除。':''}删除后不可恢复。`))return;
+          remove.disabled=true;
+          try{await studyAPI('notes/'+note.id,{method:'DELETE'});if(active?.id===note.id){active=null;$('editor-dialog').close()}$('library-message').textContent=`已删除记录 #${note.id}。`;await load()}catch(e){showError(e);remove.disabled=false}
+        };
+        actions.append(remove);
+        const blocker=blockerName[note.blocker];
+        if(blocker){const badge=document.createElement('span');badge.className='note-blocker';badge.textContent=blocker;row.append(title,detail,badge,actions,progress)}else row.append(title,detail,actions,progress);
+        rows.append(row);
+      });
+      $('note-list').replaceChildren(rows);
+    }catch(e){showError(e)}
+  }
   $('note-filters').onsubmit=e=>{e.preventDefault();load()};['note-kind','note-status'].forEach(id=>$(id).onchange=load);
   $('manual-form').onsubmit=async e=>{e.preventDefault();try{const data=await studyAPI('notes',{method:'POST',body:JSON.stringify({text:$('manual-text').value,kind:'confused',page:'library.html',section:'manual',context:''})});$('manual-text').value='';studyToast(data.duplicate?'已存在，打开原记录':'已加入学习库');await load();await openNote(data.note.id)}catch(e){showError(e)}};
   $('save-draft').onclick=async()=>{if(!active||savePromise)return;const noteId=active.id,session=sessionId,body=editorData(),submitted=snapshot();savePromise=(async()=>{try{const note=await studyAPI('notes/'+noteId,{method:'PATCH',body:JSON.stringify(body)});if(session===sessionId){savedSnapshot=submitted;$('edit-heading').textContent=`#${note.id} · ${kindName[note.kind]||note.kind} · ${statusName[note.status]}`;$('editor-message').textContent='草稿和整理状态已保存'}await load()}catch(e){if(session===sessionId)showError(e)}finally{savePromise=null}})();await savePromise};

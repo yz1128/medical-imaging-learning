@@ -1,6 +1,18 @@
 {
   "schema_version": 1,
   "course_id": "2.8",
+  "starter": {
+    "title": "热图能告诉我们什么",
+    "example": "热图把模型对图中不同位置的响应画成颜色。最亮点落在目标框内，只能说明位置对上了。想知道这张图能否帮助读图，还得比较人看到它前后的表现。",
+    "terms": [
+      "cnn",
+      "feature-map",
+      "roi",
+      "ablation"
+    ],
+    "related": "1.8",
+    "connection": "对照真正的定位任务"
+  },
   "objectives": [
     "区分定位有效性、忠实性与读者收益，避免用热图好看替代量化评价",
     "手算 pointing game 与随机命中基线，并说明中心 / 边缘基线的必要性",

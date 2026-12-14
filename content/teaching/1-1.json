@@ -1,6 +1,19 @@
 {
   "schema_version": 1,
   "course_id": "1.1",
+  "starter": {
+    "title": "切片、器官与标注",
+    "example": "把一张切片想成一页方格纸。把各层叠起来，每个小方块就叫体素。给每块填上“背景”或器官名，所有答案拼起来就是分割图。",
+    "terms": [
+      "voxel",
+      "mask",
+      "segmentation",
+      "dice",
+      "nnunet"
+    ],
+    "related": "3.2",
+    "connection": "轮廓怎样影响测量结果"
+  },
   "objectives": [
     "说清多器官分割的输入、输出、标签边界与评价单位",
     "区分 per-organ Dice、macro Dice 与 pooled Dice 各回答什么问题",

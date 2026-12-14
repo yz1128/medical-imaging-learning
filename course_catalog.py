@@ -23,14 +23,25 @@ def _require(condition: bool, message: str) -> None:
 
 
 def load_catalog(path: Path = CATALOG, root: Path = ROOT) -> dict:
+    catalog, _ = load_catalog_with_sources(path, root)
+    return catalog
+
+
+def load_catalog_with_sources(path: Path, root: Path) -> tuple[dict, dict[int, str]]:
+    """Read and validate the catalog and return the manuscripts used for validation."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"无法读取课程目录 {path}: {exc}") from exc
-    return validate_catalog(data, root=root)
+    return data, _validate_catalog(data, root)
 
 
 def validate_catalog(data: dict, root: Path = ROOT) -> dict:
+    _validate_catalog(data, root)
+    return data
+
+
+def _validate_catalog(data: dict, root: Path) -> dict[int, str]:
     _require(isinstance(data, dict), "课程目录必须是 JSON 对象")
     _require(data.get("schema_version") == 1, "课程目录 schema_version 必须为 1")
     directions = data.get("directions")
@@ -69,12 +80,13 @@ def validate_catalog(data: dict, root: Path = ROOT) -> dict:
     seen_ids = set()
     orders = {number: set() for number in direction_by_number}
     pages = set()
-    sections = {
-        number: set(re.findall(
-            rf"(?m)^## ({number}\.[1-9]) ",
-            (root / direction["source"]).read_text(encoding="utf-8"),
-        ))
+    manuscripts = {
+        number: (root / direction["source"]).read_text(encoding="utf-8")
         for number, direction in direction_by_number.items()
+    }
+    sections = {
+        number: set(re.findall(rf"(?m)^## ({number}\.[1-9]) ", text))
+        for number, text in manuscripts.items()
     }
     for course in courses:
         _require(isinstance(course, dict), "课程记录必须是对象")
@@ -135,7 +147,7 @@ def validate_catalog(data: dict, root: Path = ROOT) -> dict:
     for number, direction in direction_by_number.items():
         _require(orders[number] == set(range(1, 10)),
                  f"方向 {number} 必须覆盖 1–9 课")
-    return data
+    return manuscripts
 
 
 def course_index(data: dict) -> dict[str, dict]:

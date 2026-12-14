@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 NAV_ITEMS = (
-    ('index.html', '总览'),
+    ('index.html', '知识导航'),
     ('panorama.html', '科研全景'),
-    ('direction-courses.html', '研究方向'),
+    ('direction-courses.html', '专题索引'),
     ('evolution.html', '算法演进'),
     ('roadmap.html', '学习路线'),
     ('viewer.html', '真实影像浏览'),
@@ -38,5 +38,5 @@ FOOTER = ('<footer class="footer"><div class="footer-inner shell">'
           '<span>医学影像学习地图 · 本地静态网页</span>'
           '<span><a href="panorama.html#directions">科研全景</a></span></div></footer>')
 
-SCRIPTS = ('<script src="search-index.js"></script><script src="glossary-data.js"></script>'
+SCRIPTS = ('<script src="glossary-data.js"></script>'
            '<script src="app.js"></script><script src="learning.js"></script>')

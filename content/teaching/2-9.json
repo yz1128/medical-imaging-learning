@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "2.9",
+  "starter": {
+    "title": "训练时哪些参数在变",
+    "example": "把模型分成两段。前一段把图片变成一串描述它的数字，后一段读这些数字给出类别。训练时让某段保持不变，叫冻结。",
+    "terms": [
+      "foundation",
+      "pretraining",
+      "finetuning"
+    ],
+    "related": "5.1",
+    "connection": "把学到的特征用于新任务"
+  },
   "objectives": [
     "区分线性探针、全量微调与参数高效微调各自回答的问题与成本",
     "手算可训练参数占比和标签预算，解释小样本下全量微调的过拟合风险",

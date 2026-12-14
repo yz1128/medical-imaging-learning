@@ -1,13 +1,18 @@
 """Endpoints for learning records, course progress, AI drafts and volume browsing."""
 
+from copy import deepcopy
 import re
+from threading import Lock
+from weakref import WeakKeyDictionary
 
 from ai_draft import config_view, generate, read_config, save_config
-from site_catalog import course_ids
+from study_store import UnknownCourse
 from volume import load, meta, parse_slice, render, select, sources, voxel_spacing
 
 
 NOT_FOUND = (404, {"error": "接口不存在"})
+_volume_lock = Lock()
+_metadata = WeakKeyDictionary()
 
 
 def volume_response(state, path, params):
@@ -17,9 +22,13 @@ def volume_response(state, path, params):
         return NOT_FOUND
     case = params.get("case", [""])[0][:1000] or "phantom"
     source = select(case, state.data_dir, state.volume_dir)
-    images, arrays, names = load(source)
-    if path == "/api/volume/meta":
-        return 200, meta(source, images, arrays, names)
+    with _volume_lock:
+        images, arrays, names = load(source)
+        if path == "/api/volume/meta":
+            image = images[0]
+            if image not in _metadata:
+                _metadata[image] = meta(source, images, arrays, names)
+            return 200, deepcopy(_metadata[image])
     args = parse_slice(params, arrays[0].shape, source, names)
     return 200, render(arrays, names, *args, voxel_spacing(images[0]))
 
@@ -87,6 +96,8 @@ def dispatch(state, method, path, params, data):
             return 200, {"progress": store.progress()}
     if method == "POST" and path.startswith("/api/progress/"):
         key = path.removeprefix("/api/progress/")
-        if key in course_ids():
+        try:
             return 200, store.set_progress(key, data.get("status"))
+        except UnknownCourse:
+            return NOT_FOUND
     return NOT_FOUND

@@ -86,6 +86,11 @@ def _material_path(root: Path, course: dict, key: str) -> Path | None:
 def validate_teaching(data: dict, course_id: str, headings: set[str] | None = None) -> dict:
     _require(data.get("schema_version") == 1, f"{course_id} teaching schema_version 必须为 1")
     _require(data.get("course_id") == course_id, f"{course_id} teaching course_id 不一致")
+    starter = data.get("starter")
+    _require(isinstance(starter, dict), f"{course_id} 缺少知识导航")
+    for field in ("title", "example", "related", "connection"):
+        _text(starter.get(field), f"{course_id} teaching.starter.{field}")
+    _text_list(starter.get("terms"), f"{course_id} teaching.starter.terms")
     _text_list(data.get("objectives"), f"{course_id} teaching.objectives", 2, 5)
 
     prerequisites = data.get("prerequisites")

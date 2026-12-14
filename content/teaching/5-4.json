@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.4",
+  "starter": {
+    "title": "新图到来时怎样调整",
+    "example": "测试时适应指模型在接收新图时按预先约定的办法调整。假设每次只看当前一张图，下一张还没到，就不能借它来计算这一张的平均亮度。",
+    "terms": [
+      "normalization",
+      "domain",
+      "uda"
+    ],
+    "related": "3.3",
+    "connection": "区分真实差异与批次差异"
+  },
   "objectives": [
     "区分 D1b 与 D1a，说明 TTA 的外部基线怎样在线建立",
     "手算 batch=1 归一化的后果，解释 BN 统计在小 batch 下为何不可靠",

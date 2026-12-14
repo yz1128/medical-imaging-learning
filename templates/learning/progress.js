@@ -4,7 +4,12 @@
     const continueBox=document.querySelector('[data-continue-learning]');
     const courseLinks=[...document.querySelectorAll('[data-course-link]')];
     if(!panels.length&&!badges.length&&!continueBox)return;
-    const key='medical-imaging-course-progress';let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+    const key='medical-imaging-course-progress';
+    let local={};
+    try{
+      const cached=JSON.parse(localStorage.getItem(key));
+      if(cached && typeof cached==='object' && !Array.isArray(cached))local=cached;
+    }catch{}
     const labels={not_started:'未标记',in_progress:'学习中',completed:'已完成'};
     const updateContinue=map=>{
       if(!continueBox||!courseLinks.length)return;
@@ -13,7 +18,7 @@
       if(!link)return;
       const active=courseLinks.find(item=>map[item.dataset.courseId]==='in_progress');
       const target=active||courseLinks.find(item=>map[item.dataset.courseId]!=='completed');
-      if(!target){link.href='roadmap.html#first-project';link.textContent='进入实践项目 →';if(copy)copy.textContent='九节课都已标记完成。下一步用实践项目把方法、评价与复现合成一份报告。';return}
+      if(!target){link.href='roadmap.html#first-project';link.textContent='进入实践项目 →';if(copy)copy.textContent=`${courseLinks.length} 门课都已标记完成。下一步用实践项目把方法、评价与复现合成一份报告。`;return}
       link.href=target.getAttribute('href');
       link.textContent=`继续学习 ${target.dataset.courseId} ${target.dataset.courseTitle} →`;
       if(copy)copy.textContent=active?'你标记为“学习中”的课程还没完成，先从这里接着学。':'按课程顺序，这是第一门尚未标记完成的课。';
@@ -31,24 +36,41 @@
       });
       updateContinue(map);
     };
-    const current=()=>{
-      if(!isLocal)return Promise.resolve(local);
-      return api('progress').then(data=>{const map={};for(const row of data.progress||[])map[row.course_id]=row.status;local=map;localStorage.setItem(key,JSON.stringify(local));return map}).catch(()=>local);
-    };
-    current().then(apply);
+    const changed=new Set();
+    function persist(){
+      try{localStorage.setItem(key,JSON.stringify(local));return true}
+      catch{return false}
+    }
+    apply(local);
+    if(isLocal){
+      api('progress').then(({progress})=>{
+        const snapshot={};
+        for(const row of progress)snapshot[row.course_id]=row.status;
+        for(const id of changed){
+          if(local[id])snapshot[id]=local[id];
+          else delete snapshot[id];
+        }
+        local=snapshot;
+        persist();
+        apply(local);
+      }).catch(()=>{});
+    }
     panels.forEach(panel=>panel.querySelectorAll('[data-progress-status]').forEach(button=>button.addEventListener('click',async()=>{
       const courseId=panel.dataset.courseId,status=button.dataset.progressStatus;
       panel.querySelectorAll('button').forEach(b=>b.disabled=true);
+      let saved=status, failure;
       try{
-        if(isLocal){await api('progress/'+encodeURIComponent(courseId),{method:'POST',body:JSON.stringify({status})});apply(await current())}
-        else{
-          if(status==='not_started')delete local[courseId];else local[courseId]=status;
-          localStorage.setItem(key,JSON.stringify(local));apply(local);
+        if(isLocal){
+          const result=await api('progress/'+encodeURIComponent(courseId),{method:'POST',body:JSON.stringify({status})});
+          saved=result.status;
         }
-      }catch(error){
-        if(status==='not_started')delete local[courseId];else local[courseId]=status;
-        localStorage.setItem(key,JSON.stringify(local));apply(local);
-        toast(error.message+'（进度已仅保存在此浏览器）');
-      }finally{panel.querySelectorAll('button').forEach(b=>b.disabled=false)}
+      }catch(error){failure=error}
+      finally{panel.querySelectorAll('button').forEach(b=>b.disabled=false)}
+      changed.add(courseId);
+      if(saved==='not_started')delete local[courseId];else local[courseId]=saved;
+      const cached=persist();
+      apply(local);
+      if(!cached&&(!isLocal||failure))toast('进度无法保存');
+      else if(failure)toast(failure.message+'（进度已仅保存在此浏览器）');
     })));
   }

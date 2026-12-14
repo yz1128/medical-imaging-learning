@@ -1,6 +1,18 @@
 {
   "schema_version": 1,
   "course_id": "1.2",
+  "starter": {
+    "title": "病灶的个数与大小",
+    "example": "一处病灶可以占很多格。把所有格子放在一起算，大片区域影响更大。按病灶数来算，每一处都算一次。",
+    "terms": [
+      "segmentation",
+      "mask",
+      "dice",
+      "iou"
+    ],
+    "related": "2.1",
+    "connection": "从圈出病灶到判断有没有异常"
+  },
   "objectives": [
     "说清病灶分割与器官分割在评价单位上的差别，并写清匹配规则、最小病灶体积与空标注规则",
     "复算 pooled Dice、per-lesion Dice 与 lesion-wise recall，解释小病灶漏检为何会被平均指标掩盖",

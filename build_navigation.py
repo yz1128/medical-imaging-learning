@@ -14,7 +14,7 @@ from site_shell import build_nav
 from site_templates import render
 
 
-def build_glossary(source: Path, root: Path) -> tuple[dict, dict]:
+def build_glossary(source: Path, root: Path, term_topics: dict | None = None) -> tuple[dict, dict]:
     content = source / "content"
     data = json.loads((content / "glossary.json").read_text("utf-8"))
     aliases = data["aliases"]
@@ -32,9 +32,15 @@ def build_glossary(source: Path, root: Path) -> tuple[dict, dict]:
             if not url.startswith("https://") or not title.strip():
                 raise ValueError(f"invalid glossary reference: {key}")
             link = f' <a href="{escape(url)}" target="_blank" rel="noopener">{escape(title)}</a>'
+        topics = (term_topics or {}).get(key, [])
+        links = "".join(
+            f'<a href="index.html#{anchor}">{escape(label)} →</a>' for anchor, label in topics
+        )
+        related = (f'<details class="term-topics"><summary>相关主题 · {len(topics)}</summary>'
+                   f'{links}</details>' if topics else "")
         sections[item["section"]].append(
             f'<article class="term-card" id="{key}"><h3>{escape(name)}</h3>'
-            f'<p>{escape(definition)}{link}</p></article>'
+            f'<p>{escape(definition)}{link}</p>{related}</article>'
         )
     for alias, target in aliases.items():
         if not alias.strip() or target not in terms:
@@ -103,11 +109,15 @@ def build_search_index(root: Path, terms: dict, aliases: dict) -> int:
         for section in soup.select("main section[id]"):
             if section["id"] == "lesson-sources":
                 continue
+            for navigation in section.select("[data-knowledge-map], .term-topics"):
+                navigation.decompose()
             heading = section.find("h2") or section.find("h1")
             if not heading:
                 continue
             for tag in section.select("script, svg"):
                 tag.decompose()
+            for answer in section.select("[data-self-check], .question-answer, .quiz-feedback"):
+                answer.decompose()
             content = section.get_text(" ", strip=True)
             index.append({
                 "title": heading.get_text(" ", strip=True),

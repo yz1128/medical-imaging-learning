@@ -1,12 +1,8 @@
 (async()=>{
   const cards=[...document.querySelectorAll('.term-card[id]')];
   if(!cards.length)return;
-  let graph;
-  try{
-    const response=await fetch('glossary-graph.json');
-    if(!response.ok)throw new Error(String(response.status));
-    graph=await response.json();
-  }catch{return}
+  const graph=await window.glossaryGraph();
+  if(!graph)return;
 
   const nodes=new Map(graph.nodes.map(node=>[node.id,node]));
   const degree=new Map(graph.nodes.map(node=>[node.id,0]));
@@ -67,6 +63,8 @@
   let button=null;
   let connections=[];
   let center=null;
+  let drawFrame=null;
+  const lineVisibility=window.matchMedia('(max-width: 759px), (prefers-reduced-motion: reduce)');
   const hide=()=>{
     panel.remove();
     if(button)button.setAttribute('aria-expanded','false');
@@ -82,16 +80,17 @@
     return link;
   };
   const draw=()=>{
-    if(!panel.isConnected||!center)return;
+    drawFrame=null;
+    if(!panel.isConnected||!center||lineVisibility.matches)return;
     const context=canvas.getContext('2d');
     if(!context)return;
     const rect=diagram.getBoundingClientRect();
     const ratio=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(rect.width*ratio);
-    canvas.height=Math.round(rect.height*ratio);
+    const width=Math.round(rect.width*ratio),height=Math.round(rect.height*ratio);
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
     context.setTransform(ratio,0,0,ratio,0,0);
     context.clearRect(0,0,rect.width,rect.height);
-    if(window.matchMedia('(max-width: 759px), (prefers-reduced-motion: reduce)').matches)return;
     const point=element=>{
       const box=element.getBoundingClientRect();
       return{x:box.left+box.width/2-rect.left,y:box.top+box.height/2-rect.top};
@@ -109,8 +108,12 @@
     }
     context.setLineDash([]);
   };
-  const resizeObserver=new ResizeObserver(()=>requestAnimationFrame(draw));
+  const scheduleDraw=()=>{
+    if(drawFrame===null&&panel.isConnected&&!lineVisibility.matches)drawFrame=requestAnimationFrame(draw);
+  };
+  const resizeObserver=new ResizeObserver(scheduleDraw);
   resizeObserver.observe(diagram);
+  lineVisibility.addEventListener('change',scheduleDraw);
 
   const show=(card,toggle)=>{
     hide();
@@ -143,7 +146,7 @@
     panel.querySelector('.term-dependencies')?.remove();
     const dependencies=navigation(node.id);
     if(dependencies)panel.append(dependencies);
-    requestAnimationFrame(draw);
+    scheduleDraw();
   };
   for(const card of cards){
     if(!nodes.has(card.id))continue;

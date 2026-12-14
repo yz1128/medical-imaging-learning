@@ -22,22 +22,32 @@ if(hero&&pageSections.length>1){
 // Link terminology inside the prose to the exact glossary entry. Do not alter existing links or code.
 window.linkStudyTerms=function(){
 if(!location.pathname.endsWith('/glossary.html')&&window.GLOSSARY_ALIASES){
-  const aliases=Object.entries(window.GLOSSARY_ALIASES).sort((a,b)=>b[0].length-a[0].length);
+  const aliases=Object.keys(window.GLOSSARY_ALIASES).filter(Boolean);
+  if(!aliases.length)return;
+  const byName=new Map();
+  for(const name of aliases){
+    const key=name.toLowerCase();
+    if(!byName.has(key))byName.set(key,window.GLOSSARY_ALIASES[name]);
+  }
+  aliases.sort((a,b)=>b.length-a.length);
   const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const pattern=new RegExp(aliases.map(([term])=>escapeRegex(term)).join('|'),'gi');
+  const pattern=new RegExp(aliases.map(escapeRegex).join('|'),'gi');
   const targets=document.querySelectorAll('main p, main li, main td');
   targets.forEach(target=>{
     const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
     nodes.forEach(node=>{
-      if(node.parentElement.closest('a,button,code,pre,.sources,.page-toc'))return;
-      const input=node.nodeValue;if(!input||!pattern.test(input)){pattern.lastIndex=0;return}pattern.lastIndex=0;
+      const input=node.nodeValue;
+      if(!input)return;
+      pattern.lastIndex=0;
+      let match=pattern.exec(input);
+      if(!match||node.parentElement.closest('a,button,code,pre,.sources,.page-toc,.knowledge-map'))return;
       const fragment=document.createDocumentFragment();let cursor=0;let changed=false;
-      for(const match of input.matchAll(pattern)){
+      for(;match;match=pattern.exec(input)){
         const raw=match[0];const start=match.index;const end=start+raw.length;
         const before=input[start-1]||'';const after=input[end]||'';
         if(/^[A-Za-z]/.test(raw)&&(/[A-Za-z]/.test(before)||/[A-Za-z]/.test(after)))continue;
-        const id=window.GLOSSARY_ALIASES[raw]||window.GLOSSARY_ALIASES[Object.keys(window.GLOSSARY_ALIASES).find(k=>k.toLowerCase()===raw.toLowerCase())];
+        const id=window.GLOSSARY_ALIASES[raw]||byName.get(raw.toLowerCase());
         if(!id)continue;
         fragment.append(document.createTextNode(input.slice(cursor,start)));
         const link=document.createElement('a');link.className='term-link';link.href=`glossary.html#${id}`;link.textContent=raw;link.dataset.termId=id;link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-expanded','false');
@@ -128,7 +138,16 @@ window.studyTermHints=(()=>{
   addEventListener('scroll',()=>close(),{passive:true});addEventListener('resize',()=>close());
   return {bind,attach,close,placeActive:card=>{if(box===card&&owner&&!card.hidden)place(card,owner)} };
 })();
-function glossaryGraph(){return fetch('glossary-graph.json').then(response=>response.ok?response.json():null).catch(()=>null)}
+let glossaryGraphPromise;
+function glossaryGraph(){
+  if(!glossaryGraphPromise){
+    glossaryGraphPromise=fetch('glossary-graph.json')
+      .then(response=>response.ok?response.json():null)
+      .catch(()=>null)
+      .then(graph=>{if(!graph)glossaryGraphPromise=null;return graph});
+  }
+  return glossaryGraphPromise;
+}
 function fillGlossaryHintGraph(container,id,card){
   glossaryGraph().then(graph=>{
     const nodes=graph?.nodes||[],edges=graph?.edges||[],node=nodes.find(item=>item.id===id);
@@ -171,36 +190,72 @@ function createGlossaryHint(id){
 }
 window.linkStudyTerms();
 // Search works offline: search-index.js is a local script, so file:// does not need fetch/CORS.
-if(window.SEARCH_INDEX){
+if(document.querySelector('.nav-links')){
   const trigger=document.createElement('button');trigger.type='button';trigger.className='nav-search';trigger.textContent='⌕ 搜索';trigger.setAttribute('aria-label','搜索全部网页与术语');
   document.querySelector('.nav-links')?.append(trigger);
   const dialog=document.createElement('dialog');dialog.className='search-dialog';dialog.setAttribute('aria-label','站内搜索');
   dialog.innerHTML='<div class="search-head"><input type="search" aria-label="搜索词" placeholder="搜索术语、模型或研究问题…"><button type="button" class="search-close" aria-label="关闭搜索">×</button></div><div class="search-results" aria-live="polite"></div>';
   document.body.append(dialog);
   const input=dialog.querySelector('input');const results=dialog.querySelector('.search-results');
+  let loading=false;
+  function loadIndex(){
+    if(window.SEARCH_INDEX||loading)return;
+    loading=true;
+    const script=document.createElement('script');
+    script.src='search-index.js';
+    script.onload=script.onerror=()=>{
+      loading=false;
+      if(!window.SEARCH_INDEX)script.remove();
+      if(dialog.open)render();
+    };
+    document.head.append(script);
+  }
+  const searchFields=new WeakMap();
+  const normalized=item=>{
+    let fields=searchFields.get(item);
+    if(!fields){
+      fields={title:item.title.toLocaleLowerCase(),body:item.text.toLocaleLowerCase(),
+        aliases:item.aliases?.map(name=>name.toLocaleLowerCase())};
+      searchFields.set(item,fields);
+    }
+    return fields;
+  };
   const render=()=>{
     results.replaceChildren();const q=input.value.trim().toLocaleLowerCase();
+    if(!window.SEARCH_INDEX){
+      results.textContent=loading?'正在加载搜索索引…':'搜索索引加载失败，请重新打开搜索重试。';
+      return;
+    }
     if(!q){const hint=document.createElement('p');hint.className='search-hint';hint.textContent='试试：Dice、数据泄漏、MRI、U-Net、外部验证。搜索会覆盖所有页面的章节正文和术语条目。';results.append(hint);return}
-    const matches=window.SEARCH_INDEX.map(item=>{
-      const title=item.title.toLocaleLowerCase(),body=item.text.toLocaleLowerCase();
-      const alias=item.aliases?.some(name=>name.toLocaleLowerCase()===q);
-      const pos=body.indexOf(q);if(!alias&&!title.includes(q)&&pos<0)return null;
-      return {item,pos,score:(title===q||alias?100:0)+(title.includes(q)?20:0)+(item.page==='术语词典'?8:0)+(item.level==='subsection'?12:0)};
-    }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,30);
-    const count=document.createElement('p');count.className='search-count';count.textContent=`找到 ${matches.length} 个相关入口${matches.length===30?'（仅显示前 30 个）':''}`;results.append(count);
+    const entries=window.SEARCH_INDEX.concat(window.studySearchEntries||[]);
+    const matches=entries.map(item=>{
+      const {title,body,aliases}=normalized(item);
+      const alias=aliases?.includes(q),inTitle=title.includes(q);
+      const pos=body.indexOf(q);if(!alias&&!inTitle&&pos<0)return null;
+      return {item,pos,score:(title===q||alias?100:0)+(inTitle?20:0)+(item.page==='术语词典'?8:0)+(item.level==='subsection'?12:0)};
+    }).filter(Boolean).sort((a,b)=>b.score-a.score);
+    const count=document.createElement('p');count.className='search-count';count.textContent=`找到 ${matches.length} 个相关入口${matches.length>30?'（仅显示前 30 个）':''}`;results.append(count);
     if(!matches.length){const p=document.createElement('p');p.className='search-hint';p.textContent='没有找到。可换一个词，或到术语词典按类别浏览。';results.append(p)}
-    matches.forEach(({item,pos})=>{
+    matches.slice(0,30).forEach(({item,pos})=>{
       const a=document.createElement('a');a.className='search-result';a.href=item.url;
       const tag=document.createElement('span');tag.textContent=item.page;const title=document.createElement('b');title.textContent=item.title;
       const summary=document.createElement('p');summary.textContent=item.text.slice(Math.max(0,pos-45),Math.max(0,pos-45)+135)+(item.text.length>135?'…':'');
       a.append(tag,title,summary);a.addEventListener('click',()=>dialog.close());results.append(a)
     });
   };
-  trigger.addEventListener('click',()=>{dialog.showModal();input.focus();render()});
+  function openSearch(){
+    dialog.showModal();
+    input.focus();
+    loadIndex();
+    render();
+  }
+  trigger.addEventListener('click',openSearch);
+  document.querySelectorAll('[data-search-open]').forEach(button=>button.addEventListener('click',openSearch));
+  window.addEventListener('study-ready',()=>{if(dialog.open&&input.value)render()});
   dialog.querySelector('.search-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
   input.addEventListener('input',render);
-  document.addEventListener('keydown',event=>{if((event.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))||(event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))){event.preventDefault();if(!dialog.open){dialog.showModal();input.focus();render()}}});
+  document.addEventListener('keydown',event=>{if((event.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))||(event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))){event.preventDefault();if(!dialog.open)openSearch()}});
 }
 
 const topButton=document.createElement('button');topButton.className='back-to-top';topButton.type='button';topButton.textContent='↑';topButton.title='返回页首';topButton.setAttribute('aria-label','返回页首');topButton.hidden=true;document.body.append(topButton);topButton.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));const showTop=()=>{topButton.hidden=scrollY<650};addEventListener('scroll',showTop,{passive:true});showTop();

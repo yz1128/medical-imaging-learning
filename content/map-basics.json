@@ -1,0 +1,132 @@
+[
+  {
+    "id": "image",
+    "title": "一张影像的组成",
+    "example": "把一张切片放大，能看到许多明暗不同的小格，每格叫像素。把切片按位置叠起来，小格就有了厚度，成了体素。读一份立体影像，先看有多少格，再看每格有多大。",
+    "terms": [
+      "pixel",
+      "voxel",
+      "spacing",
+      "window",
+      "attenuation"
+    ],
+    "href": "#first-lesson",
+    "related": "1.1",
+    "connection": "在每个体素上标出器官"
+  },
+  {
+    "id": "modality",
+    "title": "CT 与 MRI 从哪里来",
+    "example": "同一部位换一种成像方式，明暗关系可能跟着变。CT 从多个角度记录 X 射线穿过身体后的信号，MRI 用磁场和射频脉冲获得信号，还能用不同序列突出不同组织的差异。",
+    "terms": [
+      "ct",
+      "mri",
+      "sequence",
+      "xray",
+      "ultrasound",
+      "nuclear"
+    ],
+    "href": "panorama.html#modalities",
+    "related": "5.6",
+    "connection": "设备与扫描设置怎样改变读数"
+  },
+  {
+    "id": "files",
+    "title": "影像文件和空间信息",
+    "example": "图像文件除了每一格的数值，还能记录格子的大小、方向和位置。医院常通过影像存档与通信系统（PACS）管理 DICOM 影像。做研究时，也会遇到把一整叠切片存进一个文件的 NIfTI 格式。",
+    "terms": [
+      "dicom",
+      "pacs",
+      "nifti",
+      "spacing"
+    ],
+    "href": "roadmap.html#first-session",
+    "related": "1.3",
+    "connection": "从一叠切片看完整的三维结构"
+  },
+  {
+    "id": "labels",
+    "title": "标注、分类与分割",
+    "example": "给一张图贴上“有目标”的标签，描述的是整张图。把目标覆盖的每一格标出来，得到的是它的位置和范围。前一种任务叫分类，后一种叫分割，标出的区域可以存成掩膜。",
+    "terms": [
+      "annotation",
+      "mask",
+      "classification",
+      "segmentation"
+    ],
+    "href": "panorama.html#case-segmentation",
+    "related": "2.2",
+    "connection": "同一张图上可以有多个标签"
+  },
+  {
+    "id": "model",
+    "title": "模型怎样从图里学到线索",
+    "example": "想象用一扇小窗扫过整张图。窗口里的计算能把边缘等局部变化变成一张新图。把这类运算逐层组合，模型就能从局部线索中学习更复杂的特征。",
+    "terms": [
+      "cnn",
+      "feature-map",
+      "unet"
+    ],
+    "href": "evolution.html#case-convolution",
+    "related": "3.6",
+    "connection": "比较人工计算和网络学到的特征"
+  },
+  {
+    "id": "architecture",
+    "title": "从局部细节到整体结构",
+    "example": "辨认一个区域，既要看边缘在哪里，也要看它和周围结构的位置关系。U-Net 先缩小图像看整体，再把细节接回来。注意力机制让模型直接比较相隔较远的部分。",
+    "terms": [
+      "unet",
+      "downsampling",
+      "skip",
+      "attention",
+      "transformer",
+      "token"
+    ],
+    "href": "evolution.html#architecture",
+    "related": "1.3",
+    "connection": "立体影像太大时怎样分块处理"
+  },
+  {
+    "id": "training",
+    "title": "训练曲线和过拟合",
+    "example": "模型每看完一轮训练材料，就能记下一次误差。把这些数连成线，可以看到它学得怎样。如果训练误差持续下降，验证误差却开始回升，模型可能过于依赖熟悉的例子。这叫过拟合。",
+    "terms": [
+      "loss",
+      "epoch",
+      "learning-rate",
+      "overfit",
+      "early-stop"
+    ],
+    "href": "roadmap.html#case-training",
+    "related": "5.1",
+    "connection": "比较预训练带来的变化"
+  },
+  {
+    "id": "score",
+    "title": "怎样读懂一个分数",
+    "example": "先看模型交出的是什么。画轮廓时，可以用 Dice 看两片区域重合了多少。做筛查时，可以看原本有目标的人里找回了多少，这叫灵敏度。一个分数只回答一个具体问题。",
+    "terms": [
+      "dice",
+      "iou",
+      "sensitivity",
+      "specificity"
+    ],
+    "href": "#try-dice",
+    "related": "2.1",
+    "connection": "用筛查名单区分漏检和误报"
+  },
+  {
+    "id": "validation",
+    "title": "怎样判断结果是否可信",
+    "example": "模型用训练集学习规律，用验证集比较不同版本，最后用留出的测试集打分。想知道模型能否处理新患者，就要把同一个人的切片放在同一组，防止相似图像泄露答案。",
+    "terms": [
+      "patient-split",
+      "leakage",
+      "external"
+    ],
+    "href": "#first-test",
+    "related": "4.7",
+    "connection": "比较换时间和换医院的验证方式"
+  }
+]

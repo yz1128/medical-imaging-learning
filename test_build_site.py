@@ -193,6 +193,16 @@ class BuildTests(unittest.TestCase):
         }
         self.assertTrue(topics <= set(build_site.generated_manifest(self.catalog)))
 
+    def test_page_registry_rejects_catalog_from_another_root(self):
+        from site_catalog import validate_page_registry
+
+        broken = copy.deepcopy(self.catalog)
+        broken["courses"][0]["page"] = "direction-segmentation-1-10.html"
+        with self.assertRaisesRegex(ValueError, "页面注册表与构建清单不一致"):
+            validate_page_registry(
+                broken, build_site.generated_manifest(broken), ROOT
+            )
+
     def test_search_index_contains_courses_and_chapters(self):
         text = (self.out / "search-index.js").read_text(encoding="utf-8")
         index = json.loads(text.split("=", 1)[1].strip().rstrip(";"))

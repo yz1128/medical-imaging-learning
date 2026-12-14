@@ -1,6 +1,18 @@
 {
   "schema_version": 1,
   "course_id": "1.4",
+  "starter": {
+    "title": "只有部分标注时怎么学",
+    "example": "完整标注把每一格都填好。只画框或点几下，给的是较粗的线索，叫弱监督。少量图有完整答案，另外许多图没有答案，一起用于训练，叫半监督。",
+    "terms": [
+      "annotation",
+      "mask",
+      "segmentation",
+      "augmentation"
+    ],
+    "related": "2.4",
+    "connection": "只有整张图的标签时怎么分类"
+  },
   "objectives": [
     "把半监督与弱监督任务写成标注预算、监督强度和评价曲线三件事",
     "复算标注例数与伪标签混淆矩阵，解释为什么伪标签数量增长不等于质量提升",

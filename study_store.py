@@ -7,6 +7,11 @@ from pathlib import Path
 
 from site_catalog import course_ids, is_page
 
+
+class UnknownCourse(ValueError):
+    pass
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -31,6 +36,7 @@ class Store:
                 CREATE TABLE IF NOT EXISTS events (
                   id INTEGER PRIMARY KEY, note_id INTEGER NOT NULL REFERENCES notes(id),
                   action TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS events_note_id ON events(note_id);
                 CREATE TABLE IF NOT EXISTS progress (
                   course_id TEXT PRIMARY KEY,
                   status TEXT NOT NULL CHECK(status IN ('in_progress','completed')),
@@ -112,11 +118,14 @@ class Store:
 
     def get(self, id):
         with self.connect() as db:
-            row = db.execute('SELECT n.*,a.id AS article_id FROM notes n LEFT JOIN articles a ON a.note_id=n.id WHERE n.id=?',(id,)).fetchone()
-            if not row: raise KeyError('记录不存在')
-            result = self.decode(row)
-            result['history'] = [dict(r) for r in db.execute('SELECT action,created_at FROM events WHERE note_id=? ORDER BY id',(id,))]
-            return result
+            return self._get(db, id)
+
+    def _get(self, db, id):
+        row = db.execute('SELECT n.*,a.id AS article_id FROM notes n LEFT JOIN articles a ON a.note_id=n.id WHERE n.id=?',(id,)).fetchone()
+        if not row: raise KeyError('记录不存在')
+        result = self.decode(row)
+        result['history'] = [dict(r) for r in db.execute('SELECT action,created_at FROM events WHERE note_id=? ORDER BY id',(id,))]
+        return result
 
     def update(self, id, data, publish=False):
         stamp = now()
@@ -137,7 +146,7 @@ class Store:
             if publish:
                 db.execute('INSERT INTO articles(note_id,kind,title,content,sources,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(note_id) DO UPDATE SET title=excluded.title,content=excluded.content,sources=excluded.sources,updated_at=excluded.updated_at',(id,'glossary' if old['kind']=='confused' else 'deep',title,content,serialized,stamp,stamp))
             db.execute('INSERT INTO events(note_id,action,created_at) VALUES(?,?,?)',(id,'published' if publish else status,stamp))
-        return self.get(id)
+            return self._get(db, id)
 
     def delete(self, id):
         with self.connect() as db:
@@ -155,7 +164,7 @@ class Store:
         """Return True when the SQLite store can answer a basic read."""
         try:
             with self.connect() as db:
-                db.execute('SELECT COUNT(*) FROM notes').fetchone()
+                db.execute('SELECT 1 FROM notes LIMIT 1').fetchone()
             return True
         except sqlite3.Error:
             return False
@@ -167,7 +176,7 @@ class Store:
 
     def set_progress(self, course_id, status):
         if not isinstance(course_id, str) or course_id not in course_ids():
-            raise ValueError('课程编号无效')
+            raise UnknownCourse('课程编号无效')
         if status == 'not_started':
             with self.connect() as db:
                 db.execute('DELETE FROM progress WHERE course_id=?', (course_id,))
@@ -282,8 +291,8 @@ class Store:
         try:
             with store.connect() as db:
                 if existed and not overwrite:
-                    occupied = sum(
-                        db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+                    occupied = any(
+                        db.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone() is not None
                         for table in ('notes', 'articles', 'events', 'progress'))
                     if occupied:
                         raise ValueError('目标学习库非空；请换新文件或使用 overwrite=True')

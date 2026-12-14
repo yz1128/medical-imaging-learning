@@ -54,7 +54,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not getattr(self, '_has_cache_control', False): self.send_header('Cache-Control', 'no-cache')
         return super().end_headers()
     def json(self,status,payload):
-        body=json.dumps(payload,ensure_ascii=False).encode()
+        body=json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode()
         self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)
     def png(self,body):
         self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(body)

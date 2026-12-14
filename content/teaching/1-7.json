@@ -1,6 +1,18 @@
 {
   "schema_version": 1,
   "course_id": "1.7",
+  "starter": {
+    "title": "细管的形状与连通性",
+    "example": "把一条细管想成地图上的小路。圈对多少格反映覆盖了多少路面，能否从头走到尾反映连通性。两种检查缺一不可。",
+    "terms": [
+      "segmentation",
+      "dice",
+      "hd95",
+      "assd"
+    ],
+    "related": "3.2",
+    "connection": "边界偏差与测量变化"
+  },
   "objectives": [
     "说清管状结构为什么必须把连通性与分支数作为主指标，而不是只看 Dice",
     "复算细管断裂时 Dice 与 Betti 误差的变化，解释两者为何背离",

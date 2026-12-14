@@ -1,6 +1,19 @@
 {
   "schema_version": 1,
   "course_id": "3.4",
+  "starter": {
+    "title": "筛选特征与数据泄漏",
+    "example": "把每个人写成一行，每种影像特征写成一列。挑出与结果关系最强的几列，也是在从数据里学习。测试集要留到最后独立检验。",
+    "terms": [
+      "radiomics",
+      "crossval",
+      "leakage",
+      "svm",
+      "regularization"
+    ],
+    "related": "4.7",
+    "connection": "用另一批数据检验模型"
+  },
   "objectives": [
     "分清无监督压缩、有监督筛选与评估三层，并说清每层允许使用什么信息",
     "计算 EPV，用相关聚类示例说明候选特征数如何影响样本量要求",

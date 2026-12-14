@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.9",
+  "starter": {
+    "title": "少量示例与结果波动",
+    "example": "在新任务上不给带答案的示例就尝试，叫零样本。给少量带答案的示例再做，叫少样本。抽到哪些示例可能会改变成绩。",
+    "terms": [
+      "foundation",
+      "transfer",
+      "finetuning"
+    ],
+    "related": "1.5",
+    "connection": "比较提示方式与交互成本"
+  },
   "objectives": [
     "区分零样本、oracle prompt、自动提示与 k-shot 的报告口径",
     "手算支持集抽样方差与“最好一组”的虚高",

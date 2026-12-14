@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "2.6",
+  "starter": {
+    "title": "少数类别为什么容易被忽略",
+    "example": "如果阳性只占 1%，把所有人都判成阴性也有 99% 的正确率，但阳性一个都没找到。这就是类别不均衡。还要单独看所有阳性中找回了多少。",
+    "terms": [
+      "classification",
+      "sensitivity",
+      "calibration"
+    ],
+    "related": "5.7",
+    "connection": "阳性比例改变时怎样读结果"
+  },
   "objectives": [
     "说明长尾不均衡为什么会同时改变 AUPRC、阈值与校准，而不只是损失函数",
     "手算先验校正的概率搬移，并解释为什么 AUC 不随单调校正改变",

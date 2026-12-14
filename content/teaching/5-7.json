@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.7",
+  "starter": {
+    "title": "同一条提醒在不同人群中的含义",
+    "example": "假设模型找回阳性的比例和排除阴性的比例都保持不变。人群里真正的阳性越少，误报就越可能占据提醒名单的大部分。",
+    "terms": [
+      "sensitivity",
+      "specificity",
+      "calibration"
+    ],
+    "related": "2.1",
+    "connection": "从提醒名单算阳性预测值"
+  },
   "objectives": [
     "区分判别力、患病率与公平性定义，说明 PPV 为何会单独崩塌",
     "用 Bayes 公式重算四档患病率下的 PPV/NPV",

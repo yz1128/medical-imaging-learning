@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.1",
+  "starter": {
+    "title": "旧模型怎样学新任务",
+    "example": "模型里有许多可以调整的数字，叫参数。先用一批图把这些数字调好，让模型学会提取线索，叫预训练。再用新任务的例子继续调整，叫微调。想知道微调有没有帮助，要和保持原样的模型比一比。",
+    "terms": [
+      "transfer",
+      "pretraining",
+      "finetuning"
+    ],
+    "related": "2.9",
+    "connection": "用分类任务理解微调范围"
+  },
   "objectives": [
     "区分预训练语料与微调方式，并说明外部基线 M_ext0 为什么必须先测",
     "用同 epoch 预算的三组初始化拆出最终收益与收敛收益",

@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "2.4",
+  "starter": {
+    "title": "整张图与局部线索",
+    "example": "把一张大图切成很多小块，像把拼图装进一个袋子。我们只知道袋里有目标，却不知道目标在哪一块。这种只给整袋答案的训练叫弱监督分类。",
+    "terms": [
+      "patch",
+      "annotation",
+      "classification"
+    ],
+    "related": "1.4",
+    "connection": "弱监督在分割里的用法"
+  },
   "objectives": [
     "区分包级标签、实例标签未知与报告抽取假阴 / 假阳三种噪声结构",
     "说明 MIL 的 patch 采样数 k 与聚合算子为什么会改变切片级分数",

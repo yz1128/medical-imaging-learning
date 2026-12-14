@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "1.5",
+  "starter": {
+    "title": "让模型根据提示修改边界",
+    "example": "模型先画一版，人再点出漏掉或多画的地方。每点一次都记录重叠分。这里用 IoU，把两边都圈到的格数除以至少一边圈到的格数。",
+    "terms": [
+      "mask",
+      "iou",
+      "segmentation"
+    ],
+    "related": "5.9",
+    "connection": "只给少量示例的新任务"
+  },
   "objectives": [
     "说清交互式与提示式分割的提示类型、交互轮数与评价单位",
     "复算 IoU-点击数曲线与 NoC@85/90，解释首点 IoU 为何不能单独决定模型优劣",

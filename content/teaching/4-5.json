@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "4.5",
+  "starter": {
+    "title": "失访与竞争事件",
+    "example": "研究首次复发时，失去联系意味着之后是否复发未知。如果一个人在复发之前死亡，之后已经不可能再出现首次复发。后一种情况叫竞争事件。",
+    "terms": [
+      "competing-risk",
+      "censoring",
+      "survival"
+    ],
+    "related": "2.2",
+    "connection": "记录缺失为什么不等于阴性"
+  },
   "objectives": [
     "把死亡标成竞争事件而不是删失，并写出复发-死亡的状态定义",
     "手算同一小队列的 1−KM 与 Aalen–Johansen CIF，说明高估来自哪里",

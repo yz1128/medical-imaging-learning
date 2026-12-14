@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "3.3",
+  "starter": {
+    "title": "重复测量与设备差异",
+    "example": "同一台机器短时间重复测量，能看出读数是否稳定。换机器或换批次，整组数值可能一起移动，这种系统差异叫批次效应。",
+    "terms": [
+      "icc",
+      "spacing",
+      "normalization"
+    ],
+    "related": "5.6",
+    "connection": "跨设备读数怎样对齐"
+  },
   "objectives": [
     "区分 test–retest 重复性、多中心批次效应与采集参数敏感性",
     "用构造数据计算批次 SMD，并说明校正参数为何只能在训练折估计",

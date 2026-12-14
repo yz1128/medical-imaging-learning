@@ -1,6 +1,16 @@
 {
   "schema_version": 1,
   "course_id": "4.3",
+  "starter": {
+    "title": "治疗前预测与治疗后评估",
+    "example": "把时间线在治疗开始前剪开。用左边已经有的信息猜以后会怎样，是预测。拿到右边的复查影像后，按规则判断变化，是评估。",
+    "terms": [
+      "prognosis",
+      "leakage"
+    ],
+    "related": "2.3",
+    "connection": "反应类别与分级"
+  },
   "objectives": [
     "区分反应评估与反应预测，并为 ORR/pCR 写清判定标准、评估窗口与不可评估者处理",
     "用同一组构造数据复算两种分母下的 ORR 与 DCR，并解释 95% CI 为什么很宽",

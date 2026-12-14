@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "5.6",
+  "starter": {
+    "title": "设备和扫描设置的影响",
+    "example": "两台机器测得的数值范围可能不同。可以先看某个读数比本机平均值高出多少个典型波动幅度。这个描述波动大小的量叫标准差。",
+    "terms": [
+      "spacing",
+      "normalization",
+      "reconstruction-kernel"
+    ],
+    "related": "3.3",
+    "connection": "怎样测量批次差异"
+  },
   "objectives": [
     "列出采集端、特征端与像素端三类可比化，以及各自必须记录的设备/协议字段",
     "手算位置-尺度校正，并说明保护协变量为什么不能省",

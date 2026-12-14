@@ -1,6 +1,17 @@
 {
   "schema_version": 1,
   "course_id": "3.9",
+  "starter": {
+    "title": "让别人算出同一组数",
+    "example": "把计算过程想成一份食谱。除了软件名称，还要记下圈了哪里、怎样调整格子大小、怎样给明暗分组，以及软件的版本。同样的材料和步骤能让别人重复你的测量。",
+    "terms": [
+      "ibsi",
+      "radiomics",
+      "crossval"
+    ],
+    "related": "4.7",
+    "connection": "怎样记录验证数据的来源"
+  },
   "objectives": [
     "区分 IBSI 参数级报告、CLEAR 报告完整性与 METRICS/RQS 质量评分",
     "审计一份构造方法段，指出缺失的报告项与不可复现点",

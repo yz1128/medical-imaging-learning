@@ -64,26 +64,39 @@
   }
 
   let lastAxis = null;
-  function update() {
+  let sliceFrame = null;
+
+  function showSlice() {
+    sliceFrame = null;
+    if (!metadata) return;
+    const query = new URLSearchParams({ case: metadata.case, axis: lastAxis, index: index.value,
+      ww: width.value, wl: level.value, overlay: overlaySelect.value });
+    image.src = `/api/volume/slice?${query}`;
+    status.textContent = `${metadata.label} 切片`;
+  }
+
+  function update(event) {
     if (!metadata) return;
     const currentAxis = axis();
-    const dimension = metadata.axes[currentAxis];
-    index.max = metadata.shape[dimension] - 1;
     if (currentAxis !== lastAxis) {
+      const dimension = metadata.axes[currentAxis];
+      index.max = metadata.shape[dimension] - 1;
       // 换轴时回到该方向的中间层，否则会停在上一个轴的层号上（常落在体边缘）
       index.value = Math.floor((metadata.shape[dimension] - 1) / 2);
       lastAxis = currentAxis;
+      if (orientationHint) orientationHint.textContent = ORIENTATIONS[currentAxis];
     }
     if (Number(index.value) > Number(index.max)) index.value = index.max;
     document.getElementById('slice-index-value').value = index.value;
     document.getElementById('window-width-value').value = width.value;
     document.getElementById('window-level-value').value = level.value;
     document.getElementById('reading-index').textContent = `${index.value} / ${index.max}`;
-    const query = new URLSearchParams({ case: metadata.case, axis: axis(), index: index.value,
-      ww: width.value, wl: level.value, overlay: overlaySelect.value });
-    image.src = `/api/volume/slice?${query}`;
-    status.textContent = `${metadata.label} 切片`;
-    if (orientationHint) orientationHint.textContent = ORIENTATIONS[currentAxis];
+    if (event?.target.type === 'range') {
+      if (sliceFrame === null) sliceFrame = requestAnimationFrame(showSlice);
+    } else {
+      if (sliceFrame !== null) cancelAnimationFrame(sliceFrame);
+      showSlice();
+    }
   }
 
   async function loadCase() {

@@ -4,13 +4,9 @@ from __future__ import annotations
 import io
 from dataclasses import dataclass
 from functools import lru_cache
+from math import isfinite
 from pathlib import Path
 import re
-
-import nibabel as nib
-import numpy as np
-from nibabel.orientations import OrientationError
-from PIL import Image
 
 MISSING = '体模数据未生成，请先运行 .venv\\Scripts\\python.exe make_phantom.py'
 # Canonical RAS+ array axes: 0=R, 1=A, 2=S.  Each plane tuple is
@@ -93,6 +89,10 @@ def load(source: DatasetSource):
         if not paths[0].is_file() or len(paths) == 1:
             raise VolumeMissing(f'病例 {source.id} 的 CT 或 ROI 数据文件缺失')
         names = tuple(path.name[3:-7] for path in paths[1:])
+    import nibabel as nib
+    import numpy as np
+    from nibabel.orientations import OrientationError
+
     try:
         images = [nib.as_closest_canonical(nib.load(str(path)), enforce_diag=True) for path in paths]
     except OrientationError as exc:
@@ -110,10 +110,15 @@ def load(source: DatasetSource):
 
 def voxel_spacing(image):
     """Physical spacing in canonical RAS axis order, from the affine."""
+    import numpy as np
+
     return tuple(float(value) for value in np.linalg.norm(image.affine[:3, :3], axis=0))
 
 
 def meta(source: DatasetSource, images, arrays, names):
+    import nibabel as nib
+    import numpy as np
+
     image = arrays[0]
     spacing = [round(float(value), 4) for value in voxel_spacing(images[0])]
     exact_voxel_volume = float(abs(np.linalg.det(images[0].affine[:3, :3])))
@@ -139,7 +144,8 @@ def meta(source: DatasetSource, images, arrays, names):
         predicted = arrays[2] != 0
         lesion_count = int(np.count_nonzero(expert))
         pred_count = int(np.count_nonzero(predicted))
-        intersection = int(np.count_nonzero(expert & predicted))
+        expert &= predicted
+        intersection = int(np.count_nonzero(expert))
         union = lesion_count + pred_count - intersection
         result.update(lesion_voxels=lesion_count,
                       lesion_volume_ml=round(lesion_count * exact_voxel_volume / 1000, 6),
@@ -174,7 +180,7 @@ def parse_slice(params, shape, source: DatasetSource, names):
         raise ValueError('index、ww 或 wl 参数无效') from exc
     if not 0 <= index < shape[AXES[axis]]:
         raise ValueError('index 超出范围')
-    if not np.isfinite(ww) or not 1 <= ww <= 2000 or not np.isfinite(wl) or not -1000 <= wl <= 1000:
+    if not isfinite(ww) or not 1 <= ww <= 2000 or not isfinite(wl) or not -1000 <= wl <= 1000:
         raise ValueError('窗宽或窗位超出范围')
     overlay = single('overlay', 'none')
     allowed = ('none', 'mask', 'pred') if source.synthetic else ('none', *(f'roi:{name}' for name in names))
@@ -195,10 +201,22 @@ def slice_plane(array, axis, index):
     return array[selector].T[::-1, ::-1]
 
 
+def _window_pixels(pixels, ww, wl):
+    import numpy as np
+
+    values = pixels - (wl - ww / 2)
+    values *= 255
+    values /= ww
+    np.clip(values, 0, 255, out=values)
+    return values.astype(np.uint8)
+
+
 def render(arrays, names, axis, index, ww, wl, overlay, spacing):
-    pixels = slice_plane(arrays[0], axis, index)
-    gray = np.uint8(np.clip((pixels - (wl - ww / 2)) * 255 / ww, 0, 255))
-    rgb = np.repeat(gray[:, :, None], 3, axis=2)
+    import numpy as np
+    from PIL import Image
+
+    gray = Image.fromarray(_window_pixels(slice_plane(arrays[0], axis, index), ww, wl))
+    image = gray.convert('RGB')
     if overlay != 'none':
         if overlay.startswith('roi:'):
             name = overlay[4:]
@@ -208,12 +226,13 @@ def render(arrays, names, axis, index, ww, wl, overlay, spacing):
         else:
             mask = slice_plane(arrays[1 if overlay == 'mask' else 2], axis, index) != 0
             color = np.array((0, 240, 235) if overlay == 'mask' else (255, 75, 170))
-        rgb[mask] = np.uint8(0.42 * rgb[mask] + 0.58 * color)
-    rows, cols = gray.shape
+        palette = np.uint8(0.42 * np.arange(256)[:, None] + 0.58 * color)
+        gray.putpalette(palette.tobytes())
+        image.paste(gray, mask=Image.fromarray(mask))
+    cols, rows = image.size
     row_mm, col_mm = spacing[PLANES[axis][1]], spacing[PLANES[axis][2]]
     unit = min(row_mm, col_mm)
     target = (max(1, round(cols * col_mm / unit)), max(1, round(rows * row_mm / unit)))
-    image = Image.fromarray(rgb, 'RGB')
     if target != image.size:
         image = image.resize(target, Image.Resampling.NEAREST)
     output = io.BytesIO()
